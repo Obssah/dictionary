@@ -1,0 +1,172 @@
+# Architecture
+
+How the app is built. Part of the [master plan](00-master-plan.md). Reasons are in the [decision records](decisions/README.md).
+
+## Overview
+
+```mermaid
+flowchart TB
+  subgraph Phone
+    UI[Screens in Flutter] --> ST[State: Riverpod]
+    ST --> L[Lesson engine]
+    ST --> S[Search]
+    ST --> R[Review: FSRS]
+    L --> C[(Content database, read only)]
+    S --> C
+    L --> U[(User database)]
+    R --> U
+    P[Pack manager] --> C
+  end
+  W[Workbook] --> V[Checker] --> B[Pack builder] --> D[Static file host]
+  D -->|signed packs| P
+```
+
+The app needs no server to teach. The only thing online is a folder of files.
+
+## Main parts
+
+| Part | Choice | Note |
+|---|---|---|
+| App | Flutter | iPhone, Android and web |
+| State | flutter_riverpod | |
+| Navigation | go_router | Links such as `/word/W0001` |
+| Database | drift on SQLite, with FTS5 search | Web needs its own trial |
+| Audio | just_audio, record | |
+| Animation | rive | Weave and gate only |
+| Languages | gen-l10n | English, Amharic, Afaan Oromo |
+| Review | fsrs | Last release June 2025; check that it is maintained |
+
+Checked versions are in the [findings](research/findings.md#package-versions). Check them again on the first day of Phase 1. **Do not add `sqlite3_flutter_libs`:** its latest version is marked end-of-life.
+
+**First technical trial:** Flutter's Amharic and Afaan Oromo support for built-in texts such as date pickers. If Afaan Oromo is missing, we must supply those texts.
+
+## Folders
+
+```
+app/lib/
+  core/       theme from tokens.json, fonts, routing, errors
+  data/       content database, user database, packs
+  features/   learn, dictionary, practice, culture, me
+  l10n/       en, am, om
+app/test/     unit, widget and picture tests
+content/tools pack builder and checker
+```
+
+A feature may use `core` and `data`, but not another feature.
+
+## Content database
+
+Read only. Replaced as a whole when a new pack arrives.
+
+```mermaid
+erDiagram
+  ITEM ||--o{ TEXT : has
+  ITEM ||--o{ AUDIO : has
+  ITEM ||--o{ ITEM_LINK : "links to"
+  UNIT ||--o{ ITEM : contains
+  UNIT ||--o{ LESSON : contains
+  LESSON ||--o{ STEP : contains
+  STEP }o--|| ITEM : uses
+  ITEM {
+    text id PK "W0001"
+    text kind "word, sentence, letter, note"
+    text part_of_speech
+    text tone
+    text status
+  }
+  TEXT {
+    text item_id FK
+    text language "har, en, am, om"
+    text script "Ethi, Latn, Arab"
+    text value
+    text role "main, plural, variant"
+  }
+  AUDIO {
+    text item_id FK
+    text voice "f, m"
+    int slow
+    text file
+    text consent_id
+  }
+```
+
+One `TEXT` table for every language means a new base language needs no change to the app. IDs come from the workbook and never change.
+
+## User database
+
+| Table | Holds |
+|---|---|
+| card | Item, skill, FSRS state, due date |
+| review_log | Every answer: time, rating, duration |
+| lesson_progress | Lesson, step, finished time |
+| saved_word | Item, date |
+| setting | Key, value |
+
+It stores item IDs, never copies of content. If an item is withdrawn, its card is hidden and its history is kept.
+
+## Search
+
+One box accepts Ethiopic, Latin, English, Amharic and Afaan Oromo.
+
+1. Find the script of what was typed.
+2. Make it simple: lower case, no dots or marks, letters that sound alike become one.
+3. Look for exact, then starts-with, then full-text matches.
+4. If nothing matches, allow one wrong letter and offer "Did you mean".
+
+The list of letters that sound alike comes from the agreed spelling key. **Target:** results within 100 ms on a low-cost phone with 5,000 entries.
+
+## Offline packs
+
+A pack is one database file and a folder of audio.
+
+```mermaid
+sequenceDiagram
+  participant A as App
+  participant H as File host
+  A->>H: Get manifest.json
+  H-->>A: Versions, sizes, SHA-256, signature
+  A->>A: Check signature with built-in public key
+  A->>H: Download changed packs
+  A->>A: Check SHA-256 of each file
+  A->>A: Swap to the new pack in one step
+  Note over A: If any check fails, keep the old pack
+```
+
+- The app ships with the dictionary text and Unit 1 audio.
+- Audio is Opus at about 32 kbit/s, mono. iPhone playback needs a trial; AAC is the fallback.
+- Downloads continue after a lost connection. Wi-Fi only is the default.
+
+## Privacy and security
+
+- No account, no advertising ID, no location.
+- Voice recordings stay on the phone and can be deleted.
+- Analytics are off until the learner says yes. We count events such as "lesson finished", never typed or spoken words.
+- Children may use the app, so check store rules and the laws of launch countries before release.
+- Packs are signed. Signing keys never enter this repository.
+- The learner can export or delete everything.
+
+**Later, with sync:** Supabase with row-level security. The review log only grows, so two phones can be joined without conflicts.
+
+## Testing
+
+| Test | Covers |
+|---|---|
+| Unit | Lesson order, answer checking, search rules, review dates |
+| Database | Upgrades from every released version |
+| Widget | Each screen in all of its states |
+| Picture | Three scripts, both themes, 100% and 200% text, to catch broken Ethiopic |
+| Content | `validate.py` on every import |
+| By hand | Low-cost Android phone, old iPhone, screen reader, no internet |
+
+## Delivery
+
+```mermaid
+flowchart LR
+  PR[Pull request] --> T[Format, analyse, test, content check]
+  T --> M[Merge to main]
+  M --> B[Test build for beta group]
+  B --> G[Person approves]
+  G --> S[App Store and Google Play]
+```
+
+GitHub Actions runs each step. Text packs can be updated without an app release.

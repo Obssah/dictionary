@@ -172,10 +172,10 @@ Versions checked so far are in [research/findings.md](research/findings.md#packa
 ## 9. Files to produce
 
 ```
-README.md                          done
-HANDOFF.md                         done
+README.md                          overview and status
+HANDOFF.md                         next tasks and open questions
 docs/
-  00-master-plan.md                done (this file)
+  00-master-plan.md                this file
   01-product-vision.md             audiences, principles, competitors, success measures
   02-learning-design.md            curriculum, lesson structure, exercises, review, gamification
   03-language-and-content.md       scripts, Latin spelling key, grammar, tone, review process, licence
@@ -184,16 +184,20 @@ docs/
   06-architecture.md               data model, offline packs, security, testing, delivery
   07-content-pipeline.md           workbook rules, validation, audio recording guide, pack build
   08-roadmap.md                    phases, roles, risks, funding, launch
-  research/findings.md             partly done
+  research/findings.md             facts, sources, confidence
   decisions/                       short decision records
   assets/screens/                  every screen as an image
 design/
   tokens.json                      colour, type, spacing and radius tokens
-  screens/                         source files for the mockups
+  contrast.md                      computed contrast of every pair
+  screens/                         clickable prototype and component library
+  tools/                           build and check scripts
+  fonts/, icons/                   bundled files and their licences
 content/templates/
   harari-content-template.xlsx     the workbook
   csv/                             the same sheets as CSV
   HOW-TO-FILL.md                   guide to each column
+content/tools/                     builds the blank template, checks filled workbooks
 ```
 
 ## 10. Roadmap

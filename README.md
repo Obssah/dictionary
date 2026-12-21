@@ -4,24 +4,42 @@ A mobile app that teaches the **Harari language**. It is a dictionary where ever
 
 The app is for the international community, Harari families in the diaspora, and people across Ethiopia. It will be free, with no ads.
 
+![Ten of the app screens](docs/assets/overview.png)
+
+*The Ethiopic text in the pictures is the alphabet in order, used as a placeholder. It is not Harari.*
+
 ## Status
 
-**Phase 0: blueprint, in progress.** There is no app code yet, on purpose. The strategy, design and content templates come first.
+**Phase 0: blueprint, ready for review.** There is no app code yet, on purpose. The strategy, design and content templates come first.
 
 | Part | State |
 |---|---|
 | Product decisions and master plan | Done |
-| Font and package research | Done |
-| Fact check on Harar and the Harari language | Partly done |
-| Design system and app screens | Not started |
-| Excel/CSV workbook for Harari words | Not started |
-| Detailed documents (vision, learning, UX, architecture, and so on) | Not started |
+| Fact check on Harar and the Harari language | Done from search results; advisers must confirm the marked items |
+| Design system and 41 app screens | Done; needs testing with people |
+| Excel/CSV workbook for Harari words | Done; the Harari columns wait for native speakers |
+| Detailed documents and decision records | Done |
+| Open questions for the project owner | Waiting for answers |
 
 ## Start here
 
-1. [HANDOFF.md](HANDOFF.md): what is done, what is next, and how to know each task is finished.
+1. [HANDOFF.md](HANDOFF.md): what is done, what is next, and what the owner must decide.
 2. [docs/00-master-plan.md](docs/00-master-plan.md): the full blueprint.
-3. [docs/research/findings.md](docs/research/findings.md): facts with sources, marked by how well each one is confirmed.
+3. [Workbook guide](content/templates/HOW-TO-FILL.md): how to add Harari words.
+4. [Prototype and design files](design/README.md): open `design/screens/index.html` in a browser.
+
+| Document | About |
+|---|---|
+| [Product vision](docs/01-product-vision.md) | Audiences, principles, measures |
+| [Learning design](docs/02-learning-design.md) | Course, exercises, review |
+| [Language and content](docs/03-language-and-content.md) | Scripts, spelling, review process |
+| [UX and UI](docs/04-ux-ui.md) | Flows and every screen |
+| [Design system](docs/05-brand-design-system.md) | Colours, type, components |
+| [Architecture](docs/06-architecture.md) | Data, offline packs, testing |
+| [Content pipeline](docs/07-content-pipeline.md) | From workbook to app, recording guide |
+| [Roadmap](docs/08-roadmap.md) | Phases, people, risks, money |
+| [Decisions](docs/decisions/README.md) | Why we chose what we chose |
+| [Research findings](docs/research/findings.md) | Facts, sources and confidence |
 
 ## One rule above all
 

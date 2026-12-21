@@ -7,18 +7,19 @@ Read this first if you are picking up the project. The full blueprint is in [doc
 ## Where things stand
 
 **Done**
-- The main product decisions (table below).
-- The master plan: product, learning design, UI/UX scope, architecture, content workbook, roadmap.
-- Font coverage tests for Ethiopic, Latin and Arabic.
-- Current versions of Flutter and the main packages.
-- Part of the fact check on Harar and the Harari language.
+- The main product decisions and the [master plan](docs/00-master-plan.md).
+- [Fact check](docs/research/findings.md): each item has a source, or is marked for Harari advisers.
+- [Design system](docs/05-brand-design-system.md): tokens, component library, and 92 of 92 colour pairs meeting WCAG AA.
+- [41 app screens](docs/04-ux-ui.md), five dark versions, and a [clickable prototype](design/README.md).
+- [Harari workbook](content/templates/HOW-TO-FILL.md): 1,116 rows, CSV copies and a checker. Every Harari cell is empty, on purpose.
+- Documents `01` to `08` and eight [decision records](docs/decisions/README.md).
 
-**Not started**
-- Design system (colours, type, components).
-- App screens and clickable prototype.
-- The Excel/CSV workbook for Harari words.
-- Detailed documents `01` to `08` and the decision records.
-- App code. This waits until Phase 0 is finished.
+**Not done, and why**
+- The source web pages were not read in full. The network of the work environment blocked them, so facts rest on search results that quote them.
+- The Amharic and Afaan Oromo drafts have not been read by native readers.
+- The workbook was saved and reopened in LibreOffice without loss, but not yet in Microsoft Excel itself.
+- Nothing has been tested with people or on real phones.
+- No app code. This is Phase 2, after the foundations below.
 
 ## Decisions already made
 
@@ -33,40 +34,42 @@ Read this first if you are picking up the project. The full blueprint is in [doc
 
 ## Next tasks, in order
 
-Task 4 does not depend on the design work, so a second person can do it in parallel. It is the most urgent one, because collecting Harari words takes the longest.
+### 1. Review and merge Phase 0
+Read the pull request and merge it into `main`.
 
-### 1. Finish the fact check
-Open the pages listed under "Pages still to read" in the findings file. Confirm or correct each item marked *reported* or *unverified*.
+**Done when:** `main` holds the whole blueprint.
 
-**Done when:** every cultural or language fact we plan to show has a source, or is marked "confirm with Harari advisers".
+### 2. Answer the open questions
+The list is below. Questions 2, 3 and 4 block all content work.
 
-### 2. Design system
-Fix the colour, type, spacing and radius tokens for light and dark themes, then the component library.
+**Done when:** each answer is written as a [decision record](docs/decisions/README.md).
 
-**Done when:** `design/tokens.json` exists, every text and background pair has a computed contrast that meets WCAG AA, and the chosen fonts show Ethiopic, the Latin reading and Arabic correctly.
+### 3. Agree the spelling key
+Language lead and reviewers fill in the sheet **Latin spelling**, then **Alphabet**.
 
-### 3. App screens
-About 35 phone screens at 390×844, listed by group in the master plan, plus a clickable prototype of the main journeys.
+**Done when:** every row has an answer and a reviewer name.
 
-**Done when:** every screen is saved in `docs/assets/screens/`, someone has looked at each one for clipped or overlapping text, touch targets are at least 44px, and key screens also exist in the dark theme.
+### 4. Complete Unit 1
+Harari for 30 words and 10 sentences, reviewed, approved and recorded in two voices. Follow the [content pipeline](docs/07-content-pipeline.md).
 
-### 4. Harari content workbook
-Build `content/templates/harari-content-template.xlsx`, matching CSV files, and `HOW-TO-FILL.md`. English, Amharic and Afaan Oromo are filled in as drafts. The Harari columns stay empty for the project owner.
+**Done when:** `validate.py` reports no problems and all 40 rows are `approved`.
 
-**Done when:** all sheets in the master plan exist, IDs are unique, dropdowns work, no draft cell is blank, and Ethiopic text survives saving and reopening in Excel.
+### 5. Test the prototype
+Use the [test script](docs/04-ux-ui.md#usability-test-script) with five people from each main audience.
 
-### 5. Detailed documents
-Write `docs/01` to `docs/08` and the decision records, using the outline in the master plan.
+**Done when:** problems seen by two or more people are fixed in the screens.
 
-**Done when:** every internal link and image works, diagrams show on GitHub, and the screens from task 3 are embedded.
+### 6. Technical trials
+Listed in the [roadmap](docs/08-roadmap.md#phase-1-in-order).
 
-### 6. Review and merge
-Open pull requests into `main` in small, readable steps.
+**Done when:** each trial has a result written down, and the app work can start.
+
+Tasks 3 to 6 can run side by side.
 
 ## Open questions for the project owner
 
-1. **Name.** Shortlist so far: Gey Sinan, Sinan, Five Gates, Jugol, Bari.
-2. **Where should real Harari data live?** This repository is public, so anything committed here can be copied by anyone. Choose an open licence here, or a separate private repository, before the first import.
+1. **Name.** Shortlist so far: Gey Sinan, Sinan, Five Gates, Jugol, Bari. The [comparison](docs/05-brand-design-system.md#name) suggests testing "Gey Sinan".
+2. **Where should real Harari data live?** This repository is public, so anything committed here can be copied by anyone. Recommendation: a separate private repository until the licence is chosen. See decision [0005](docs/decisions/0005-keep-harari-data-private.md).
 3. **Who reviews the Harari?** We need at least one language reviewer, plus one male and one female voice for audio.
 4. **Spelling rules.** Reviewers must confirm how long vowels and doubled consonants are written, and which Latin spelling to use. Do this before anyone fills in words.
 5. **Partnership.** Should we contact the team behind the existing *Harari Word Translate* app?

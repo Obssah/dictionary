@@ -1,0 +1,14 @@
+# Decision records
+
+Short notes on choices that are hard to change later. Add a new record instead of rewriting an old one.
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-use-flutter.md) | Use Flutter | Accepted |
+| [0002](0002-offline-first.md) | Work offline first | Accepted |
+| [0003](0003-separate-content-and-user-data.md) | Keep content and user data apart | Accepted |
+| [0004](0004-native-speakers-only.md) | Harari comes only from native speakers | Accepted |
+| [0005](0005-keep-harari-data-private.md) | Keep Harari data private until a licence is chosen | Proposed |
+| [0006](0006-fsrs-for-review.md) | Use FSRS for review | Accepted |
+| [0007](0007-one-colour-per-area.md) | Give each area one wall colour | Accepted |
+| [0008](0008-fonts-inside-the-app.md) | Put the fonts inside the app | Accepted |
