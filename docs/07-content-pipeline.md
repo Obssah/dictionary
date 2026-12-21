@@ -38,7 +38,8 @@ python3 content/tools/validate.py path/to/workbook.xlsx
 | Script matches the column, standard Unicode form, no stray spaces | Yes |
 | Reviewed or approved rows have Harari and a reviewer | Yes |
 | Audio file names are valid | Yes |
-| Audio files exist, with the right length and loudness | Phase 1 |
+| Recordings: format, length, loudness, silence at both ends | Yes, when a pack is built |
+| Every approved row has a recording | Phase 1 |
 | Latin reading follows the agreed key | Phase 1, after the key is agreed |
 
 To rebuild the **blank** template after a planned change:
@@ -92,13 +93,38 @@ Do U01 completely, audio included, before starting U02. It will show every weak 
 - Trim, set all files to the same loudness (−19 LUFS for mono speech), and keep the original.
 - A second speaker approves each file.
 
-## Building a pack (Phase 1)
+## Building a pack
 
-1. Take only `approved` rows.
-2. Write the database described in the [architecture](06-architecture.md#content-database).
-3. Convert audio, and skip files that have not changed.
-4. Write `manifest.json` with sizes and SHA-256, then sign it.
-5. Install the pack in a test app and open every item.
+Install what the tools need. Sound also needs `ffmpeg`:
+
+```bash
+pip install -r content/tools/requirements.txt
+```
+
+Make a signing key once. Keep it out of every repository, with a safe copy. The command prints the public key that goes into the app:
+
+```bash
+python3 content/tools/build_pack.py --new-key ~/harari-pack.key
+```
+
+Build:
+
+```bash
+python3 content/tools/build_pack.py workbook.xlsx --key ~/harari-pack.key --version 2027.03.1 --out packs --audio recordings
+```
+
+The builder:
+
+1. Stops if the workbook or a recording has a problem.
+2. Takes only rows where the Harari is `approved`. Amharic and Afaan Oromo go in only when `translation_status` is `approved` too.
+3. Leaves out `notes`.
+4. Evens out loudness and converts sound to Opus.
+5. Writes `manifest.json` with sizes and SHA-256, and signs it.
+6. Never overwrites a published version.
+
+Then install the pack in a test app and open every item.
+
+**Still to add:** `consent_id` for each recording, lessons, and links between items.
 
 Version numbers are dates: `2027.03.1`. A bad pack is fixed by publishing the previous one under a new number.
 

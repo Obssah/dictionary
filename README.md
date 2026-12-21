@@ -10,7 +10,7 @@ The app is for the international community, Harari families in the diaspora, and
 
 ## Status
 
-**Phase 0: blueprint, ready for review.** There is no app code yet, on purpose. The strategy, design and content templates come first.
+**Phase 0, the blueprint, is complete. Phase 1, foundations, has started.** There is no app code yet, on purpose.
 
 | Part | State |
 |---|---|
@@ -19,7 +19,10 @@ The app is for the international community, Harari families in the diaspora, and
 | Design system and 41 app screens | Done; needs testing with people |
 | Excel/CSV workbook for Harari words | Done; the Harari columns wait for native speakers |
 | Detailed documents and decision records | Done |
-| Open questions for the project owner | Waiting for answers |
+| Technical trials | Done on a computer; real phones remain |
+| Content tools: checks and signed packs | Done and tested |
+| Harari words, reviewers and voices | **Waiting for people** |
+| Open questions for the project owner | [Working answers](docs/decisions/0009-provisional-answers.md) in use; please confirm |
 
 ## Start here
 
@@ -40,6 +43,7 @@ The app is for the international community, Harari families in the diaspora, and
 | [Roadmap](docs/08-roadmap.md) | Phases, people, risks, money |
 | [Decisions](docs/decisions/README.md) | Why we chose what we chose |
 | [Research findings](docs/research/findings.md) | Facts, sources and confidence |
+| [Technical trials](docs/research/trials.md) | What works, what does not |
 
 ## One rule above all
 

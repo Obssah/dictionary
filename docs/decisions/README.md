@@ -12,3 +12,4 @@ Short notes on choices that are hard to change later. Add a new record instead o
 | [0006](0006-fsrs-for-review.md) | Use FSRS for review | Accepted |
 | [0007](0007-one-colour-per-area.md) | Give each area one wall colour | Accepted |
 | [0008](0008-fonts-inside-the-app.md) | Put the fonts inside the app | Accepted |
+| [0009](0009-provisional-answers.md) | Provisional answers to the open questions | Provisional |

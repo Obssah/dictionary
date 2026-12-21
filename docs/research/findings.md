@@ -116,9 +116,12 @@ Measured by reading each font file from [Google Fonts](https://github.com/google
 
 | Package | Version | Released |
 |---|---|---|
-| Flutter | 3.50.3 (newest tag found) | Not checked |
+| Flutter | 3.50.3 (stable) | 2026-12-10 |
 | flutter_riverpod | 3.5.0 | 2026-11-06 |
 | go_router | 18.2.1 | 2026-12-14 |
+| material_ui | 1.14.0 | Not checked |
+| cupertino_ui | 1.1.8 | Not checked |
+| sqlite3 | 3.9.3 | Not checked |
 | drift | 2.36.0 | 2026-12-09 |
 | just_audio | 0.10.6 | 2026-06-29 |
 | rive | 0.14.11 | 2026-08-03 |

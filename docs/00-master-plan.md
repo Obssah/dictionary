@@ -185,6 +185,7 @@ docs/
   07-content-pipeline.md           workbook rules, validation, audio recording guide, pack build
   08-roadmap.md                    phases, roles, risks, funding, launch
   research/findings.md             facts, sources, confidence
+  research/trials.md               results of the technical trials
   decisions/                       short decision records
   assets/screens/                  every screen as an image
 design/
@@ -197,7 +198,8 @@ content/templates/
   harari-content-template.xlsx     the workbook
   csv/                             the same sheets as CSV
   HOW-TO-FILL.md                   guide to each column
-content/tools/                     builds the blank template, checks filled workbooks
+  tools/                           builds the template, checks workbooks and recordings, builds packs
+trials/phase_1/                    technical trials, not the app
 ```
 
 ## 10. Roadmap

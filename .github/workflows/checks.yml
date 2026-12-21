@@ -1,0 +1,56 @@
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  documents-and-content:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - run: pip install -r content/tools/requirements.txt
+      - name: Links and pictures in the documents
+        run: python3 tools/check_docs.py
+      - name: The template is blank and valid
+        run: python3 content/tools/validate.py --template
+      - name: Content tools
+        run: python3 -m unittest discover -s content/tools
+
+  design:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Contrast, and generated files are up to date
+        run: node design/tools/build.mjs && git diff --exit-code
+      - run: npm install --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
+      - name: Every screen
+        run: node design/tools/capture.mjs /tmp/pictures/screens
+
+  flutter-trials:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FLUTTER: 3.50.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Flutter
+        run: |
+          curl -sf "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER}-stable.tar.xz" | tar xJ -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter analyze && flutter test
+        working-directory: trials/phase_1

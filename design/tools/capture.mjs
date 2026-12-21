@@ -62,4 +62,6 @@ await lib.evaluate(() => document.fonts.ready);
 for (const theme of ['light', 'dark']) await lib.locator(`main[data-theme=${theme}]`).screenshot({ path: `${out}/../components-${theme}.png` });
 await browser.close();
 errors.sort().forEach((e) => console.log(e));
-console.log(`${ids.length} screens, ${dark.length} dark versions, ${errors.length} notes`);
+const serious = errors.filter((e) => !/: scrolls \d+px$/.test(e)).length + reach.length;
+console.log(`${ids.length} screens, ${dark.length} dark versions, ${serious} problems`);
+process.exitCode = serious ? 1 : 0;

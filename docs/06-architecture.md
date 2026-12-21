@@ -30,7 +30,7 @@ The app needs no server to teach. The only thing online is a folder of files.
 | App | Flutter | iPhone, Android and web |
 | State | flutter_riverpod | |
 | Navigation | go_router | Links such as `/word/W0001` |
-| Database | drift on SQLite, with FTS5 search | Web needs its own trial |
+| Database | drift on SQLite, with FTS5 search | FTS5 also works on the web |
 | Audio | just_audio, record | |
 | Animation | rive | Weave and gate only |
 | Languages | gen-l10n | English, Amharic, Afaan Oromo |
@@ -38,7 +38,7 @@ The app needs no server to teach. The only thing online is a folder of files.
 
 Checked versions are in the [findings](research/findings.md#package-versions). Check them again on the first day of Phase 1. **Do not add `sqlite3_flutter_libs`:** its latest version is marked end-of-life.
 
-**First technical trial:** Flutter's Amharic and Afaan Oromo support for built-in texts such as date pickers. If Afaan Oromo is missing, we must supply those texts.
+**Trials are done on a computer.** Results are in [trials](research/trials.md). Two of them change how we start: use the separate `material_ui` and `cupertino_ui` packages, and add Afaan Oromo ourselves, because Flutter does not have it.
 
 ## Folders
 
@@ -111,7 +111,7 @@ One box accepts Ethiopic, Latin, English, Amharic and Afaan Oromo.
 1. Find the script of what was typed.
 2. Make it simple: lower case, no dots or marks, letters that sound alike become one.
 3. Look for exact, then starts-with, then full-text matches.
-4. If nothing matches, allow one wrong letter and offer "Did you mean".
+4. If nothing matches and typing has stopped, allow one wrong letter and offer "Did you mean".
 
 The list of letters that sound alike comes from the agreed spelling key. **Target:** results within 100 ms on a low-cost phone with 5,000 entries.
 
@@ -155,7 +155,7 @@ sequenceDiagram
 | Database | Upgrades from every released version |
 | Widget | Each screen in all of its states |
 | Picture | Three scripts, both themes, 100% and 200% text, to catch broken Ethiopic |
-| Content | `validate.py` on every import |
+| Content | `validate.py` on every import, and tests for the pack builder |
 | By hand | Low-cost Android phone, old iPhone, screen reader, no internet |
 
 ## Delivery

@@ -22,12 +22,12 @@ flowchart LR
 
 ### Phase 1 in order
 
-1. Answer the [open questions](../HANDOFF.md#open-questions-for-the-project-owner).
+1. Answer the [open questions](../HANDOFF.md#open-questions-for-the-project-owner). Working answers are in decision [0009](decisions/0009-provisional-answers.md).
 2. Find the language lead, one reviewer and two voices.
 3. Agree the Latin spelling key.
 4. Complete Unit 1.
 5. Test the prototype with the [script](04-ux-ui.md#usability-test-script).
-6. Technical trials: three scripts on low-cost phones, audio format on iPhone, search on web, Afaan Oromo in Flutter.
+6. Technical trials. Search, web, scripts and Afaan Oromo are [done on a computer](research/trials.md). Real phones and iPhone sound remain.
 7. Start the app.
 
 ## People
