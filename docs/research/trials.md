@@ -13,7 +13,7 @@ Results of the Phase 1 trials in the [roadmap](../08-roadmap.md#phase-1-in-order
 | Search on the web | **Works** with SQLite as WebAssembly | About the same speed as above |
 | Size of the web version | About 4 MB compressed for the first visit | Too heavy for a quick look-up on slow data. The public web dictionary needs a lighter page |
 | Review with FSRS | **Works.** Days between reviews when each answer is Good: 0, 4, 14, 45, 135, 372 | Limit the longest gap to 180 days in Level 1 |
-| Packages together | **Work.** All planned packages except rive and supabase_flutter install side by side | |
+| Packages together | **Install together:** drift, sqlite3, fsrs, go_router, flutter_riverpod, just_audio, record | Only sqlite3 and fsrs were really used. Not tried: rive, supabase_flutter, home_widget, flutter_tts |
 | Opus sound on iPhone | **Not tested.** Needs an iPhone | The pack builder makes Opus. AAC is the fallback |
 | Low-cost Android phone | **Not tested.** Needs the phone | Check scripts, search speed and start-up time |
 
