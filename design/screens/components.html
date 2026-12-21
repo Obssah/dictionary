@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component library</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="screens.css">
+<style>
+body{display:grid;gap:24px;padding:24px;justify-content:center}
+.sheet-page{width:1000px;background:var(--bg);color:var(--text);padding:32px;display:grid;grid-template-columns:1fr 1fr;gap:28px 40px}
+.sheet-page section{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.sheet-page h2{font:var(--heading)}.wide{grid-column:1/-1}
+.walls{display:grid;grid-template-columns:repeat(5,1fr)}
+.walls div{background:var(--wall);color:var(--on);padding:16px;min-height:96px}
+.walls span{display:block;font:var(--caption)}
+.sheet-page .sheet{position:static;border-radius:20px;padding:20px}
+</style>
+</head>
+<body>
+<script src="icons.js"></script>
+<script src="parts.js"></script>
+<script>
+const part = (title, html, cls = '') => `<section class="${cls}"><h2>${title}</h2>${html}</section>`;
+const areas = [['learn', 'Learn'], ['dictionary', 'Dictionary'], ['practice', 'Practice'], ['culture', 'Culture'], ['me', 'Me']];
+const page = (theme) => `<main class="sheet-page area-learn screenless" data-theme="${theme}">
+<h1 class="display wide">Components, ${theme} theme</h1>
+${part('Wall colours, one per area', `<div class="walls">${areas.map(([a, n]) => `<div class="area-${a}"><b>${n}</b><span>Text on wall</span></div>`).join('')}</div>`, 'wide')}
+${part('Type', '<p class="display">Display 30</p><p class="title">Title 22</p><p class="heading">Heading 18</p><p>Body 16</p><p class="small">Small 14</p><p class="caption">Caption 12</p>')}
+${part('Three scripts and their marks', `<p style="font-size:30px">hahuhi ṭ ḥ ṣ ḍ ẓ ʾ ʿ ʼ ʔ ǝ ʃ ā ē ī ō ū</p><p class="eth" style="font-size:30px">ሀሁሂ ለ፟ሉ መ፞ሙ ሰ፝ሱ ሀ̇ሁ̇</p><p class="ar" lang="ar" style="font-size:30px">ا ب ت ث ج ح خ</p><p class="small muted">Sample letters, not Harari. The Ethiopic line shows U+135F, U+135E, U+135D and U+0307 in turn.</p>`)}
+${part('Buttons', btn('Primary') + btn('Secondary', '', 'line') + btn('Text only', '', 'text') + btn('Not available yet', '', 'off'))}
+${part('Chips, tags and tiles', `<div class="row wrap g2"><button class="chip on">Selected</button><button class="chip">Chip</button><button class="tile">${H('ሀሁሂ', 'font-size:20px')}</button><button class="tile on">${H('ለሉ', 'font-size:20px')}</button></div><div class="row g2"><span class="tag">Noun</span><span class="tag plain">Not yet reviewed</span></div>${SAMPLE}`)}
+${part('Search field', `<div class="search line">${icon('search')}<span class="grow">Search in any language</span><span class="icon">${icon('mic')}</span></div>`)}
+${part('Audio control', `<div class="row">${listen()}${ibtn('turtle', 'Play slowly', '', 'line')}<button class="chip on">Woman</button><button class="chip">Man</button></div>`)}
+${part('Answer states', `<button class="opt">Option<span class="dot"></span></button><button class="opt on">Selected<span class="dot">${icon('check', 14)}</span></button><button class="opt good">Correct<span style="margin-left:auto">${icon('check')}</span></button><button class="opt bad">Not correct<span style="margin-left:auto">${icon('x')}</span></button>`)}
+${part('Feedback sheet', `<div class="sheet good"><div class="row" style="color:var(--success-ink)">${icon('check')}<p class="title">That’s right</p></div>${btn('Continue', '', 'good')}</div><div class="sheet bad"><div class="row" style="color:var(--error-ink)">${icon('x')}<p class="title">Not yet</p></div>${btn('Got it', '', 'bad')}</div>`)}
+${part('Progress weave', `<div class="row">${weave(4, 10)}<span class="small">4 of 10</span></div><div class="row g4">${[0.1, 0.4, 0.75, 1].map((v) => basket(v, 96)).join('')}</div>`)}
+${part('Niches, journey nodes and switch', `<div class="row g4" style="align-items:flex-end"><span class="arch" style="width:84px;height:100px">${icon('user', 32)}</span><span class="arch" style="width:56px;height:56px;background:var(--ink);color:var(--bg)">${icon('play')}</span><span class="tile" style="width:56px;height:56px;padding:0">${icon('lock')}</span><span class="switch"></span><span class="switch on"></span>${gate(64, 'var(--wall)', 'var(--bg)')}</div>`)}
+<div class="wide">${tabs('learn')}</div></main>`;
+document.body.insertAdjacentHTML('beforeend', page('light') + page('dark'));
+</script>
+</body>
+</html>

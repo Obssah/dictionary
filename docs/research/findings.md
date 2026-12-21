@@ -110,7 +110,7 @@ Measured by reading each font file from [Google Fonts](https://github.com/google
 | Hanken Grotesk | 0 | 0 | ṭ ḥ ṣ ʾ ʿ ʼ ʔ ǝ ḍ ẓ ʃ |
 | Figtree, Gabarito, Bricolage Grotesque, Atkinson Hyperlegible Next | 0 | 0 | ṭ ḥ ṣ and others |
 
-**Suggested set:** Noto Sans Ethiopic for Ethiopic, Onest for Latin with Noto Sans as the fallback, and Noto Naskh Arabic for Arabic. Coverage is measured. How the marks look when drawn is not tested yet. Inter was not tested.
+**Suggested set:** Noto Sans Ethiopic for Ethiopic, Onest for Latin with Noto Sans as the fallback, and Noto Naskh Arabic for Arabic. Coverage is measured. The set was also drawn in a browser and looked at: the Latin reading letters, the three Ethiopic marks, a plain dot above and Arabic all show correctly. See the [component sheet](../assets/components-light.png). It still needs a test on real phones. Inter was not tested.
 
 ## Package versions
 
