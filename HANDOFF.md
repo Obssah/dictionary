@@ -12,7 +12,7 @@ Read this first if you are picking up the project. The full blueprint is in [doc
 - [Design system](docs/05-brand-design-system.md): tokens, component library, and 92 of 92 colour pairs meeting WCAG AA.
 - [41 app screens](docs/04-ux-ui.md), five dark versions, and a [clickable prototype](design/README.md).
 - [Harari workbook](content/templates/HOW-TO-FILL.md): 1,116 rows, CSV copies and a checker. Every Harari cell is empty, on purpose.
-- Documents `01` to `08` and nine [decision records](docs/decisions/README.md).
+- Documents `01` to `08` and ten [decision records](docs/decisions/README.md).
 - [Technical trials](docs/research/trials.md) on a computer: scripts, search, web, review, Afaan Oromo.
 - [Content tools](docs/07-content-pipeline.md#building-a-pack): recording checks and signed packs, with tests.
 - Automatic checks on GitHub for documents, content tools, screens and trials.
@@ -40,10 +40,10 @@ Read this first if you are picking up the project. The full blueprint is in [doc
 
 **Tasks 1 to 5 need people. None of them can be done by writing more code or documents.**
 
-### 1. Make the data repository private and find the people
-[harari-data](https://github.com/Obssah/harari-data) holds the workbook, consent form and recordings. It was created public and has no Harari in it. The owner makes it private in its GitHub settings, and finds a language lead, a reviewer, and one woman and one man for the voices.
+### 1. Find the people
+[harari-data](https://github.com/Obssah/harari-data) holds the workbook, consent form and recordings. It has no Harari in it yet. It is [public for now](docs/decisions/0010-data-public-for-now.md) by the owner's choice, and the owner makes it private later. The owner finds a language lead, a reviewer, and one woman and one man for the voices.
 
-**Done when:** the repository is private, all four people have agreed, and the language lead can open it.
+**Done when:** all four people have agreed, knowing that the data is public for now, and the language lead can edit the repository.
 
 ### 2. Agree the spelling key
 Language lead and reviewers fill in the sheet **Latin spelling**, then **Alphabet**.

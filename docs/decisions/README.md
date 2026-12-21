@@ -13,3 +13,4 @@ Short notes on choices that are hard to change later. Add a new record instead o
 | [0007](0007-one-colour-per-area.md) | Give each area one wall colour | Accepted |
 | [0008](0008-fonts-inside-the-app.md) | Put the fonts inside the app | Accepted |
 | [0009](0009-provisional-answers.md) | Answers to the open questions | Accepted |
+| [0010](0010-data-public-for-now.md) | The data repository is public for now | Accepted |

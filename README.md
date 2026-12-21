@@ -22,7 +22,7 @@ The app is for the international community, Harari families in the diaspora, and
 | Technical trials | Done on a computer; real phones remain |
 | Content tools: checks and signed packs | Done and tested |
 | Harari words, reviewers and voices | **Waiting for people** |
-| Name, licence and home for the data | [Decided](docs/decisions/0009-provisional-answers.md); [harari-data](https://github.com/Obssah/harari-data) is ready, but **must be made private** before any Harari goes in |
+| Name, licence and home for the data | [Decided](docs/decisions/0009-provisional-answers.md); [harari-data](https://github.com/Obssah/harari-data) is ready, and [public for now](docs/decisions/0010-data-public-for-now.md) |
 
 ## Start here
 

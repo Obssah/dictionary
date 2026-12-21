@@ -21,7 +21,7 @@ flowchart LR
 
 One person at a time owns the master copy. Others send their rows to that person.
 
-**Filled workbooks never go into this public repository.** They go into [harari-data](https://github.com/Obssah/harari-data), once it is private. See decision [0005](decisions/0005-keep-harari-data-private.md).
+**Filled workbooks never go into this repository.** They go into [harari-data](https://github.com/Obssah/harari-data), which is [public for now](decisions/0010-data-public-for-now.md).
 
 ## Checks
 
