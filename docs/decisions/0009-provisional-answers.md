@@ -24,5 +24,5 @@ Waiting for every answer first. That would stop work that does not depend on the
 ## What follows
 
 - The licences are in this repository.
-- The owner creates the private repository, finds the reviewers and voices, and contacts the Harari Word Translate team.
-- No Harari is collected before the private repository exists.
+- The owner makes [harari-data](https://github.com/Obssah/harari-data) private, finds the reviewers and voices, and contacts the Harari Word Translate team.
+- No Harari is collected before that repository is private.

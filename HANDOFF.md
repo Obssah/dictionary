@@ -40,10 +40,10 @@ Read this first if you are picking up the project. The full blueprint is in [doc
 
 **Tasks 1 to 5 need people. None of them can be done by writing more code or documents.**
 
-### 1. Make the private repository and find the people
-The owner creates a private repository for filled workbooks and recordings, and finds a language lead, a reviewer, and one woman and one man for the voices.
+### 1. Make the data repository private and find the people
+[harari-data](https://github.com/Obssah/harari-data) holds the workbook, consent form and recordings. It was created public and has no Harari in it. The owner makes it private in its GitHub settings, and finds a language lead, a reviewer, and one woman and one man for the voices.
 
-**Done when:** all four people have agreed, and the language lead can open the private repository.
+**Done when:** the repository is private, all four people have agreed, and the language lead can open it.
 
 ### 2. Agree the spelling key
 Language lead and reviewers fill in the sheet **Latin spelling**, then **Alphabet**.

@@ -2,7 +2,7 @@
 
 Open `harari-content-template.xlsx`. The files in `csv/` hold the same rows for people who cannot use Excel.
 
-**Save your own copy first,** for example `harari-content-2027-01.xlsx`. This repository is public, so do not upload a filled copy here until the project owner has chosen where the data will live.
+**Save your own copy first,** for example `harari-content-2027-01.xlsx`. This repository is public, so never upload a filled copy here. Filled copies go into [harari-data](https://github.com/Obssah/harari-data), once the owner has made it private.
 
 ## Three rules
 
