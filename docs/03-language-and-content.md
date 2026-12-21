@@ -86,13 +86,13 @@ The drafts in the workbook were written for this project and copy no dictionary.
 
 ## Licence and ownership
 
-Not decided yet. Recommendation:
+Decided in [0009](decisions/0009-provisional-answers.md):
 
-| Material | Suggested licence | Why |
+| Material | Licence | Why |
 |---|---|---|
-| App code | MIT or Apache 2.0 | Easy to reuse and fund |
+| Code | MIT | Easy to reuse and fund |
 | Words, sentences, notes | CC BY-SA 4.0 | Free to use, must credit, stays open |
-| Voice recordings | CC BY-NC-SA 4.0, or by agreement with each speaker | A voice is personal |
+| Voice recordings | By agreement with each speaker | A voice is personal |
 | Raw collected data | Private repository until approved | Contributors can still withdraw |
 
 Speakers and contributors must agree to the licence **before** their work is imported. See decision [0005](decisions/0005-keep-harari-data-private.md).

@@ -21,7 +21,7 @@ flowchart LR
 
 One person at a time owns the master copy. Others send their rows to that person.
 
-**Filled workbooks do not go into this public repository** until the owner decides on the licence. See decision [0005](decisions/0005-keep-harari-data-private.md).
+**Filled workbooks never go into this public repository.** They go into the private one. See decision [0005](decisions/0005-keep-harari-data-private.md).
 
 ## Checks
 

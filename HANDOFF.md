@@ -23,7 +23,7 @@ Read this first if you are picking up the project. The full blueprint is in [doc
 - The workbook was saved and reopened in LibreOffice without loss, but not yet in Microsoft Excel itself.
 - Nothing has been tested with people or on real phones.
 - No app code. This is Phase 2, after the foundations below.
-- Nothing has been collected, licensed or sent to anyone. That waits for the owner.
+- No Harari has been collected and nobody has been contacted. That needs the owner.
 
 ## Decisions already made
 
@@ -40,10 +40,10 @@ Read this first if you are picking up the project. The full blueprint is in [doc
 
 **Tasks 1 to 5 need people. None of them can be done by writing more code or documents.**
 
-### 1. Confirm the working answers
-Read decision [0009](docs/decisions/0009-provisional-answers.md) and confirm or change each line.
+### 1. Make the private repository and find the people
+The owner creates a private repository for filled workbooks and recordings, and finds a language lead, a reviewer, and one woman and one man for the voices.
 
-**Done when:** its status is "Accepted".
+**Done when:** all four people have agreed, and the language lead can open the private repository.
 
 ### 2. Agree the spelling key
 Language lead and reviewers fill in the sheet **Latin spelling**, then **Alphabet**.
@@ -72,11 +72,11 @@ Follow the [architecture](docs/06-architecture.md). Begin with the theme from `d
 
 ## Open questions for the project owner
 
-1. **Name.** Shortlist so far: Gey Sinan, Sinan, Five Gates, Jugol, Bari. The [comparison](docs/05-brand-design-system.md#name) suggests testing "Gey Sinan".
-2. **Where should real Harari data live?** This repository is public, so anything committed here can be copied by anyone. Recommendation: a separate private repository until the licence is chosen. See decision [0005](docs/decisions/0005-keep-harari-data-private.md).
-3. **Who reviews the Harari?** We need at least one language reviewer, plus one male and one female voice for audio.
-4. **Spelling rules.** Reviewers must confirm how long vowels and doubled consonants are written, and which Latin spelling to use. Do this before anyone fills in words.
-5. **Partnership.** Should we contact the team behind the existing *Harari Word Translate* app?
+The first questions are [answered](docs/decisions/0009-provisional-answers.md). These remain:
+
+1. **Who are the language lead, the reviewer and the two voices?**
+2. **Final name.** "Harari Dictionary" stays until "Gey Sinan" is tested with Harari speakers. See the [comparison](docs/05-brand-design-system.md#name).
+3. **Partnership.** Contact the team behind *Harari Word Translate* before Unit 1.
 
 ## Known pitfalls
 

@@ -22,7 +22,7 @@ The app is for the international community, Harari families in the diaspora, and
 | Technical trials | Done on a computer; real phones remain |
 | Content tools: checks and signed packs | Done and tested |
 | Harari words, reviewers and voices | **Waiting for people** |
-| Open questions for the project owner | [Working answers](docs/decisions/0009-provisional-answers.md) in use; please confirm |
+| Name, licence and home for the data | [Decided](docs/decisions/0009-provisional-answers.md); the private repository is not made yet |
 
 ## Start here
 
@@ -48,3 +48,10 @@ The app is for the international community, Harari families in the diaspora, and
 ## One rule above all
 
 **No AI-written or machine-translated Harari, anywhere.** Harari words, sentences and audio come only from native speakers and reviewers. If a Harari form is not reviewed, it is marked as unverified and does not reach learners.
+
+## Licence
+
+- **Code:** [MIT](LICENSE).
+- **Documents, designs, templates and pictures:** [CC BY-SA 4.0](LICENSE-CONTENT.txt).
+- **Fonts and icons:** their own open licences, next to the files.
+- **Voices:** by agreement with each speaker. There are none in this repository.

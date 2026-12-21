@@ -22,7 +22,7 @@ flowchart LR
 
 ### Phase 1 in order
 
-1. Answer the [open questions](../HANDOFF.md#open-questions-for-the-project-owner). Working answers are in decision [0009](decisions/0009-provisional-answers.md).
+1. ~~Answer the open questions.~~ Done, see decision [0009](decisions/0009-provisional-answers.md). [Three remain](../HANDOFF.md#open-questions-for-the-project-owner).
 2. Find the language lead, one reviewer and two voices.
 3. Agree the Latin spelling key.
 4. Complete Unit 1.
