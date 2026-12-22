@@ -84,7 +84,12 @@ final day = DateTime(2027, 3, 10, 9);
 
 UserDatabase memory() => UserDatabase(NativeDatabase.memory());
 
-Future<Content> loadPack([String path = 'assets/content/content.sqlite']) => Content.load(NativeDatabase(File(path), enableMigrations: false));
+Future<Content> loadPack([String path = 'assets/content/content.sqlite']) async {
+  final content = await Content.load(NativeDatabase(File(path), enableMigrations: false));
+  // Here, on the real clock. Started on the pretend clock of one test, it would never be ready for the next.
+  await content.prepareSearch();
+  return content;
+}
 
 Future<void> loadFonts() async {
   // Each test has a database of its own, on purpose.

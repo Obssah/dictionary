@@ -42,6 +42,7 @@ class Search {
   final List<(String, String, String)> _texts = [];
   late final List<(String, String)> Function() _rows;
   late final Future<void> _ready = _fill();
+  bool _isReady = false;
 
   /// Says what can be found. Nothing is prepared yet, so that the first screen does not wait for it.
   void of(List<(String, String)> Function() rows) => _rows = rows;
@@ -58,12 +59,13 @@ class Search {
       _texts.addAll(part);
       await _db.customStatement('INSERT INTO temp.lookup VALUES ${List.filled(part.length, '(?,?)').join(',')}', [for (final (id, _, plain) in part) ...[id, plain]]);
     }
+    _isReady = true;
   }
 
   Future<List<Hit>> find(String typed, {int limit = 40}) async {
     final exact = simplify(typed);
     if (exact.isEmpty) return const [];
-    await _ready;
+    if (!_isReady) await _ready;
     final query = exact.split(' ').map((w) => '"$w"*').join(' ');
     final rows = await _db.all(
       'SELECT item_id, max(plain = ?1) AS same, min(length(plain)) AS size FROM temp.lookup WHERE lookup MATCH ?2 GROUP BY item_id ORDER BY same DESC, item_id LIKE \'S%\', size, item_id LIMIT ?3',
