@@ -4,7 +4,7 @@
 |---|---|
 | [tokens.json](tokens.json) | The only place to change colours, type, spacing, radius and motion |
 | [contrast.md](contrast.md) | Computed contrast for every text and background pair |
-| [screens/index.html](screens/index.html) | Clickable prototype. Open it in a browser; no server is needed. Also [on the web](https://obssah.github.io/dictionary/), updated when `main` changes |
+| [screens/index.html](screens/index.html) | Clickable prototype. Open it in a browser; no server is needed. It is not on the web: GitHub Pages did not turn on |
 | [screens/components.html](screens/components.html) | Component library in both themes |
 | [fonts/](fonts) | Fonts, with their open licences |
 | [icons/](icons) | Licence for the Lucide icons used in the screens |

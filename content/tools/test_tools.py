@@ -15,6 +15,7 @@ from openpyxl import load_workbook
 import audio
 import build_pack
 import build_template
+import readers
 import rehearse
 from rehearse import record
 import validate
@@ -163,6 +164,88 @@ class Tools(unittest.TestCase):
         build_pack.new_key(self.dir / "key")
         with self.assertRaisesRegex(SystemExit, "consent form"):
             build_pack.build(self.filled(), self.dir / "key", "2027.01.1", self.dir / "packs", self.dir / "rec")
+
+
+class Readers(unittest.TestCase):
+    """The corrections here are single letters, so nobody takes them for real ones."""
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root)
+        for part in ("app/lib", "app/android/app/src/main/res", "app/ios/WordWidget"): shutil.copytree(readers.ROOT / part, self.root / part)
+        self.book = self.root / "harari-content.xlsx"
+        shutil.copy(TEMPLATE, self.book)
+        readers.make(self.root, self.book)
+        self.before = self.files()
+
+    def files(self): return {str(p.relative_to(self.root)): p.read_bytes() for p in self.root.rglob("*") if p.is_file() and p.suffix != ".xlsx"}
+
+    def fill(self, name, texts, finished=()):
+        path = self.root / f"content/readers/{name}.xlsx"
+        wb = load_workbook(path)
+        for ws in wb.worksheets[1:]:
+            for row in ws.iter_rows(min_row=2):
+                if row[0].value in texts: row[4].value = texts.pop(row[0].value)
+        for row in wb["Start here"].iter_rows():
+            if row[0].value in finished: row[1].value = readers.YES
+        self.assertEqual(texts, {}, "these rows do not exist")
+        wb.save(path)
+        return path
+
+    def meanings(self, sheet="Words"):
+        ws = load_workbook(self.book)[sheet]
+        heads = [c.value for c in ws[1]]
+        return {r[0]: dict(zip(heads, r)) for r in ws.iter_rows(min_row=2, values_only=True)}
+
+    def test_an_untouched_sheet_changes_nothing(self):
+        for name in ("amharic", "afaan-oromo"): readers.apply(self.fill(name, {}), self.root, self.book)
+        self.assertEqual(self.files(), self.before)
+        self.assertEqual(self.meanings()["W0001"]["translation_status"], "draft")
+
+    def test_corrections_reach_every_place(self):
+        texts = {"skip": "ሀ “ሁ”", "wordsToReview/other": "{n} ሂ", "unitTitle/U02": "ሃ", "phone/widget_empty": "ሄ & ህ", "W0001": "ሆ", "S0001": "ለ"}
+        done, _ = readers.apply(self.fill("amharic", dict(texts)), self.root, self.book)
+        self.assertEqual({k: v for c in done.values() for k, v in c.items()}, texts)
+        now = {r.id: r.draft for rows in readers.current(self.root, self.book, "amharic").values() for r in rows}
+        for key in ("skip", "wordsToReview/other", "unitTitle/U02", "W0001", "S0001"): self.assertEqual(now[key], texts[key])
+        files = self.files()
+        self.assertIn("ሄ &amp; ህ", files["app/android/app/src/main/res/values-am/strings.xml"].decode())
+        self.assertIn('case "am": return "ሄ & ህ"', files["app/ios/WordWidget/WordWidget.swift"].decode())
+        self.assertEqual({f for f in files if files[f] != self.before[f]}, {"app/lib/l10n/app_am.arb", "app/android/app/src/main/res/values-am/strings.xml", "app/ios/WordWidget/WordWidget.swift"})
+        # The same file a second time does no harm.
+        self.assertEqual(sum(map(len, readers.apply(self.root / "content/readers/amharic.xlsx", self.root, self.book)[0].values())), 0)
+
+    def test_apostrophes_and_the_calendar_in_afaan_oromo(self):
+        readers.apply(self.fill("afaan-oromo", {"flutter/okButtonLabel": "a'b", "flutter/narrowWeekdays": "a b c d e f g", "phone/widget_name": "x'y"}), self.root, self.book)
+        files = self.files()
+        self.assertIn(r"okButtonLabel => 'a\'b';", files["app/lib/core/oromo.dart"].decode())
+        self.assertIn("const ['a', 'b', 'c', 'd', 'e', 'f', 'g']", files["app/lib/core/oromo.dart"].decode())
+        now = {r.id: r.draft for r in readers.current(self.root, self.book, "afaan_oromo")[readers.APP]}
+        self.assertEqual((now["flutter/okButtonLabel"], now["phone/widget_name"]), ("a'b", "x'y"))
+        self.assertIn(r">x\'y<", files["app/android/app/src/main/res/values-om/strings.xml"].decode())
+
+    def test_meanings_are_approved_when_both_languages_are_read(self):
+        readers.apply(self.fill("amharic", {}, ["Words"]), self.root, self.book)
+        self.assertEqual({r["translation_status"] for r in self.meanings().values()}, {"draft"})
+        readers.apply(self.fill("afaan-oromo", {}, ["Words"]), self.root, self.book)
+        self.assertEqual({r["translation_status"] for r in self.meanings().values()}, {"approved"})
+        self.assertEqual({r["translation_status"] for r in self.meanings("Sentences").values()}, {"draft"})
+        self.assertEqual(validate.check(self.book)[0], [])
+
+    def test_one_mistake_stops_everything_and_says_where(self):
+        path = self.fill("amharic", {"skip": "ሀ", "wordsToReview/other": "ሂ", "close": "abc", "stepOf": "ከ{total} {n} {"})
+        with self.assertRaises(ValueError) as e: readers.apply(path, self.root, self.book)
+        for part in ("(wordsToReview/other): must keep {n}", "(close): has no Ethiopic letters", "(stepOf): has a curly bracket too many"): self.assertIn(part, str(e.exception))
+        self.assertEqual(self.files(), self.before)
+
+    def test_a_draft_that_changed_meanwhile_is_not_overwritten(self):
+        path = self.fill("amharic", {"skip": "ሀ"})
+        arb = self.root / "app/lib/l10n/app_am.arb"
+        arb.write_text(arb.read_text("utf-8").replace('"skip": "እለፍ"', '"skip": "ሁ"'), "utf-8")
+        with self.assertRaisesRegex(ValueError, "the draft was changed"): readers.apply(path, self.root, self.book)
+
+    def test_the_sheets_in_the_repository_match_the_app(self):
+        self.assertEqual(readers.stale(), [], "run: python3 content/tools/readers.py make")
 
 
 if __name__ == "__main__":

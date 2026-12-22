@@ -26,6 +26,8 @@ On a phone or simulator, with content that has recordings (see `.github/workflow
 flutter test integration_test/phone_test.dart
 ```
 
+For people who test: [Try the app](../docs/try-the-app.md).
+
 To try it on an Android phone without a computer: open the latest [Checks](https://github.com/Obssah/dictionary/actions/workflows/checks.yml) run on GitHub and download `harari-dictionary-sample-apk`.
 
 ## Bring in the real Harari

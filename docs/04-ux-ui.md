@@ -249,28 +249,21 @@ Use short sentences, everyday words and “you”. Say what happened, then what 
 
 ## Usability test script
 
-**Who:** five people from each main audience. **How long:** 30 minutes. **What:** the [prototype](https://obssah.github.io/dictionary/) on a phone. Write results in the [test sheet](assets/usability-test-sheet.csv).
+**Who:** five people from each main audience. **How long:** 30 minutes. **What:** the app on their own phone. How to install it, what to ask and what to write down: [Try the app](try-the-app.md).
 
-Sounds do not play in the prototype. Finding and tapping the button counts as success.
+**Start.** “We are testing the app, not you. Please think aloud. The Harari is not real yet, and there are no recordings.” Ask for permission before recording.
 
-**Start.** “We are testing the app, not you. Please think aloud. The Harari text is a placeholder.” Ask for permission before recording.
-
-| # | Say | Success |
+| # | Task | Success |
 |---|---|---|
-| 1 | “You just installed this. Get to your first lesson.” | Reaches Home without help |
-| 2 | “Find out how to say *water*, and hear it.” | Finds the entry and taps the sound |
-| 3 | “Hear it more slowly.” | Finds the slow button |
-| 4 | “Do one exercise.” | Answers and continues |
-| 5 | “What does the basket tell you?” | Connects it with remembered words |
-| 6 | “You are about to fly. Get Unit 3 ready.” | Finds Downloads |
-| 7 | “Change the explanations to Amharic.” | Finds Settings |
-| 8 | “What do the four buttons under this review card do?” | Explains them roughly |
+| 1 | Get to your first lesson | Reaches the lesson without help |
+| 2 | Finish the lesson | Reaches “Lesson complete” |
+| 3 | Find out how to say *water* | Finds the entry |
+| 4 | Record yourself and listen | Finds “Say it, then compare” and hears their voice |
+| 5 | Send a friend a picture of a word | Opens the share menu |
+| 6 | Say what the basket tells you | Connects it with remembered words |
+| 7 | Review; explain the four buttons | Explains them roughly |
+| 8 | Change the explanations to another language | Finds Settings |
+| 9 | Get a reminder every evening | Turns it on |
+| 10 | Report a wrong meaning | Reaches the report page or the share menu |
 
-**Questions at the end**
-
-1. What was confusing?
-2. Do the pictures and colours feel like Harar to you? What is wrong or missing?
-3. Would you use this with your family? Why, or why not?
-4. How do you feel about a hyena as a friendly guide?
-
-**Write down** success, time and exact words. Fix anything that two or more people fail.
+When there are recordings, add: “Hear it, and hear it more slowly.” When there are downloads, add: “You are about to fly. Get Unit 3 ready.”

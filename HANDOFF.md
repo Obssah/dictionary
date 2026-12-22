@@ -44,14 +44,16 @@ Read this first if you are picking up the project. The full blueprint is in [doc
 The owner decided to [finish the app first and add the Harari last](docs/decisions/0011-app-first-harari-last.md). Tasks 1 and 2 need no Harari speaker.
 
 ### 1. Try the app
-Ten people use the app, or the [test script](docs/04-ux-ui.md#usability-test-script), on their own phones. How to get it: [app/README.md](app/README.md). Write results in the [test sheet](docs/assets/usability-test-sheet.csv).
+Ten people use the app on their own phones. Everything for it is ready: [Try the app](docs/try-the-app.md) says how to get the file, what to ask and where to write results.
 
 **Done when:** problems seen by two or more people are fixed, it has run on a low-cost Android phone and an iPhone, and the [trials table](docs/research/trials.md) has those results.
 
 ### 2. Have the Amharic and Afaan Oromo read
-One native reader for each: the workbook columns, and the texts in `app/lib/l10n`.
+One native reader for each. The sheets to send them are ready: [amharic.xlsx](content/readers/amharic.xlsx) and [afaan-oromo.xlsx](content/readers/afaan-oromo.xlsx). They hold every text of the app, and the meanings of all words and sentences. [How to bring them back](docs/07-content-pipeline.md#amharic-and-afaan-oromo).
 
-**Done when:** every change they ask for is in, and `translation_status` is `approved`.
+The first question is for the Amharic reader: the drafts speak to one man. Is that right for an app that women use too?
+
+**Done when:** both sheets are back with "yes" for all three parts, and applied. That sets `translation_status` to `approved`.
 
 ### 3. Find the Harari speakers
 [harari-data](https://github.com/Obssah/harari-data) holds the workbook, consent form and recordings. It has no Harari in it yet. It is [public for now](docs/decisions/0010-data-public-for-now.md) by the owner's choice, and the owner makes it private later. Invitations and a plan for the first meeting are [ready to use](https://github.com/Obssah/harari-data/blob/main/start/README.md). The owner finds a language lead, a reviewer, and one woman and one man for the voices.

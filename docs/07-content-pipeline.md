@@ -124,6 +124,22 @@ The builder:
 6. Never overwrites a published version.
 7. Refuses a recording that is not in a consent folder, and stores the form number as `consent_id`.
 
+## Amharic and Afaan Oromo
+
+Each language has one sheet for a native reader, in [content/readers](../content/readers). The reader needs only Excel or LibreOffice, no GitHub. They write where a draft is wrong, and say when a part is read.
+
+Save the file that comes back under the same name, and apply it. Add `--workbook` with the path of `harari-content.xlsx`, so that words and sentences go into the real workbook:
+
+```bash
+python3 content/tools/readers.py apply content/readers/amharic.xlsx --workbook ../harari-data/harari-content.xlsx
+```
+
+```bash
+cd app && flutter gen-l10n && flutter test
+```
+
+If the file has a mistake, such as a lost `{n}`, nothing changes and the tool names the row. When both languages have read all words, or all sentences, those rows become `approved`. After any change to the texts of the app, make new sheets with `python3 content/tools/readers.py make`; a test reminds you. Do not do that while a reader is still working on one.
+
 ## Into the app
 
 Until real Harari exists, the app holds a [sample pack](decisions/0011-app-first-harari-last.md). One command puts the real one in its place, after checking its signature and every file:
