@@ -75,21 +75,25 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
       wall: Builder(
         builder: (context) => Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: TextField(
-            controller: _text,
-            focusNode: _node,
-            onChanged: _search,
-            autocorrect: false,
-            textInputAction: TextInputAction.search,
-            style: context.type.bodyLarge!.copyWith(fontSize: 18),
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: context.look.c.bg,
-              hintText: t.searchHint,
-              // Two lines only while the hint is seen. What is typed has one, and would stand too high.
-              hintMaxLines: _text.text.isEmpty ? 2 : 1,
-              prefixIcon: Icon(LucideIcons.search, color: context.look.c.text),
-              suffixIcon: _text.text.isEmpty ? null : IconButton(tooltip: t.clear, onPressed: () => _set(''), icon: Icon(LucideIcons.x, color: context.look.c.text)),
+          child: FieldName(
+            t.searchHint,
+            hinted: _text.text.isEmpty,
+            child: TextField(
+              controller: _text,
+              focusNode: _node,
+              onChanged: _search,
+              autocorrect: false,
+              textInputAction: TextInputAction.search,
+              style: context.type.bodyLarge!.copyWith(fontSize: 18),
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: context.look.c.bg,
+                hintText: t.searchHint,
+                // Two lines only while the hint is seen. What is typed has one, and would stand too high.
+                hintMaxLines: _text.text.isEmpty ? 2 : 1,
+                prefixIcon: Icon(LucideIcons.search, color: context.look.c.text),
+                suffixIcon: _text.text.isEmpty ? null : IconButton(tooltip: t.clear, onPressed: () => _set(''), icon: Icon(LucideIcons.x, color: context.look.c.text)),
+              ),
             ),
           ),
         ),

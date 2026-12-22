@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/semantics.dart';
@@ -112,6 +113,46 @@ void main() {
     await app.tap('Done');
     expect(find.text('Trace the letter'), findsNothing);
   });
+
+
+  /// The names of everything that [field] stands in.
+  List<String> around(SemanticsNode field) {
+    final names = <String>[];
+    var node = field.parent;
+    while (node != null) {
+      names.add(node.label);
+      node = node.parent;
+    }
+    return names;
+  }
+
+  test('every text field in the app has a name', () {
+    for (final file in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+      final text = file.readAsStringSync();
+      expect(RegExp(r'\bTextField\(').allMatches(text).length, RegExp(r'\bFieldName\((?!this)').allMatches(text).length, reason: file.path);
+    }
+  });
+
+  for (final version in [34, 24]) {
+    testWidgets('a screen reader says what each text field is for, on Android $version', (tester) async {
+      final handle = tester.ensureSemantics();
+      for (final (place, name) in [('/dictionary', 'Search in any language'), ('/report/W0001', 'What should it be? You may leave this empty.')]) {
+        final app = TestApp(tester, content);
+        app.phone.version = version;
+        await app.open(place);
+        for (final typed in ['', 'ab']) {
+          await tester.enterText(find.byType(TextField), typed);
+          await tester.pumpAndSettle();
+          final field = tester.getSemantics(find.byType(EditableText));
+          expect(field.flagsCollection.isTextField, isTrue);
+          // An old Android drops what the field says of itself, so there the name must be around it.
+          final names = version < 28 ? around(field) : ['${field.label}${field.hint}'];
+          expect(names.where((n) => n == name).length, 1, reason: '$place, typed: "$typed", said: $names');
+        }
+      }
+      handle.dispose();
+    });
+  }
 
   testWidgets('matching says in words whether a pair was right', (tester) async {
     final handle = tester.ensureSemantics(), app = TestApp(tester, content);

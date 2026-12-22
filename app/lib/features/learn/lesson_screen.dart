@@ -259,7 +259,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         [
           if (listen) Row(spacing: 12, children: [SoundButton(item, size: 64), SoundButton(item, slow: true, filled: false)]) else Meaning(item, style: context.type.displaySmall),
           const SizedBox(height: 16),
-          TextField(controller: _typed, enabled: _result == null, autocorrect: false, enableSuggestions: false, style: const TextStyle(fontSize: 22), onChanged: (_) => setState(() {}), onSubmitted: (_) => _result == null && _typed.text.trim().isNotEmpty ? _check() : null),
+          FieldName(listen ? t.typeHear : t.typeWord, child: TextField(controller: _typed, enabled: _result == null, autocorrect: false, enableSuggestions: false, style: const TextStyle(fontSize: 22), onChanged: (_) => setState(() {}), onSubmitted: (_) => _result == null && _typed.text.trim().isNotEmpty ? _check() : null)),
           const SizedBox(height: 8),
           Text(t.typeHint, style: context.type.bodySmall),
           if (listen && _result == null) _cannotListenButton(t),

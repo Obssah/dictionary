@@ -31,6 +31,8 @@ shell("input keyevent BACK")
 tap("^Leave$")
 
 tap("^Dictionary")
+# Before Android 9 the field cannot say what it is for, so the app says it around the field.
+find("^Search in any language$")
 tap_field()
 shell("input text wter")
 # A slip: the app offers the right word, and then finds it.

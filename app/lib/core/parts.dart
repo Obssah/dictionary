@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/content.dart';
 import '../data/learner.dart';
 import '../l10n/texts.dart';
+import 'phone.dart';
 import 'theme.dart';
 
 export 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -364,6 +365,22 @@ class Option extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Tells a screen reader what a text field is for.
+class FieldName extends ConsumerWidget {
+  const FieldName(this.name, {super.key, this.hinted = false, required this.child});
+  final String name;
+
+  /// The field shows this name as its hint now. The hint goes away when something is typed.
+  final bool hinted;
+  final Widget child;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final before = ref.watch(namelessFieldsProvider).value ?? false;
+    // An old Android drops the name of a field, so there the name stands around it as a text of its own.
+    return Semantics(container: before, explicitChildNodes: before, label: before || !hinted ? name : null, child: child);
   }
 }
 

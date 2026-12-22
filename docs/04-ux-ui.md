@@ -73,6 +73,7 @@ flowchart LR
 - Harari is always the largest text. Order: Ethiopic, Latin, then Arabic if turned on.
 - Arabic sits on the right and runs right to left. The rest of the screen does not flip.
 - Mark every text with its language, so a screen reader uses the right voice.
+- Every text field says what it is for, also when something is typed in it, and also before Android 9.
 - Never cut a word with “…”. Make the box taller.
 
 ### Longer text

@@ -19,6 +19,7 @@ class MainActivity : FlutterActivity() {
                     WordWidget.fill(this, call.arguments as String)
                     result.success(null)
                 }
+                "android" -> result.success(Build.VERSION.SDK_INT)
                 "addWidget" -> result.success(addWidget())
                 else -> result.notImplemented()
             }

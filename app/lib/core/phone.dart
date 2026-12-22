@@ -18,6 +18,9 @@ import '../data/open/open.dart';
 /// Everything the app asks of the phone around it. Tests put a pretend phone here.
 final phoneProvider = Provider<Phone>((_) => Phone());
 
+/// Before Android 9 (28) a screen reader is told what was typed in a field, but not what the field is for.
+final namelessFieldsProvider = FutureProvider<bool>((ref) async => (await ref.watch(phoneProvider).android() ?? 28) < 28);
+
 typedef Reminder = ({DateTime at, String title, String body});
 
 class Phone {
@@ -28,6 +31,18 @@ class Phone {
   /// Reminders, the widget and app icons exist on phones, not in a browser.
   bool get isMobile => !kIsWeb && (isApple || defaultTargetPlatform == TargetPlatform.android);
   bool get isApple => defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// Which Android this is, as a number: 24 is Android 7. Null on anything else.
+  Future<int?> android() async {
+    if (!isMobile || isApple) return null;
+    try {
+      return await _channel.invokeMethod<int>('android');
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
 
   Future<bool> openLink(Uri link) async {
     try {

@@ -27,8 +27,13 @@ class PretendPhone extends Phone {
     return allows;
   }
 
+  /// Which Android this pretends to be.
+  int version = 34;
+
   @override
   bool get isMobile => true;
+  @override
+  Future<int?> android() async => version;
   @override
   Future<bool> openLink(Uri link) async => _say('open $link');
   @override

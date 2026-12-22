@@ -64,7 +64,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
         const SizedBox(height: 8),
         Text(t.reportMore),
         const SizedBox(height: 8),
-        TextField(controller: _more, minLines: 2, maxLines: 5, maxLength: 500),
+        FieldName(t.reportMore, child: TextField(controller: _more, minLines: 2, maxLines: 5, maxLength: 500)),
         Text(t.reportPublic, style: context.type.bodySmall),
       ],
     );
