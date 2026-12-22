@@ -2,6 +2,8 @@
 
 How the app is built. Part of the [master plan](00-master-plan.md). Reasons are in the [decision records](decisions/README.md).
 
+The app is [built](../app/README.md). Where this page and the code differ, this page says what comes later.
+
 ## Overview
 
 ```mermaid
@@ -31,8 +33,8 @@ The app needs no server to teach. The only thing online is a folder of files.
 | State | flutter_riverpod | |
 | Navigation | go_router | Links such as `/word/W0001` |
 | Database | drift on SQLite, with FTS5 search | FTS5 also works on the web |
-| Audio | just_audio, record | |
-| Animation | rive | Weave and gate only |
+| Audio | just_audio | `record` comes with "speak and compare" |
+| Drawings | Flutter's own canvas | Weave, basket and gate. `rive` was not needed |
 | Languages | gen-l10n | English, Amharic, Afaan Oromo |
 | Review | fsrs | Last release June 2025; check that it is maintained |
 
@@ -44,15 +46,16 @@ Checked versions are in the [findings](research/findings.md#package-versions). C
 
 ```
 app/lib/
-  core/       theme from tokens.json, fonts, routing, errors
-  data/       content database, user database, packs
-  features/   learn, dictionary, practice, culture, me
+  app.dart    routes and tabs; the only file that knows every feature
+  core/       theme from tokens.json, fonts, shared parts, Afaan Oromo for Flutter
+  data/       content database, search, user database, the learner's progress
+  features/   first_run, learn, dictionary, practice, culture, me
   l10n/       en, am, om
 app/test/     unit, widget and picture tests
 content/tools pack builder and checker
 ```
 
-A feature may use `core` and `data`, but not another feature.
+A feature may use `core` and `data`, but not another feature. A test checks this.
 
 ## Content database
 
@@ -90,6 +93,8 @@ erDiagram
   }
 ```
 
+Built so far: `UNIT`, `ITEM`, `TEXT`, `AUDIO`, and `META` with the version and whether the content is a sample. Lessons are made by the app from the words of a unit, so they need no tables.
+
 One `TEXT` table for every language means a new base language needs no change to the app. IDs come from the workbook and never change.
 
 ## User database
@@ -102,7 +107,7 @@ One `TEXT` table for every language means a new base language needs no change to
 | saved_word | Item, date |
 | setting | Key, value |
 
-It stores item IDs, never copies of content. If an item is withdrawn, its card is hidden and its history is kept.
+Also `activity`: seconds of learning for each day. It stores item IDs, never copies of content. If an item is withdrawn, its card is hidden and its history is kept.
 
 ## Search
 
@@ -132,7 +137,8 @@ sequenceDiagram
   Note over A: If any check fails, keep the old pack
 ```
 
-- The app ships with the dictionary text and Unit 1 audio.
+- **Now:** the whole pack is inside the app. It is checked when it is [put there](07-content-pipeline.md#into-the-app).
+- **Later, when audio grows:** the app ships with the dictionary text and Unit 1 audio, and downloads the rest as above.
 - Audio is Opus at about 32 kbit/s, mono. iPhone playback needs a trial; AAC is the fallback.
 - Downloads continue after a lost connection. Wi-Fi only is the default.
 
@@ -154,7 +160,10 @@ sequenceDiagram
 | Unit | Lesson order, answer checking, search rules, review dates |
 | Database | Upgrades from every released version |
 | Widget | Each screen in all of its states |
-| Picture | Three scripts, both themes, 100% and 200% text, to catch broken Ethiopic |
+| Picture | Three scripts at 100% and 200% text, to catch broken Ethiopic |
+| Every screen | Small phone at 200% text, phone, tablet; both themes; three languages; names for screen readers; contrast |
+| Browser | First run, lesson, search, sound, close and open again, no internet requests |
+| Last import | A filled workbook, and one with only a few words, become working apps |
 | Content | `validate.py` on every import, and tests for the pack builder |
 | By hand | Low-cost Android phone, old iPhone, screen reader, no internet |
 

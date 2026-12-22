@@ -122,18 +122,38 @@ The builder:
 4. Evens out loudness and converts sound to Opus.
 5. Writes `manifest.json` with sizes and SHA-256, and signs it.
 6. Never overwrites a published version.
+7. Refuses a recording that is not in a consent folder, and stores the form number as `consent_id`.
 
-Then install the pack in a test app and open every item.
+## Into the app
 
-The builder refuses a recording that is not in a consent folder, and stores the form number as `consent_id`.
+Until real Harari exists, the app holds a [sample pack](decisions/0011-app-first-harari-last.md). One command puts the real one in its place, after checking its signature and every file:
 
-**Still to add:** lessons, and links between items. Both depend on which Unit 1 words and forms the reviewers approve.
+```bash
+python3 content/tools/build_pack.py --install packs/2027.03.1 --public-key <public key> --app app
+```
+
+Then build for the stores. This build refuses to open if it still has sample letters:
+
+```bash
+cd app && flutter build appbundle --dart-define=STORE=true
+```
+
+- Not everything must be ready. A unit appears when its first words are approved, a dialogue when all its lines are, and a letter that Harari does not use is left out.
+- Open every new item once in the app before release.
+- **Do not commit the real pack here** while the licence for it is not agreed with the speakers. The sample stays in the repository.
+
+The whole step is rehearsed on every change, with letters and a plain tone:
+
+```bash
+python3 content/tools/rehearse.py /tmp/rehearsal
+```
+
 
 Version numbers are dates: `2027.03.1`. A bad pack is fixed by publishing the previous one under a new number.
 
 ## Corrections
 
-Every entry has "Report a problem". A report carries the item ID, the pack version and a message, and nothing about the learner. The item goes back to `draft` if the report is right.
+Every entry will have "Report a problem". It is not in the app yet. A report carries the item ID, the pack version and a message, and nothing about the learner. The item goes back to `draft` if the report is right.
 
 ## Withdrawing consent
 

@@ -4,13 +4,13 @@ A mobile app that teaches the **Harari language**. It is a dictionary where ever
 
 The app is for the international community, Harari families in the diaspora, and people across Ethiopia. It will be free, with no ads.
 
-![Ten of the app screens](docs/assets/overview.png)
+![Five screens of the running app](docs/assets/app.png)
 
-*The Ethiopic text in the pictures is the alphabet in order, used as a placeholder. It is not Harari.*
+*The app is built. The Ethiopic text in it is the alphabet in order, used as a placeholder. It is not Harari.*
 
 ## Status
 
-**Phase 0, the blueprint, is complete. Phase 1, foundations, has started.** There is no app code yet, on purpose.
+**The app works with placeholder letters. The real Harari comes in at the end, in one step.** That order is the owner's [decision](docs/decisions/0011-app-first-harari-last.md).
 
 | Part | State |
 |---|---|
@@ -21,6 +21,8 @@ The app is for the international community, Harari families in the diaspora, and
 | Detailed documents and decision records | Done |
 | Technical trials | Done on a computer; real phones remain |
 | Content tools: checks and signed packs | Done and tested |
+| [App](app/README.md): lessons, dictionary, review, culture, progress, three languages | Built and tested on a computer; real phones remain |
+| Bringing the real Harari into the app | Rehearsed from workbook to sound |
 | Harari words, reviewers and voices | **Waiting for people** |
 | Name, licence and home for the data | [Decided](docs/decisions/0009-provisional-answers.md); [harari-data](https://github.com/Obssah/harari-data) is ready, and [public for now](docs/decisions/0010-data-public-for-now.md) |
 

@@ -2,6 +2,8 @@
 
 Phases, people, risks, money and launch. Part of the [master plan](00-master-plan.md).
 
+**The order has changed.** The app of Phase 2 is built first, with stand-in letters, and Harari comes in at the end. See [0011](decisions/0011-app-first-harari-last.md). The tasks in their new order are in the [handoff](../HANDOFF.md#next-tasks-in-order).
+
 Phases end when their results are true, not on a date. Content speed decides the pace, so agree dates after Unit 1 is complete.
 
 ## Phases
@@ -28,7 +30,7 @@ flowchart LR
 4. Complete Unit 1.
 5. Test the prototype with the [script](04-ux-ui.md#usability-test-script).
 6. Technical trials. Search, web, scripts and Afaan Oromo are [done on a computer](research/trials.md). Real phones and iPhone sound remain.
-7. Start the app.
+7. ~~Start the app.~~ [Built](../app/README.md) with stand-in letters.
 
 ## People
 
