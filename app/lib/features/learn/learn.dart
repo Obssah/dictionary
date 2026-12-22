@@ -37,7 +37,7 @@ class HomeScreen extends ConsumerWidget {
         children: [
           if (next == null) Text(t.allFinishedHint) else ...[
             Text('${t.lessonNumber(next.number)}. ${t.aboutMinutes(6)}'),
-            Row(spacing: 10, children: [Expanded(child: Weave(unitLessons.where((l) => s.finished.contains(l.id)).length, unitLessons.length, onWall: true)), Text(t.stepOf(unitLessons.where((l) => s.finished.contains(l.id)).length, unitLessons.length), style: Type.small)]),
+            Row(spacing: 10, children: [Expanded(child: Weave(unitLessons.where((l) => s.finished.contains(l.id)).length, unitLessons.length, onWall: true, quiet: true)), Text(t.stepOf(unitLessons.where((l) => s.finished.contains(l.id)).length, unitLessons.length), style: Type.small)]),
             Builder(
               builder: (context) => FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: context.look.a.on, foregroundColor: context.look.a.wall),
@@ -58,15 +58,19 @@ class HomeScreen extends ConsumerWidget {
         const SizedBox(height: 16),
         if (word != null)
           Note(
-            child: InkWell(
-              onTap: () => context.push('/word/${word.id}'),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(t.wordOfDay, style: context.type.bodySmall), Harari(word, size: 32), Meaning(word), const SampleTag()]),
-                  ),
-                  SoundButton(word),
-                ],
+            child: Semantics(
+              container: true,
+              button: true,
+              child: InkWell(
+                onTap: () => context.push('/word/${word.id}'),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(t.wordOfDay, style: context.type.bodySmall), Harari(word, size: 32), Meaning(word), const SampleTag()]),
+                    ),
+                    SoundButton(word),
+                  ],
+                ),
               ),
             ),
           ),
@@ -123,10 +127,14 @@ class _Stop extends StatelessWidget {
     );
     return CustomPaint(
       painter: last ? null : _PathPainter(l.c.line, right),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => context.push('/unit/${unit.id}'),
-        child: Padding(padding: const EdgeInsets.only(bottom: 40), child: Row(spacing: 14, children: right ? [text, mark] : [mark, text])),
+      child: Semantics(
+        container: true,
+        button: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => context.push('/unit/${unit.id}'),
+          child: Padding(padding: const EdgeInsets.only(bottom: 40), child: Row(spacing: 14, children: right ? [text, mark] : [mark, text])),
+        ),
       ),
     );
   }
@@ -184,7 +192,7 @@ class LessonRow extends StatelessWidget {
   final bool open, done;
   @override
   Widget build(BuildContext context) => LineRow(
-    lead: Swatch(done ? LucideIcons.check : open ? LucideIcons.play : LucideIcons.lock, solid: open && !done),
+    lead: Semantics(label: done ? context.t.complete : null, enabled: open ? null : false, child: Swatch(done ? LucideIcons.check : open ? LucideIcons.play : LucideIcons.lock, solid: open && !done)),
     title: title,
     hint: context.t.lessonNumber(lesson.number),
     onTap: open ? () => context.push('/lesson/${lesson.id}') : null,

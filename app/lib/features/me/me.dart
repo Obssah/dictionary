@@ -27,7 +27,7 @@ class MeScreen extends ConsumerWidget {
             Flexible(
               flex: context.bigText ? 0 : 1,
               fit: context.bigText ? FlexFit.loose : FlexFit.tight,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('$value', style: Type.title), Text(label, style: Type.small)]),
+              child: MergeSemantics(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('$value', style: Type.title), Text(label, style: Type.small)])),
             ),
         ],
       ),
@@ -56,19 +56,24 @@ class _Week extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.look, days = [for (var i = 6; i >= 0; i--) DateTime(now.year, now.month, now.day - i)];
     final minutes = [for (final d in days) ((state.days[dayKey(d)] ?? 0) / 60).ceil()], top = max(state.goalMinutes, minutes.reduce(max));
-    final names = MaterialLocalizations.of(context).narrowWeekdays;
+    final dates = MaterialLocalizations.of(context), names = dates.narrowWeekdays;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       spacing: 8,
       children: [
         for (final (i, m) in minutes.indexed)
           Expanded(
-            child: Column(
-              children: [
-                Text(m == 0 ? '' : '$m', style: Type.caption),
-                Container(height: 4 + 90 * m / top, margin: const EdgeInsets.symmetric(vertical: 4), decoration: BoxDecoration(color: m == 0 ? l.c.line : l.a.ink, borderRadius: const BorderRadius.vertical(top: Radius.circular(4)))),
-                Text(names[days[i].weekday % 7], style: Type.caption),
-              ],
+            child: Semantics(
+              container: true,
+              excludeSemantics: true,
+              label: '${dates.formatMediumDate(days[i])}: ${context.t.minutes(m)}',
+              child: Column(
+                children: [
+                  Text(m == 0 ? '' : '$m', style: Type.caption),
+                  Container(height: 4 + 90 * m / top, margin: const EdgeInsets.symmetric(vertical: 4), decoration: BoxDecoration(color: m == 0 ? l.c.line : l.a.ink, borderRadius: const BorderRadius.vertical(top: Radius.circular(4)))),
+                  Text(names[days[i].weekday % 7], style: Type.caption),
+                ],
+              ),
             ),
           ),
       ],
@@ -100,13 +105,15 @@ class BasketsScreen extends ConsumerWidget {
               children: [
                 for (final (key, done, total) in baskets.sublist(i, i + across))
                   Expanded(
-                    child: Column(
-                      children: [
-                        Basket(total == 0 ? 0 : done / total, size: 120),
-                        const SizedBox(height: 8),
-                        Text(t.badge(key), style: context.type.titleMedium, textAlign: TextAlign.center),
-                        Text(done >= total ? t.complete : t.stepOf(done, total), style: context.type.bodySmall, textAlign: TextAlign.center),
-                      ],
+                    child: MergeSemantics(
+                      child: Column(
+                        children: [
+                          Basket(total == 0 ? 0 : done / total, size: 120),
+                          const SizedBox(height: 8),
+                          Text(t.badge(key), style: context.type.titleMedium, textAlign: TextAlign.center),
+                          Text(done >= total ? t.complete : t.stepOf(done, total), style: context.type.bodySmall, textAlign: TextAlign.center),
+                        ],
+                      ),
                     ),
                   ),
               ],
@@ -177,6 +184,7 @@ class SettingsScreen extends ConsumerWidget {
           child: LineRow(
             title: t.showArabic,
             onTap: () => learner.set('arabic', s.arabic ? '0' : '1'),
+            switches: true,
             end: ExcludeFocus(child: Switch(value: s.arabic, onChanged: (on) => learner.set('arabic', on ? '1' : '0'))),
           ),
         ),
@@ -185,6 +193,7 @@ class SettingsScreen extends ConsumerWidget {
             child: LineRow(
               title: title,
               onTap: () => learner.set(key, on ? '0' : '1'),
+              switches: true,
               end: ExcludeFocus(child: Switch(value: on, onChanged: (on) => learner.set(key, on ? '1' : '0'))),
             ),
           ),

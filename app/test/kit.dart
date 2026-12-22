@@ -172,7 +172,9 @@ Future<List<String>> faintTexts(WidgetTester tester) async {
   }))!;
   final (data, (width, height)) = pixels;
   final faint = <String>[];
-  for (final element in find.byType(RichText).hitTestable().evaluate()) {
+  // The hint of a text field lets touches through, so it is looked for by itself.
+  final hints = find.descendant(of: find.byType(TextField).hitTestable(), matching: find.descendant(of: find.byType(ExcludeSemantics), matching: find.byType(RichText)));
+  for (final element in {...find.byType(RichText).hitTestable().evaluate(), ...hints.evaluate()}) {
     final text = element.renderObject! as RenderParagraph, colour = text.text.style?.color;
     if (colour == null || colour.a < 1) continue;
     final place = MatrixUtils.transformRect(text.getTransformTo(null), Offset.zero & text.size), scale = tester.view.devicePixelRatio;
@@ -187,7 +189,11 @@ Future<List<String>> faintTexts(WidgetTester tester) async {
     }
     if (counts.isEmpty) continue;
     counts.remove((colour.toARGB32() << 8 | 0xFF) & 0xFFFFFFFF);
-    if (counts.isEmpty) continue;
+    // Nothing but the colour of the text: it stands on its own colour, and nobody sees it.
+    if (counts.isEmpty) {
+      faint.add('${text.text.toPlainText()} cannot be seen');
+      continue;
+    }
     final behind = counts.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
     final a = colour.computeLuminance(), b = Color(0xFF000000 | behind >> 8).computeLuminance(), ratio = (max(a, b) + .05) / (min(a, b) + .05);
     final isIcon = element.findAncestorWidgetOfExactType<Icon>() != null, off = _isOff(element);

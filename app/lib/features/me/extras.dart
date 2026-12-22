@@ -181,6 +181,7 @@ class ReminderRow extends ConsumerWidget {
         title: t.reminder,
         hint: shown,
         onTap: () => _change(context, ref, on: true),
+        switches: true,
         end: ExcludeFocus(child: Switch(value: time != null, onChanged: (on) => _change(context, ref, on: on))),
       ),
     );

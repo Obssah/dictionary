@@ -166,7 +166,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           spacing: 8,
           children: [
             Transform.translate(offset: const Offset(-12, 0), child: IconButton(tooltip: t.close, onPressed: _leave, icon: const Icon(LucideIcons.x))),
-            Expanded(child: Weave(_done, _steps.length)),
+            Expanded(child: Weave(_done, _steps.length, quiet: true)),
             Text(t.stepOf(_at + 1, _steps.length), style: Type.small),
           ],
         ),

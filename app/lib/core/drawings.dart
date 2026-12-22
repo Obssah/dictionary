@@ -2,19 +2,23 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'parts.dart' show TextsOf;
 import 'theme.dart';
 
 /// Progress as slanted stitches.
 class Weave extends StatelessWidget {
-  const Weave(this.done, this.total, {super.key, this.onWall = false, this.height = 12});
+  const Weave(this.done, this.total, {super.key, this.onWall = false, this.quiet = false, this.height = 12});
   final int done, total;
   final bool onWall;
+
+  /// The same is written next to it, so a screen reader need not say it twice.
+  final bool quiet;
   final double height;
   @override
   Widget build(BuildContext context) {
     final l = context.look;
     return Semantics(
-      label: '$done / $total',
+      label: quiet ? null : context.t.stepOf(done, total),
       child: CustomPaint(size: Size(double.infinity, height), painter: _WeavePainter(done, max(1, total), onWall ? l.a.on : l.a.ink, onWall ? null : l.c.line, onWall ? l.a.on : null)),
     );
   }
@@ -42,14 +46,14 @@ class _WeavePainter extends CustomPainter {
 }
 
 /// A coiled basket seen from above. Progress fills it from the centre outwards.
+/// What it means is always written next to it, so a screen reader passes it by.
 class Basket extends StatelessWidget {
   const Basket(this.done, {super.key, this.size = 72});
   final double done, size;
   @override
   Widget build(BuildContext context) {
     final l = context.look;
-    return Semantics(
-      label: '${(done * 100).round()}%',
+    return ExcludeSemantics(
       child: TweenAnimationBuilder(
         tween: Tween(begin: MediaQuery.disableAnimationsOf(context) ? done : 0.0, end: done.clamp(0.0, 1.0)),
         duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 600),

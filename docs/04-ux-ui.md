@@ -74,6 +74,7 @@ flowchart LR
 - Arabic sits on the right and runs right to left. The rest of the screen does not flip.
 - Mark every text with its language, so a screen reader uses the right voice.
 - Every text field says what it is for, also when something is typed in it, and also before Android 9.
+- What can be tapped is called a button, and no number is read without its meaning.
 - Never cut a word with “…”. Make the box taller.
 
 ### Longer text

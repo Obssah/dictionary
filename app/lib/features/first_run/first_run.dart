@@ -111,7 +111,7 @@ class _FirstRunState extends ConsumerState<FirstRun> {
         spacing: 8,
         children: [
           Transform.translate(offset: const Offset(-12, 0), child: IconButton(tooltip: t.back, onPressed: () => setState(() => _step--), icon: const Icon(LucideIcons.arrowLeft))),
-          Expanded(child: Weave(_step, 3)),
+          Expanded(child: Weave(_step, 3, quiet: true)),
           Text(t.stepOf(_step, 3), style: Type.small),
         ],
       ),

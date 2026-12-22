@@ -280,35 +280,42 @@ class SoundButton extends ConsumerWidget {
 
 /// A row that opens something.
 class LineRow extends StatelessWidget {
-  const LineRow({super.key, this.icon, this.lead, required this.title, this.hint, this.onTap, this.end, this.last = false});
+  const LineRow({super.key, this.icon, this.lead, required this.title, this.hint, this.onTap, this.end, this.switches = false, this.last = false});
   final IconData? icon;
   final Widget? lead, end;
   final String title;
   final String? hint;
   final VoidCallback? onTap;
+
+  /// The [end] is a switch. A screen reader calls the row a switch then, and not a button.
+  final bool switches;
   final bool last;
   @override
   Widget build(BuildContext context) {
     final l = context.look;
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 64),
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: l.c.line))),
-        child: Row(
-          spacing: 12,
-          children: [
-            ?lead,
-            if (icon != null) Swatch(icon!),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [mixedText(title, style: context.type.titleMedium), if (hint != null) mixedText(hint!, style: context.type.bodySmall)],
+    return Semantics(
+      container: true,
+      button: onTap != null && !switches,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 64),
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: l.c.line))),
+          child: Row(
+            spacing: 12,
+            children: [
+              ?lead,
+              if (icon != null) Swatch(icon!),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [mixedText(title, style: context.type.titleMedium), if (hint != null) mixedText(hint!, style: context.type.bodySmall)],
+                ),
               ),
-            ),
-            end ?? (onTap == null ? const SizedBox() : Icon(LucideIcons.chevronRight, color: l.c.text)),
-          ],
+              end ?? (onTap == null ? const SizedBox() : Icon(LucideIcons.chevronRight, color: l.c.text)),
+            ],
+          ),
         ),
       ),
     );
@@ -369,18 +376,16 @@ class Option extends StatelessWidget {
 }
 
 /// Tells a screen reader what a text field is for.
+/// The name must not change while someone types: a browser with a screen reader then loses the letters.
 class FieldName extends ConsumerWidget {
-  const FieldName(this.name, {super.key, this.hinted = false, required this.child});
+  const FieldName(this.name, {super.key, required this.child});
   final String name;
-
-  /// The field shows this name as its hint now. The hint goes away when something is typed.
-  final bool hinted;
   final Widget child;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final before = ref.watch(namelessFieldsProvider).value ?? false;
     // An old Android drops the name of a field, so there the name stands around it as a text of its own.
-    return Semantics(container: before, explicitChildNodes: before, label: before || !hinted ? name : null, child: child);
+    return Semantics(container: before, explicitChildNodes: before, label: name, child: child);
   }
 }
 
@@ -449,22 +454,26 @@ class ItemRow extends StatelessWidget {
   final Item item;
   final Widget? end;
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: () => context.push(item.kind == 'sentence' ? '/sentence/${item.id}' : '/word/${item.id}'),
-    child: Container(
-      constraints: const BoxConstraints(minHeight: 64),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.look.c.line))),
-      child: Row(
-        children: [
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Harari(item, size: 20, beside: true),
-              Meaning(item),
-              if (item.detail('addressed_to') case final to? when to != 'anyone') Text(context.t.addressedTo(to.replaceAll(' ', '_')), style: context.type.bodySmall),
-            ])),
-          ?end,
-          SoundButton(item, filled: false),
-        ],
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    child: InkWell(
+      onTap: () => context.push(item.kind == 'sentence' ? '/sentence/${item.id}' : '/word/${item.id}'),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 64),
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.look.c.line))),
+        child: Row(
+          children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Harari(item, size: 20, beside: true),
+                Meaning(item),
+                if (item.detail('addressed_to') case final to? when to != 'anyone') Text(context.t.addressedTo(to.replaceAll(' ', '_')), style: context.type.bodySmall),
+              ])),
+            ?end,
+            SoundButton(item, filled: false),
+          ],
+        ),
       ),
     ),
   );

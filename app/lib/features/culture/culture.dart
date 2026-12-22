@@ -44,7 +44,7 @@ class CultureScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  Material(type: MaterialType.transparency, child: InkWell(onTap: () => context.push('/house'))),
+                  Material(type: MaterialType.transparency, child: Semantics(button: true, child: InkWell(onTap: () => context.push('/house')))),
                 ],
               ),
             ),

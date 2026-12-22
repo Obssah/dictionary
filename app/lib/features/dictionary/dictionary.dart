@@ -77,7 +77,6 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
           padding: const EdgeInsets.only(top: 8),
           child: FieldName(
             t.searchHint,
-            hinted: _text.text.isEmpty,
             child: TextField(
               controller: _text,
               focusNode: _node,
@@ -88,9 +87,8 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
               decoration: InputDecoration(
                 filled: true,
                 fillColor: context.look.c.bg,
-                hintText: t.searchHint,
                 // Two lines only while the hint is seen. What is typed has one, and would stand too high.
-                hintMaxLines: _text.text.isEmpty ? 2 : 1,
+                hint: ExcludeSemantics(child: Text(t.searchHint, maxLines: _text.text.isEmpty ? 2 : 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).inputDecorationTheme.hintStyle)),
                 prefixIcon: Icon(LucideIcons.search, color: context.look.c.text),
                 suffixIcon: _text.text.isEmpty ? null : IconButton(tooltip: t.clear, onPressed: () => _set(''), icon: Icon(LucideIcons.x, color: context.look.c.text)),
               ),

@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:math';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -125,6 +126,48 @@ void main() {
     }
     return names;
   }
+
+  testWidgets('a screen reader hears what each thing is, and every number with its meaning', (tester) async {
+    final handle = tester.ensureSemantics();
+    List<SemanticsData> heard() {
+      final all = <SemanticsData>[];
+      void listen(SemanticsNode node) {
+        final said = node.getSemanticsData();
+        if (said.label.isNotEmpty || said.hint.isNotEmpty || said.tooltip.isNotEmpty || said.hasAction(SemanticsAction.tap)) all.add(said);
+        if (node.mergeAllDescendantsIntoThisNode) return;
+        node.visitChildren((child) {
+          listen(child);
+          return true;
+        });
+      }
+
+      listen(tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!);
+      return all;
+    }
+
+    final done = {for (final l in lessonsOf(content, content.units.first).take(2)) l.id};
+    Future<List<SemanticsData>> open(String place) async {
+      // Tall, so that all of a page is there.
+      await TestApp(tester, content, size: const Size(390, 3000), seed: LearnerState(settings: const {'onboarded': '1'}, finished: done, saved: {content.words.first.id}, days: {dayKey(day): 240})).open(place);
+      return heard();
+    }
+
+    for (final place in ['/learn', '/journey', '/unit/U01', '/letters', '/dictionary', '/topic/U01', '/word/W0001', '/sentence/S0001', '/alphabet', '/letter/${content.letters.first.id}', '/verbs', '/verb/0', '/grammar', '/words', '/speak/W0001', '/share/W0001', '/culture', '/house', '/me', '/baskets', '/settings', '/icon', '/widget', '/privacy', '/credits', '/report/W0001', '/help', '/lesson/U01-3']) {
+      for (final said in await open(place)) {
+        final what = '$place: ${said.label}${said.tooltip}', f = said.flagsCollection;
+        expect('${said.label}${said.hint}${said.tooltip}', isNotEmpty, reason: '$place: something without a name');
+        expect(RegExp(r'^\d+%?$').hasMatch(said.label), isFalse, reason: '$what: a number alone');
+        // What folds out has a hint that says so.
+        if (said.hasAction(SemanticsAction.tap)) expect(f.isButton || f.isTextField || f.isLink || f.isToggled != Tristate.none || said.hint.isNotEmpty, isTrue, reason: '$what: can be tapped, but is not called a button');
+      }
+    }
+
+    String all(List<SemanticsData> page) => page.map((d) => d.label.replaceAll('\n', ' ')).join('; ');
+    expect(all(await open('/me')), allOf(contains('4 min this month'), contains(': 4 min;')));
+    final unit = (await open('/unit/U01')).where((d) => d.label.contains('Lesson ') && !d.label.startsWith('Continue')).toList();
+    expect([for (final row in unit) row.label.contains('Complete')], [true, true, false, false, false, false]);
+    handle.dispose();
+  });
 
   test('every text field in the app has a name', () {
     for (final file in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {

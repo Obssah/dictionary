@@ -62,7 +62,8 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
         Heading(t.reportWhat),
         for (final k in ['meaning', 'spelling', 'sound', 'tone', 'other']) Option(chosen: kind == k, onTap: () => setState(() => _kind = k), child: Text(t.reportKind(k))),
         const SizedBox(height: 8),
-        Text(t.reportMore),
+        // The field says it too.
+        ExcludeSemantics(child: Text(t.reportMore)),
         const SizedBox(height: 8),
         FieldName(t.reportMore, child: TextField(controller: _more, minLines: 2, maxLines: 5, maxLength: 500)),
         Text(t.reportPublic, style: context.type.bodySmall),
