@@ -67,14 +67,14 @@ jobs:
       - name: Use the app as a person would
         run: python3 tool/${{ matrix.try }} build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/pictures"
       - name: Sound, microphone, reminders and icon
-        if: always() && matrix.phone == 'usual'
+        if: ${{ !cancelled() && matrix.phone == 'usual' }}
         run: |
           adb uninstall com.obssah.harari_dictionary || true
           flutter build apk --debug --target-platform android-x64
           adb install -g build/app/outputs/flutter-apk/app-debug.apk
           flutter test integration_test/phone_test.dart -d emulator-5554
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ !cancelled() }}
         with:
           name: android-pictures-${{ matrix.phone }}
           path: ${{ runner.temp }}/pictures
