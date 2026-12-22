@@ -192,6 +192,8 @@
  "licences": "Hayyamoota",
  "errorTitle": "Barnoonni hin banamne",
  "errorBody": "Guddinni kee nagaadha. Appicha cufiitii deebisii bani. Yoo itti fufe, isa haaraa fe'i.",
+ "damagedTitle": "Guddinni kee dubbifamuu hin dandeenye",
+ "damagedBody": "Faayiliin jechootaa fi barnoota keetii miidhameera; kanaafuu haaraa jalqabda. Faayiliin moofaan ammas bilbila kana irra jira.",
  "sayIt": "Jedhii, ergasii wal bira qabi",
  "sayItHint": "Dhaggeeffadhu, sagalee kee waraabi, lamaanuu dhaga'i.",
  "nativeSpeaker": "Dubbataa afaanichaa",

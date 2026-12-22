@@ -69,13 +69,25 @@ class LearnerState {
   LearnerState copyWith({Map<CardKey, fsrs.Card>? cards, Set<String>? finished, Map<String, int>? days, Set<String>? saved, Map<String, String>? settings}) =>
       LearnerState(cards: cards ?? this.cards, finished: finished ?? this.finished, days: days ?? this.days, saved: saved ?? this.saved, settings: settings ?? this.settings);
 
-  static Future<LearnerState> load(UserDatabase db) async => LearnerState(
-    cards: {for (final r in await db.select(db.cards).get()) (r.item, r.skill): fsrs.Card.fromMap(jsonDecode(r.state) as Map<String, dynamic>)},
+  /// A word that was withdrawn from the content does not [exists], so it is not counted or asked.
+  /// The database keeps it, in case it comes back.
+  static Future<LearnerState> load(UserDatabase db, {bool Function(String item) exists = _all}) async => LearnerState(
+    cards: {for (final r in await db.select(db.cards).get()) if (exists(r.item)) (r.item, r.skill): ?_readCard(r.state)},
     finished: {for (final r in await db.select(db.lessonProgress).get()) r.lesson},
     days: {for (final r in await db.select(db.activity).get()) r.day: r.seconds},
-    saved: {for (final r in await db.select(db.savedWords).get()) r.item},
+    saved: {for (final r in await db.select(db.savedWords).get()) if (exists(r.item)) r.item},
     settings: {for (final r in await db.select(db.settings).get()) r.key: r.value},
   );
+  static bool _all(String item) => true;
+
+  /// Null when it cannot be read: one bad row must not keep the app from opening.
+  static fsrs.Card? _readCard(String state) {
+    try {
+      return fsrs.Card.fromMap(jsonDecode(state) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
+  }
 }
 
 /// Every change goes to the screen and to the database at once, so nothing is lost if the app closes.
@@ -136,9 +148,9 @@ class Learner extends Notifier<LearnerState> {
     'exported': _now.toIso8601String(),
     'settings': state.settings,
     'finished': [...state.finished],
-    'saved': [...state.saved],
+    'saved': [for (final r in await _db.select(_db.savedWords).get()) r.item],
     'days': state.days,
-    'cards': [for (final e in state.cards.entries) {'item': e.key.$1, 'skill': e.key.$2, 'state': e.value.toMap()}],
+    'cards': [for (final r in await _db.select(_db.cards).get()) {'item': r.item, 'skill': r.skill, 'state': LearnerState._readCard(r.state)?.toMap() ?? r.state}],
     'reviews': [for (final r in await _db.select(_db.reviewLog).get()) {'item': r.item, 'skill': r.skill, 'rating': r.rating, 'at': r.at.toIso8601String()}],
   });
 

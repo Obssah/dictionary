@@ -752,6 +752,13 @@ class TextsAm extends Texts {
       'እድገትህ ደህና ነው። መተግበሪያውን ዘግተህ እንደገና ክፈት። ከተደገመ አዲሱን ስሪት ጫን።';
 
   @override
+  String get damagedTitle => 'እድገትህ ሊነበብ አልቻለም';
+
+  @override
+  String get damagedBody =>
+      'ቃላትህንና ትምህርቶችህን የያዘው ፋይል ተበላሽቷል፤ ስለዚህ እንደ አዲስ ትጀምራለህ። የድሮው ፋይል አሁንም በዚህ ስልክ ላይ አለ።';
+
+  @override
   String get sayIt => 'በለው፣ ከዚያ አወዳድር';
 
   @override

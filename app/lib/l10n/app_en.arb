@@ -386,6 +386,8 @@
  "licences": "Licences",
  "errorTitle": "The lessons did not open",
  "errorBody": "Your progress is safe. Close the app and open it again. If this comes back, install the newest version.",
+ "damagedTitle": "Your progress could not be read",
+ "damagedBody": "The file with your words and lessons is damaged, so you start fresh. The old file is still on this phone.",
  "sayIt": "Say it, then compare",
  "sayItHint": "Listen, record yourself, and hear both.",
  "nativeSpeaker": "Native speaker",

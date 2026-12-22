@@ -9,6 +9,9 @@ final _sqlite = Uri.parse('sqlite3.wasm');
 
 Future<QueryExecutor> openUserDatabase() async => (await WasmDatabase.open(databaseName: 'learner', sqlite3Uri: _sqlite, driftWorkerUri: Uri.parse('drift_worker.js'))).resolvedExecutor;
 
+/// A browser does not let us rename its storage.
+Future<bool> putProgressAside() async => false;
+
 /// The pack is only read, so it stays in memory.
 Future<QueryExecutor> openPack(String asset) async {
   final bytes = await rootBundle.load(asset);

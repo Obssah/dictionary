@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'app.dart';
 import 'core/parts.dart';
 import 'data/open/open.dart';
-import 'data/user_database.dart';
+import 'data/start.dart';
 
 /// Set for builds that go to a store: `flutter build appbundle --dart-define=STORE=true`.
 const isStoreBuild = bool.fromEnvironment('STORE');
@@ -24,14 +24,14 @@ Future<void> main() async {
   try {
     final content = await Content.load(await openPack('assets/content/content.sqlite'));
     refuseSample(isSample: content.isSample, isStoreBuild: isStoreBuild);
-    final db = UserDatabase(await openUserDatabase());
-    var state = await LearnerState.load(db);
+    final start = await openLearner(openUserDatabase, putProgressAside, exists: content.items.containsKey);
+    var state = start.state;
     // The first time, the app speaks the phone's language if it can.
     if (!state.settings.containsKey('language')) {
       final phone = WidgetsBinding.instance.platformDispatcher.locales.map((l) => l.languageCode).where(baseLanguages.contains).firstOrNull;
       state = state.copyWith(settings: {...state.settings, 'language': phone ?? 'en'});
     }
-    runApp(ProviderScope(overrides: [contentProvider.overrideWithValue(content), userDatabaseProvider.overrideWithValue(db), firstStateProvider.overrideWithValue(state)], child: const HarariApp()));
+    runApp(ProviderScope(overrides: [contentProvider.overrideWithValue(content), userDatabaseProvider.overrideWithValue(start.db), firstStateProvider.overrideWithValue(state)], child: HarariApp(startedFresh: start.damaged)));
   } catch (error, stack) {
     FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack));
     runApp(const _CouldNotOpen());

@@ -134,7 +134,10 @@ class Tabs extends StatelessWidget {
 const localizations = <LocalizationsDelegate<dynamic>>[Texts.delegate, OromoDelegate(), OromoWidgetsDelegate(), OromoCupertinoDelegate(), GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate];
 
 class HarariApp extends ConsumerStatefulWidget {
-  const HarariApp({super.key, this.at});
+  const HarariApp({super.key, this.at, this.startedFresh = false});
+
+  /// The old progress was damaged and is put aside. The learner is told once.
+  final bool startedFresh;
 
   /// Opens at this place instead of the usual one. For tests.
   final String? at;
@@ -150,9 +153,26 @@ class _HarariAppState extends ConsumerState<HarariApp> {
   @override
   void initState() {
     super.initState();
+    if (widget.startedFresh) WidgetsBinding.instance.addPostFrameCallback((_) => _sayStartedFresh());
     if (!ref.read(phoneProvider).isMobile) return;
     _planAhead();
     ref.listenManual(learnerProvider, (_, _) => _planAhead());
+  }
+
+  void _sayStartedFresh() {
+    final first = _router.routerDelegate.navigatorKey.currentContext;
+    if (!mounted) return;
+    // The first page takes a frame or two to arrive.
+    if (first == null) return WidgetsBinding.instance.addPostFrameCallback((_) => _sayStartedFresh());
+    showDialog<void>(
+      context: first,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(context.t.damagedTitle),
+        content: Text(context.t.damagedBody),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(MaterialLocalizations.of(context).okButtonLabel))],
+      ),
+    );
   }
 
   /// Brings reminders and the widget up to date, once things have been quiet for a moment.
@@ -189,7 +209,7 @@ class _HarariAppState extends ConsumerState<HarariApp> {
       localizationsDelegates: localizations,
       theme: themeFor(Brightness.light),
       darkTheme: themeFor(Brightness.dark),
-      themeMode: ThemeMode.values.byName(theme),
+      themeMode: ThemeMode.values.asNameMap()[theme],
     );
   }
 }

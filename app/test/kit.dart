@@ -84,13 +84,14 @@ Future<void> loadFonts() async {
 
 /// The whole app on a phone screen, with its own empty database.
 class TestApp {
-  TestApp(this.tester, this.content, {this.settings = const {'onboarded': '1'}, this.size = const Size(390, 844), this.textScale = 1, this.seed});
+  TestApp(this.tester, this.content, {this.settings = const {'onboarded': '1'}, this.size = const Size(390, 844), this.textScale = 1, this.seed, this.startedFresh = false});
   final WidgetTester tester;
   final Content content;
   final Map<String, String> settings;
   final Size size;
   final double textScale;
   final LearnerState? seed;
+  final bool startedFresh;
   final db = UserDatabase(NativeDatabase.memory());
   final phone = PretendPhone();
   final voice = PretendVoice();
@@ -114,7 +115,7 @@ class TestApp {
       return voice;
     })]);
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(container: container, child: HarariApp(key: UniqueKey(), at: at)));
+    await tester.pumpWidget(UncontrolledProviderScope(container: container, child: HarariApp(key: UniqueKey(), at: at, startedFresh: startedFresh)));
     await tester.pumpAndSettle();
   }
 

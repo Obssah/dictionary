@@ -764,6 +764,13 @@ class TextsOm extends Texts {
       'Guddinni kee nagaadha. Appicha cufiitii deebisii bani. Yoo itti fufe, isa haaraa fe\'i.';
 
   @override
+  String get damagedTitle => 'Guddinni kee dubbifamuu hin dandeenye';
+
+  @override
+  String get damagedBody =>
+      'Faayiliin jechootaa fi barnoota keetii miidhameera; kanaafuu haaraa jalqabda. Faayiliin moofaan ammas bilbila kana irra jira.';
+
+  @override
   String get sayIt => 'Jedhii, ergasii wal bira qabi';
 
   @override

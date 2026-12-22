@@ -1248,6 +1248,18 @@ abstract class Texts {
   /// **'Your progress is safe. Close the app and open it again. If this comes back, install the newest version.'**
   String get errorBody;
 
+  /// No description provided for @damagedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress could not be read'**
+  String get damagedTitle;
+
+  /// No description provided for @damagedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The file with your words and lessons is damaged, so you start fresh. The old file is still on this phone.'**
+  String get damagedBody;
+
   /// No description provided for @sayIt.
   ///
   /// In en, this message translates to:

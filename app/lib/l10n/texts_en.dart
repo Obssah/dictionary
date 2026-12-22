@@ -765,6 +765,13 @@ class TextsEn extends Texts {
       'Your progress is safe. Close the app and open it again. If this comes back, install the newest version.';
 
   @override
+  String get damagedTitle => 'Your progress could not be read';
+
+  @override
+  String get damagedBody =>
+      'The file with your words and lessons is damaged, so you start fresh. The old file is still on this phone.';
+
+  @override
   String get sayIt => 'Say it, then compare';
 
   @override
