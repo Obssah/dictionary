@@ -17,6 +17,14 @@ env:
 
 jobs:
   android:
+    strategy:
+      fail-fast: false
+      matrix:
+        # A usual phone, and the oldest one the app installs on, with a small screen and little memory.
+        include:
+          - {phone: usual, android: 34, model: pixel_6, memory: 3072, try: try_android.py}
+          - {phone: old, android: 24, model: Nexus S, memory: 1024, try: try_old_android.py}
+    name: android (${{ matrix.phone }})
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
@@ -37,13 +45,13 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          tools="$ANDROID_HOME/cmdline-tools/latest/bin" image="system-images;android-34;google_apis;x86_64"
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin" image="system-images;android-${{ matrix.android }};google_apis;x86_64"
           yes | "$tools/sdkmanager" --licenses > /dev/null || true
           "$tools/sdkmanager" --install emulator platform-tools "$image" > /dev/null
           # Both tools must look for the phone in the same folder.
           export ANDROID_AVD_HOME="$HOME/.android/avd" && mkdir -p "$ANDROID_AVD_HOME"
-          echo no | "$tools/avdmanager" create avd -n phone -k "$image" -d pixel_6
-          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          echo no | "$tools/avdmanager" create avd -n phone -k "$image" -d "${{ matrix.model }}"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory ${{ matrix.memory }} > "$RUNNER_TEMP/emulator.log" 2>&1 &
           timeout 90 "$ANDROID_HOME/platform-tools/adb" wait-for-device || { cat "$RUNNER_TEMP/emulator.log"; exit 1; }
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           curl -sf "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER}-stable.tar.xz" | tar xJ -C "$RUNNER_TEMP"
@@ -57,9 +65,9 @@ jobs:
       - name: Wait for the emulator
         run: timeout 300 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
       - name: Use the app as a person would
-        run: python3 tool/try_android.py build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/pictures"
+        run: python3 tool/${{ matrix.try }} build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/pictures"
       - name: Sound, microphone, reminders and icon
-        if: always()
+        if: always() && matrix.phone == 'usual'
         run: |
           adb uninstall com.obssah.harari_dictionary || true
           flutter build apk --debug --target-platform android-x64
@@ -68,7 +76,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-pictures
+          name: android-pictures-${{ matrix.phone }}
           path: ${{ runner.temp }}/pictures
           retention-days: 14
 
