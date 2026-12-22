@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.obssah.harari_dictionary"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications asks for 37. Which phones can run the app does not change.
+    compileSdk = maxOf(37, flutter.compileSdkVersion)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
