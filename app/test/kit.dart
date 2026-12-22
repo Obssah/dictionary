@@ -71,6 +71,8 @@ class PretendVoice implements Voice {
 
 final day = DateTime(2027, 3, 10, 9);
 
+UserDatabase memory() => UserDatabase(NativeDatabase.memory());
+
 Future<Content> loadPack([String path = 'assets/content/content.sqlite']) => Content.load(NativeDatabase(File(path), enableMigrations: false));
 
 Future<void> loadFonts() async {

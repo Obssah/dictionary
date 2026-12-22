@@ -94,21 +94,28 @@ class AppPage extends StatelessWidget {
         return AnnotatedRegion(
           value: overlay.copyWith(statusBarColor: Colors.transparent),
           child: Scaffold(
-            body: Column(
-              children: [
-                if (!together) wallPart,
-                Expanded(
-                  child: ListView(
-                    padding: EdgeInsets.only(bottom: foot == null ? 20 + MediaQuery.paddingOf(context).bottom : 20),
-                    children: [
-                      if (together) wallPart,
-                      const SizedBox(height: 20),
-                      for (final child in children) Narrow(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: child)),
-                    ],
+            body: LayoutBuilder(
+              builder: (context, room) => Column(
+                children: [
+                  if (!together) wallPart,
+                  Expanded(
+                    child: ListView(
+                      padding: EdgeInsets.only(bottom: foot == null ? 20 + MediaQuery.paddingOf(context).bottom : 20),
+                      children: [
+                        if (together) wallPart,
+                        const SizedBox(height: 20),
+                        for (final child in children) Narrow(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: child)),
+                      ],
+                    ),
                   ),
-                ),
-                if (foot != null) SafeArea(top: false, child: Narrow(child: Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 16), child: foot))),
-              ],
+                  // With large text on a small phone the buttons could need the whole screen, so then they scroll too.
+                  if (foot != null)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: room.maxHeight * .6),
+                      child: SingleChildScrollView(primary: false, child: SafeArea(top: false, child: Narrow(child: Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 16), child: foot)))),
+                    ),
+                ],
+              ),
             ),
           ),
         );

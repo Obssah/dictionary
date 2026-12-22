@@ -58,6 +58,42 @@ void main() {
     });
   }
 
+  // Found by random_test.dart: the answer panel was taller than the screen.
+  for (final language in ['en', 'am', 'om']) {
+    testWidgets('the answer to a question fits on a small phone with huge text: $language', (tester) async {
+      final app = TestApp(tester, content, size: const Size(320, 568), textScale: 2, seed: learnerOfAWeek(content, {'language': language}));
+      var answers = 0;
+      for (final lesson in ['U02-2', 'letters-ለ', 'U01-dialogue', 'U05-test']) {
+        await app.open('/lesson/$lesson');
+        for (var step = 0; step < 12; step++) {
+          final options = find.byType(Option), next = find.byType(FilledButton);
+          for (var i = 0; i < 6 && options.evaluate().isEmpty; i++) {
+            await tester.drag(find.byType(ListView).first, const Offset(0, -200), warnIfMissed: false);
+            await tester.pumpAndSettle();
+          }
+          final asked = options.evaluate().isNotEmpty;
+          if (asked) {
+            await tester.ensureVisible(options.last);
+            await tester.pumpAndSettle();
+            await tester.tap(options.last);
+            await tester.pumpAndSettle();
+          }
+          // Matching has no such button, and typing and building need more than this test does.
+          if (next.evaluate().isEmpty || !tester.widget<FilledButton>(next.last).enabled) break;
+          for (var press = 0; press < (asked ? 2 : 1); press++) {
+            await tester.ensureVisible(next.last);
+            await tester.pumpAndSettle();
+            await tester.tap(next.last);
+            await tester.pumpAndSettle();
+          }
+          if (asked) answers++;
+          expect(tester.takeException(), isNull, reason: '$lesson, step $step');
+        }
+      }
+      expect(answers, greaterThan(4));
+    });
+  }
+
   for (final theme in ['light', 'dark']) {
     testWidgets('buttons are big enough, named and readable: $theme', (tester) async {
       final handle = tester.ensureSemantics();
