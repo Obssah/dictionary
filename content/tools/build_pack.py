@@ -4,6 +4,10 @@ Make a signing key once, and keep it out of every repository:
     python3 content/tools/build_pack.py --new-key ~/harari-pack.key
 Build:
     python3 content/tools/build_pack.py workbook.xlsx --key ~/harari-pack.key --version 2027.03.1 --out packs/ [--audio recordings/]
+Build a pack of stand-in letters, for making the app before the Harari exists. No key is needed:
+    python3 content/tools/build_pack.py --sample app/assets/content
+Put a finished pack into the app, in place of the stand-in letters. It is checked first:
+    python3 content/tools/build_pack.py --install packs/2027.03.1 --public-key <printed by --new-key> --app app
 Check a finished pack:
     python3 content/tools/build_pack.py --check packs/2027.03.1 --public-key <printed by --new-key>
 """
@@ -24,9 +28,11 @@ from openpyxl import load_workbook
 
 import audio
 import drafts
+import sample as stand_in
 import validate
 
 SCHEMA = """
+CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE unit (id TEXT PRIMARY KEY, position INTEGER NOT NULL, title_en TEXT NOT NULL);
 CREATE TABLE item (id TEXT PRIMARY KEY, kind TEXT NOT NULL, unit_id TEXT REFERENCES unit(id), part_of_speech TEXT, gender TEXT, tone TEXT, details TEXT NOT NULL, reviewer TEXT NOT NULL);
 CREATE TABLE text (item_id TEXT NOT NULL REFERENCES item(id), language TEXT NOT NULL, script TEXT NOT NULL, role TEXT NOT NULL, value TEXT NOT NULL);
@@ -36,6 +42,7 @@ CREATE TABLE audio (item_id TEXT NOT NULL REFERENCES item(id), voice TEXT NOT NU
 KINDS = {"Latin spelling": "spelling", "Words": "word", "Sentences": "sentence", "Verb forms": "verb_form", "Grammar": "grammar", "Alphabet": "letter", "Dialogues": "dialogue", "Culture notes": "note", "Proverbs": "proverb"}
 TEXTS = {"english": ("en", "Latn", "main"), "amharic": ("am", "Ethi", "main"), "afaan_oromo": ("om", "Latn", "main"),
          "harari_ethiopic": ("har", "Ethi", "main"), "harari_latin": ("har", "Latn", "main"), "harari_arabic": ("har", "Arab", "main"), "plural_ethiopic": ("har", "Ethi", "plural")}
+DIALOGUE = [c[0] for c in validate.SHEETS["Dialogues"]]
 OWN = {"id", "unit", "part_of_speech", "gender", "tone", "reviewer", "harari_status", "translation_status", "audio_file", *TEXTS}
 
 
@@ -59,22 +66,46 @@ def build(workbook, key, version, out, recordings=None):
     work = Path(out) / f".{version}.unfinished"
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
+    count = write_content(work, workbook, version, sounds)
+    files = [{"path": p.relative_to(work).as_posix(), "size": p.stat().st_size, "sha256": sha(p)} for p in sorted(work.rglob("*")) if p.is_file()]
+    manifest = json.dumps({"format": 1, "version": version, "items": count, "files": files}, indent=1).encode()
+    (work / "manifest.json").write_bytes(manifest)
+    (work / "manifest.sig").write_text(Ed25519PrivateKey.from_private_bytes(bytes.fromhex(Path(key).expanduser().read_text().strip())).sign(manifest).hex())
+    work.rename(folder)
+    return folder, count
+
+
+def build_sample(folder):
+    """Stand-in letters in every Harari cell, and draft translations. For development only: never signed."""
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    empty(folder)
+    return write_content(folder, validate.OUT / "harari-content-template.xlsx", "sample", {}, stand_in.Sample())
+
+
+def write_content(work, workbook, version, sounds, sample=None):
     db = sqlite3.connect(work / "content.sqlite")
     db.executescript(SCHEMA)
+    db.executemany("INSERT INTO meta VALUES (?,?)", [("version", version), ("sample", str(int(sample is not None)))])
     db.executemany("INSERT INTO unit VALUES (?,?,?)", [(u, i, t) for i, (u, t) in enumerate(drafts.UNITS, 1)])
     wb = load_workbook(workbook, read_only=True)
     count = 0
+    # A conversation with a missing line makes no sense, so it waits until every line is approved.
+    lines = [dict(zip(DIALOGUE, r)) for r in wb["Dialogues"].iter_rows(min_row=2, values_only=True)]
+    unfinished = {r["dialogue"] for r in lines if r["harari_status"] != "approved"} if not sample else set()
     for sheet, kind in KINDS.items():
         rows = wb[sheet].iter_rows(values_only=True)
         heads = next(rows)
         for values in rows:
             row = {h: str(v) for h, v in zip(heads, values) if v not in (None, "")}
-            if row.get("harari_status") != "approved": continue
+            if not (sample.fill(kind, row) if sample else row.get("harari_status") == "approved"): continue
+            if row.get("used_in_harari") == "no": continue  # A letter Harari does not use is not taught.
+            if row.get("dialogue") in unfinished: continue
             count += 1
             details = {h: v for h, v in row.items() if h not in OWN and h != "notes"}
             db.execute("INSERT INTO item VALUES (?,?,?,?,?,?,?,?)", (row["id"], kind, row.get("unit"), row.get("part_of_speech"), row.get("gender"), row.get("tone"), json.dumps(details, ensure_ascii=False), row["reviewer"]))
             for column, where in TEXTS.items():
-                unread = column in ("amharic", "afaan_oromo") and row.get("translation_status") != "approved"
+                unread = column in ("amharic", "afaan_oromo") and not sample and row.get("translation_status") != "approved"
                 if column in row and not unread: db.execute("INSERT INTO text VALUES (?,?,?,?,?)", (row["id"], *where, row[column]))
             for f in sounds.get(row["id"], []):
                 (work / "audio").mkdir(exist_ok=True)
@@ -84,12 +115,7 @@ def build(workbook, key, version, out, recordings=None):
     db.commit()
     db.execute("VACUUM")
     db.close()
-    files = [{"path": p.relative_to(work).as_posix(), "size": p.stat().st_size, "sha256": sha(p)} for p in sorted(work.rglob("*")) if p.is_file()]
-    manifest = json.dumps({"format": 1, "version": version, "items": count, "files": files}, indent=1).encode()
-    (work / "manifest.json").write_bytes(manifest)
-    (work / "manifest.sig").write_text(Ed25519PrivateKey.from_private_bytes(bytes.fromhex(Path(key).expanduser().read_text().strip())).sign(manifest).hex())
-    work.rename(folder)
-    return folder, count
+    return count
 
 
 def check(folder, public_key):
@@ -106,6 +132,23 @@ def check(folder, public_key):
     return problems + [f"{p}: missing or changed" for p, f in listed.items() if p not in found or sha(folder / p) != f["sha256"]]
 
 
+def empty(folder):
+    """Remove the old content, and nothing else."""
+    for old in [folder / "content.sqlite", *(folder / "audio").glob("*.opus")]: old.unlink(missing_ok=True)
+
+
+def install(folder, public_key, app):
+    """Replace the content inside the app. An app folder never holds a mix of two packs."""
+    folder, target = Path(folder), Path(app) / "assets" / "content"
+    problems = check(folder, public_key)
+    if problems: raise SystemExit("This pack is not safe to use:\n" + "\n".join(problems))
+    if not target.is_dir(): raise SystemExit(f"{target} does not exist. Is {app} the app folder?")
+    empty(target)
+    (target / "audio").mkdir(exist_ok=True)
+    for f in [folder / "content.sqlite", *(folder / "audio").glob("*.opus")]: shutil.copy(f, target / f.relative_to(folder))
+    return len(list((target / "audio").glob("*.opus")))
+
+
 def new_key(path):
     key = Ed25519PrivateKey.generate()
     with os.fdopen(os.open(Path(path).expanduser(), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
@@ -116,10 +159,14 @@ def new_key(path):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description="Build or check a content pack.")
     p.add_argument("workbook", nargs="?")
-    for name in ("--key", "--version", "--out", "--audio", "--new-key", "--check", "--public-key"): p.add_argument(name)
+    for name in ("--key", "--version", "--out", "--audio", "--new-key", "--check", "--public-key", "--sample", "--install", "--app"): p.add_argument(name)
     a = p.parse_args()
     if a.new_key:
         print("Public key for the app:", new_key(a.new_key))
+    elif a.sample:
+        print("Built a sample pack with %d items in %s" % (build_sample(a.sample), a.sample))
+    elif a.install and a.public_key and a.app:
+        print("The app now has the content of %s, with %d recordings." % (a.install, install(a.install, a.public_key, a.app)))
     elif a.check and a.public_key:
         bad = check(a.check, a.public_key)
         print("\n".join(bad) or "The pack is complete and signed.")

@@ -2,13 +2,11 @@
 
 The made-up "Harari" here is alphabet letters in order, never real words.
 """
-import math
 import shutil
 import sqlite3
 import sys
 import tempfile
 import unittest
-import wave
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -17,19 +15,11 @@ from openpyxl import load_workbook
 import audio
 import build_pack
 import build_template
+import rehearse
+from rehearse import record
 import validate
 
 TEMPLATE = build_template.OUT / "harari-content-template.xlsx"
-
-
-def record(path, peak=0.35, rate=48000, seconds=1.4, quiet=0.4):
-    data = bytearray()
-    for i in range(int(rate * seconds)):
-        t = i / rate
-        v = peak * math.sin(2 * math.pi * 220 * t) if quiet < t < seconds - quiet else 0
-        data += int(v * (2**23 - 1)).to_bytes(3, "little", signed=True)
-    with wave.open(str(path), "wb") as w:
-        w.setnchannels(1), w.setsampwidth(3), w.setframerate(rate), w.writeframes(bytes(data))
 
 
 class Tools(unittest.TestCase):
@@ -85,6 +75,46 @@ class Tools(unittest.TestCase):
             self.assertEqual(languages("W0002"), {"en", "har"}, "translations that are still drafts stay out")
         db.close()
         self.assertNotIn(b"private remark", (folder / "content.sqlite").read_bytes())
+
+    def test_sample_pack(self):
+        count = build_pack.build_sample(self.dir / "sample")
+        self.assertGreater(count, 1000)
+        db = sqlite3.connect(self.dir / "sample" / "content.sqlite")
+        self.assertEqual(dict(db.execute("SELECT key, value FROM meta")), {"version": "sample", "sample": "1"})
+        words = [r[0] for r in db.execute("SELECT value FROM text JOIN item ON item.id = item_id WHERE kind='word' AND language='har' AND script='Ethi'")]
+        self.assertGreaterEqual(len(set(words)), len(words) - 5)
+        for (text,) in db.execute("SELECT value FROM text WHERE language='har' AND script='Ethi'"):
+            for word in text.split():
+                self.assertTrue(all(ord(b) == ord(a) + 1 for a, b in zip(word, word[1:])), f"{word} is not alphabet order")
+        db.close()
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg is not installed")
+    def test_the_last_step(self):
+        """Stand-ins out, checked content in, and nothing left of the old pack."""
+        app = self.dir / "app"
+        build_pack.build_sample(app / "assets" / "content")
+        public, folder = rehearse.make(self.dir)
+        with self.assertRaisesRegex(SystemExit, "signature"):
+            build_pack.install(folder, build_pack.new_key(self.dir / "other"), app)
+        with self.assertRaisesRegex(SystemExit, "app folder"):
+            build_pack.install(folder, public, self.dir)
+        (app / "assets" / "content" / "audio").mkdir()
+        (app / "assets" / "content" / "audio" / "W0099_f.opus").write_bytes(b"old")
+        self.assertEqual(build_pack.install(folder, public, app), 2)
+        self.assertEqual(sorted(p.name for p in (app / "assets" / "content" / "audio").iterdir()), ["W0001_f.opus", "W0002_m.opus"])
+        db = sqlite3.connect(app / "assets" / "content" / "content.sqlite")
+        self.assertEqual(dict(db.execute("SELECT key, value FROM meta")), {"version": "2027.01.1", "sample": "0"})
+        db.close()
+
+    def test_word_by_word_must_match(self):
+        wb = load_workbook(TEMPLATE)
+        ws = wb["Sentences"]
+        heads = {c.value: c.column for c in ws[1]}
+        for row, text in ((2, "one | two"), (3, "one")):
+            ws.cell(row, heads["harari_ethiopic"]).value = "ሀሁሂ ለሉሊ"
+            ws.cell(row, heads["word_by_word"]).value = text
+        wb.save(self.dir / "w.xlsx")
+        self.assertEqual(len([p for p in validate.check(self.dir / "w.xlsx")[0] if "word_by_word" in p]), 1)
 
     def test_damaged_or_forged_packs_are_refused(self):
         public = build_pack.new_key(self.dir / "key")

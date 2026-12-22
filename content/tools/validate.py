@@ -47,6 +47,8 @@ def check(path, template=False):
                 if h == "harari_latin" and ETHIOPIC.search(v): problems.append(f"{at}: “harari_latin” contains Ethiopic letters")
                 if h == "audio_file" and v and not re.fullmatch(r"[A-Z]\d{4}_[fm](_slow)?\.(wav|flac)", v): problems.append(f"{at}: audio file should look like W0001_f.wav")
                 if template and kind in "ho" and v: problems.append(f"{at}: “{h}” must be empty in the template")
+            if row.get("word_by_word") and len(row["word_by_word"].split("|")) != len(row["harari_ethiopic"].split()):
+                problems.append(f"{at}: “word_by_word” needs one meaning for each Harari word, separated by |")
             if row["harari_status"] in ("reviewed", "approved"):
                 approved += row["harari_status"] == "approved"
                 if not row["reviewer"]: problems.append(f"{at}: {row['harari_status']} but no reviewer name")
