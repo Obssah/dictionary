@@ -71,6 +71,31 @@ void main() {
       container.dispose();
     }
 
+    // test/progress holds a file from each version that people have used. When a table changes, raise
+    // schemaVersion, write the upgrade, and add a new file: flutter test test/start_test.dart --dart-define=KEEP=true
+    test('progress from every earlier version still opens', () async {
+      final old = Directory('test/progress');
+      if (const bool.fromEnvironment('KEEP')) {
+        final now = await open();
+        await learn(now.db, now.state);
+        final version = now.db.schemaVersion;
+        await now.db.close();
+        file.copySync('${old.path}/$version.sqlite');
+      }
+      final files = old.listSync().whereType<File>().toList();
+      final latest = UserDatabase(await phone.openUserDatabase(folder));
+      expect(files.map((f) => f.uri.pathSegments.last), contains('${latest.schemaVersion}.sqlite'), reason: 'this version has no file yet');
+      await latest.close();
+      for (final kept in files) {
+        kept.copySync(file.path);
+        final opened = await open();
+        expect([opened.damaged, opened.state.cards.keys.toSet(), opened.state.finished, opened.state.saved, opened.state.onboarded, opened.state.days.length], [false, {('W0001', 'read'), ('W0002', 'read')}, {'U01-1'}, {'W0002'}, true, 1], reason: kept.path);
+        // It can go on from there.
+        await learn(opened.db, opened.state);
+        await opened.db.close();
+      }
+    });
+
     test('is there again after closing', () async {
       final first = await open();
       expect(first.damaged, isFalse);
