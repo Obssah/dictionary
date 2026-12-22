@@ -149,7 +149,24 @@ def open_a_copy():
         tap("(?i)android sdk|sdk_|internal storage", inside=other)
         tap("^Download$", inside=other, scroll=True)
     picture("pick-a-file")
-    tap("try-copy", inside=other)
+    x, y = find("try-copy", inside=other)
+    shell(f"input tap {x} {y}")
+    time.sleep(3)
+    if there():
+        # The file window of Android 7 wants a finger. The emulator can pretend one, a command on the phone cannot.
+        print("A finger is needed.", adb("emu", "event", "mouse", str(x), str(y), "0", "1").strip(), flush=True)
+        time.sleep(0.1)
+        adb("emu", "event", "mouse", str(x), str(y), "0", "0")
+        time.sleep(3)
+    if there():
+        # The keyboard is the last way: go down until the file has the focus.
+        for _ in range(8):
+            shell("input keyevent DPAD_DOWN")
+            shell("rm -f /sdcard/s.xml; uiautomator dump /sdcard/s.xml")
+            focused = [n for n in ET.fromstring(shell("cat /sdcard/s.xml")).iter("node") if n.get("focused") == "true"]
+            if any("try-copy" in (part.get("text") or "") for n in focused for part in n.iter("node")): break
+        print("Focus:", [(n.get("class"), n.get("bounds")) for n in focused], flush=True)
+        shell("input keyevent ENTER")
     find("Words: 7")
     picture("use-this-copy")
     tap("^Use the copy")

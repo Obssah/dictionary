@@ -46,19 +46,21 @@ tap("^Save to phone")
 find("^Saved to your photos")
 picture("old-share")
 
-shell("input keyevent BACK")
-shell("input keyevent BACK")
-time.sleep(1)
-hide_keyboard()
-tap("^Me\\b")
-open_a_copy()
-
 taken = seconds_to_open("^Start lesson|^Me\\b")
 print(f"Opens again after {taken:.1f} seconds, looking included. The first run is not asked again.")
 memory = re.search(r"TOTAL\s+(\d+)", shell(f"dumpsys meminfo {APP}"))
 if not memory: raise SystemExit("The app is not running.")
 print(f"Uses {int(memory[1]) // 1024} MB of memory.")
 if int(memory[1]) > 400 * 1024: raise SystemExit("That is too much for a phone with little memory.")
-crashes = [line for line in shell("logcat -d").splitlines() if "FATAL EXCEPTION" in line or re.search(r"\bE/flutter|\bE flutter", line) or f"ANR in {APP}" in line]
-if crashes: raise SystemExit("\n".join(crashes[:20]))
-print("No crash.")
+
+
+def no_crash():
+    crashes = [line for line in shell("logcat -d").splitlines() if "FATAL EXCEPTION" in line or re.search(r"\bE/flutter|\bE flutter", line) or f"ANR in {APP}" in line]
+    if crashes: raise SystemExit("\n".join(crashes[:20]))
+    print("No crash.", flush=True)
+
+
+no_crash()
+tap("^Me\\b")
+open_a_copy()
+no_crash()
