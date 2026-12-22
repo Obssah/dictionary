@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 21 December 2026. Phase 0 is merged into `main`.
+Last updated: 22 December 2026. Phase 0 is merged into `main`.
 
 Read this first if you are picking up the project. The full blueprint is in [docs/00-master-plan.md](docs/00-master-plan.md). Facts and sources are in [docs/research/findings.md](docs/research/findings.md).
 
@@ -41,7 +41,7 @@ Read this first if you are picking up the project. The full blueprint is in [doc
 **Tasks 1 to 5 need people. None of them can be done by writing more code or documents.**
 
 ### 1. Find the people
-[harari-data](https://github.com/Obssah/harari-data) holds the workbook, consent form and recordings. It has no Harari in it yet. It is [public for now](docs/decisions/0010-data-public-for-now.md) by the owner's choice, and the owner makes it private later. The owner finds a language lead, a reviewer, and one woman and one man for the voices.
+[harari-data](https://github.com/Obssah/harari-data) holds the workbook, consent form and recordings. It has no Harari in it yet. It is [public for now](docs/decisions/0010-data-public-for-now.md) by the owner's choice, and the owner makes it private later. Invitations and a plan for the first meeting are [ready to use](https://github.com/Obssah/harari-data/blob/main/start/README.md). The owner finds a language lead, a reviewer, and one woman and one man for the voices.
 
 **Done when:** all four people have agreed, knowing that the data is public for now, and the language lead can edit the repository.
 
@@ -56,7 +56,7 @@ Harari for 30 words and 10 sentences, reviewed, approved and recorded in two voi
 **Done when:** all 40 rows are `approved` and a pack builds without problems.
 
 ### 4. Test the prototype
-Use the [test script](docs/04-ux-ui.md#usability-test-script) with five people from each main audience.
+Use the [test script](docs/04-ux-ui.md#usability-test-script) with five people from each main audience, and write results in the [test sheet](docs/assets/usability-test-sheet.csv). The prototype works in a phone browser, but it has no web address yet.
 
 **Done when:** problems seen by two or more people are fixed in the screens.
 
