@@ -185,6 +185,20 @@ void main() {
     expect(find.byType(TextField), findsOneWidget);
   });
 
+  // Found on the old phone in phones.yml: the offer was below the edge of the screen.
+  testWidgets('after a slip the right word is offered where a small phone shows it', (tester) async {
+    final app = TestApp(tester, content, size: const Size(320, 533));
+    await app.open('/dictionary');
+    // With the keyboard open, as it is while somebody types.
+    tester.view.viewInsets = const FakeViewPadding(bottom: 220 * 2);
+    await tester.enterText(find.byType(TextField), 'wter');
+    // The answer first, then the pause before the slower look.
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(Pill, 'water').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('a review goes through the words that are due', (tester) async {
     final app = TestApp(tester, content, seed: learnerOfAWeek(content, const {}));
     await app.open('/practice');

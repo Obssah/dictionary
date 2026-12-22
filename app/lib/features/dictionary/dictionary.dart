@@ -113,12 +113,14 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
     final t = context.t;
     if (hits.isEmpty) {
       return [
-        Empty(LucideIcons.search, t.noMatch(_text.text.trim()), hint: t.noMatchHelp),
+        // First, because on a small phone only the top is seen.
         if (_guesses.isNotEmpty) ...[
           Text(t.didYouMean, style: context.type.titleMedium),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [for (final g in _guesses) Pill(g.guess!, onTap: () => _set(g.guess!))]),
+          const SizedBox(height: 20),
         ],
+        Empty(LucideIcons.search, t.noMatch(_text.text.trim()), hint: t.noMatchHelp),
       ];
     }
     final items = [for (final h in hits) content.items[h.id]!];
