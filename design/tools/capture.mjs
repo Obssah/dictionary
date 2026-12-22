@@ -55,6 +55,27 @@ const work = async () => {
   }
 };
 await Promise.all([work(), work(), work(), work()]);
+// The same screens inside a phone browser: every button must be reachable, nothing may stick out sideways.
+await Promise.all([[390, 664], [360, 560], [320, 568]].map(async ([width, height]) => {
+  const p = await (await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true })).newPage();
+  await p.goto(page0);
+  await p.evaluate(() => document.fonts.ready);
+  for (const id of ids) {
+    await p.evaluate((i) => { history.replaceState(null, '', `#${i}`); draw(); }, id);
+    const found = await p.evaluate(() => {
+      const bad = [], doc = document.documentElement;
+      if (doc.scrollWidth > innerWidth + 1 || doc.scrollHeight > innerHeight + 1) bad.push(`page is ${doc.scrollWidth}x${doc.scrollHeight}`);
+      for (const b of document.querySelectorAll(document.querySelector('.sheet') ? '.sheet button' : '.screen button')) {
+        b.scrollIntoView({ block: 'center' });
+        const r = b.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        if (!top || !b.contains(top)) bad.push(`cannot be tapped: ${(b.getAttribute('aria-label') || b.textContent).trim().slice(0, 30)}`);
+      }
+      return bad;
+    });
+    errors.push(...found.map((f) => `${id} on a ${width}x${height} phone: ${f}`));
+    if (process.env.PHONE_PICTURES && width !== 360) { await p.evaluate(() => document.querySelector('.main')?.scrollTo(0, 0)); await p.screenshot({ path: `${process.env.PHONE_PICTURES}/${width}-${id}.png` }); }
+  }
+}));
 const lib = await ctx.newPage();
 await lib.setViewportSize({ width: 1048, height: 900 });
 await lib.goto(new URL('../screens/components.html', import.meta.url).href);

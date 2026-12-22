@@ -25,5 +25,8 @@ phone.addEventListener('click', (e) => {
     b.setAttribute('aria-pressed', String(b.classList.toggle('on')));
   }
 });
+const fit = () => phone.style.setProperty('--zoom', innerWidth / 390);
+addEventListener('resize', fit);
+fit();
 addEventListener('hashchange', draw);
 draw();

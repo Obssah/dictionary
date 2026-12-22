@@ -25,7 +25,7 @@ Save every screen again and check it. This needs [Playwright](https://playwright
 node design/tools/capture.mjs
 ```
 
-The check looks for overlapping text, text leaving its box, touch targets under 44px, covered buttons and broken links between screens. "Scrolls" is only a note: that screen is longer than the phone, as Settings is.
+The check looks for overlapping text, text leaving its box, touch targets under 44px, covered buttons and broken links between screens. It then opens every screen on three phone sizes and checks that each button can be tapped. "Scrolls" is only a note: that screen is longer than the phone, as Settings is.
 
 ## Sample letters
 

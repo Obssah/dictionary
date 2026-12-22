@@ -249,7 +249,9 @@ Use short sentences, everyday words and “you”. Say what happened, then what 
 
 ## Usability test script
 
-**Who:** five people from each main audience. **How long:** 30 minutes. **What:** the prototype on a phone.
+**Who:** five people from each main audience. **How long:** 30 minutes. **What:** the prototype on a phone. Write results in the [test sheet](assets/usability-test-sheet.csv).
+
+Sounds do not play in the prototype. Finding and tapping the button counts as success.
 
 **Start.** “We are testing the app, not you. Please think aloud. The Harari text is a placeholder.” Ask for permission before recording.
 

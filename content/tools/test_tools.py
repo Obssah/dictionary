@@ -109,11 +109,30 @@ class Tools(unittest.TestCase):
     @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg is not installed")
     def test_pack_with_sound(self):
         public = build_pack.new_key(self.dir / "key")
-        (self.dir / "rec").mkdir()
-        for name in ("W0001_f.wav", "W0001_m_slow.wav", "W0003_f.wav"): record(self.dir / "rec" / name)
+        for name in ("C001/W0001_f.wav", "C002/W0001_m_slow.wav", "C001/W0003_f.wav"):
+            (self.dir / "rec" / name).parent.mkdir(parents=True, exist_ok=True)
+            record(self.dir / "rec" / name)
         folder, _ = build_pack.build(self.filled(), self.dir / "key", "2027.01.1", self.dir / "packs", self.dir / "rec")
         self.assertEqual(sorted(p.name for p in (folder / "audio").iterdir()), ["W0001_f.opus", "W0001_m_slow.opus"])
         self.assertEqual(build_pack.check(folder, public), [])
+        db = sqlite3.connect(folder / "content.sqlite")
+        self.assertEqual(db.execute("SELECT file, consent_id FROM audio ORDER BY file").fetchall(), [("audio/W0001_f.opus", "C001"), ("audio/W0001_m_slow.opus", "C002")])
+        db.close()
+        # A speaker withdraws: their folder is deleted, and the next pack does not have their voice.
+        shutil.rmtree(self.dir / "rec" / "C001")
+        folder, _ = build_pack.build(self.filled(), self.dir / "key", "2027.01.2", self.dir / "packs", self.dir / "rec")
+        self.assertEqual([p.name for p in (folder / "audio").iterdir()], ["W0001_m_slow.opus"])
+
+    def test_recordings_need_consent(self):
+        for name in ("W0001_f.wav", "Anna/W0001_m.wav", "C001/W0002_f.wav", "C002/W0002_f.wav", "C001/W0003_f.mp3"):
+            (self.dir / "rec" / name).parent.mkdir(parents=True, exist_ok=True)
+            record(self.dir / "rec" / name)
+        files, problems = audio.collect(self.dir / "rec")
+        self.assertEqual(len(files), 1)
+        self.assertEqual([p.split(":")[0] for p in problems], ["Anna/W0001_m.wav", "C001/W0003_f.mp3", "C002/W0002_f.wav", "W0001_f.wav"])
+        build_pack.new_key(self.dir / "key")
+        with self.assertRaisesRegex(SystemExit, "consent form"):
+            build_pack.build(self.filled(), self.dir / "key", "2027.01.1", self.dir / "packs", self.dir / "rec")
 
 
 if __name__ == "__main__":

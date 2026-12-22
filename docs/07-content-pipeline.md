@@ -86,6 +86,7 @@ Do U01 completely, audio included, before starting U02. It will show every weak 
 - Speak as you would to a friend, not as in a speech.
 - Leave half a second of silence at both ends.
 - Name files `W0001_f.wav`, or `W0001_f_slow.wav`.
+- Put them in a folder named after the speaker's consent form: `recordings/C001/W0001_f.wav`.
 
 **After**
 
@@ -124,7 +125,9 @@ The builder:
 
 Then install the pack in a test app and open every item.
 
-**Still to add:** `consent_id` for each recording, lessons, and links between items.
+The builder refuses a recording that is not in a consent folder, and stores the form number as `consent_id`.
+
+**Still to add:** lessons, and links between items. Both depend on which Unit 1 words and forms the reviewers approve.
 
 Version numbers are dates: `2027.03.1`. A bad pack is fixed by publishing the previous one under a new number.
 
@@ -134,4 +137,4 @@ Every entry has "Report a problem". A report carries the item ID, the pack versi
 
 ## Withdrawing consent
 
-If a speaker or contributor withdraws, remove their files from the next pack within 14 days. `consent_id` on each audio row shows which files are theirs.
+If a speaker withdraws, delete their folder, such as `recordings/C001`, and publish a new pack within 14 days. `consent_id` on each audio row shows which files are theirs.

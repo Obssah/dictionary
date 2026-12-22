@@ -31,7 +31,7 @@ CREATE TABLE unit (id TEXT PRIMARY KEY, position INTEGER NOT NULL, title_en TEXT
 CREATE TABLE item (id TEXT PRIMARY KEY, kind TEXT NOT NULL, unit_id TEXT REFERENCES unit(id), part_of_speech TEXT, gender TEXT, tone TEXT, details TEXT NOT NULL, reviewer TEXT NOT NULL);
 CREATE TABLE text (item_id TEXT NOT NULL REFERENCES item(id), language TEXT NOT NULL, script TEXT NOT NULL, role TEXT NOT NULL, value TEXT NOT NULL);
 CREATE INDEX text_item ON text(item_id);
-CREATE TABLE audio (item_id TEXT NOT NULL REFERENCES item(id), voice TEXT NOT NULL, slow INTEGER NOT NULL, file TEXT NOT NULL UNIQUE, consent_id TEXT);
+CREATE TABLE audio (item_id TEXT NOT NULL REFERENCES item(id), voice TEXT NOT NULL, slow INTEGER NOT NULL, file TEXT NOT NULL UNIQUE, consent_id TEXT NOT NULL);
 """
 KINDS = {"Latin spelling": "spelling", "Words": "word", "Sentences": "sentence", "Verb forms": "verb_form", "Grammar": "grammar", "Alphabet": "letter", "Dialogues": "dialogue", "Culture notes": "note", "Proverbs": "proverb"}
 TEXTS = {"english": ("en", "Latn", "main"), "amharic": ("am", "Ethi", "main"), "afaan_oromo": ("om", "Latn", "main"),
@@ -51,9 +51,9 @@ def build(workbook, key, version, out, recordings=None):
     folder = Path(out) / version
     if folder.exists(): raise SystemExit(f"{folder} exists already. Published versions never change; use a new number.")
     sounds = {}
-    for f in sorted(Path(recordings).glob("*.wav")) if recordings else []:
-        problems += audio.check(f)
-        sounds.setdefault(f.name[:5], []).append(f)
+    if recordings:
+        files, problems = audio.collect(recordings)
+        for f in files: sounds.setdefault(f.name[:5], []).append(f)
     if problems: raise SystemExit("Fix these recordings first:\n" + "\n".join(problems[:50]))
     if sounds and not shutil.which("ffmpeg"): raise SystemExit("ffmpeg is needed to convert recordings.")
     work = Path(out) / f".{version}.unfinished"
@@ -80,7 +80,7 @@ def build(workbook, key, version, out, recordings=None):
                 (work / "audio").mkdir(exist_ok=True)
                 target = work / "audio" / (f.stem + ".opus")
                 subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-af", "loudnorm=I=-19:TP=-2", "-ar", "48000", "-c:a", "libopus", "-b:a", "32k", "-map_metadata", "-1", target], check=True)
-                db.execute("INSERT INTO audio VALUES (?,?,?,?,NULL)", (row["id"], f.stem[6], int(f.stem.endswith("_slow")), f"audio/{target.name}"))
+                db.execute("INSERT INTO audio VALUES (?,?,?,?,?)", (row["id"], f.stem[6], int(f.stem.endswith("_slow")), f"audio/{target.name}", f.parent.name))
     db.commit()
     db.execute("VACUUM")
     db.close()

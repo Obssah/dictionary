@@ -5,6 +5,7 @@ import wave
 from pathlib import Path
 
 NAME = re.compile(r"[A-Z]\d{4}_[fm](_slow)?\.wav")
+CONSENT = re.compile(r"C\d{3}")
 
 
 def read(path):
@@ -19,6 +20,20 @@ def read(path):
 
 def decibels(value):
     return 20 * math.log10(value) if value else -120.0
+
+
+def collect(folder):
+    """Return (WAV files, problems). Each speaker has a folder named after their consent form: C001/W0001_f.wav"""
+    folder, seen, problems = Path(folder), {}, []
+    for path in sorted(p for p in folder.rglob("*") if p.is_file() and p.name != "README.md" and not p.name.startswith(".")):
+        shown = path.relative_to(folder).as_posix()
+        if path.suffix.lower() != ".wav": problems.append(f"{shown}: only WAV files belong here")
+        elif path.parent.parent != folder or not CONSENT.fullmatch(path.parent.name): problems.append(f"{shown}: put it in the folder of the speaker's consent form, such as C001")
+        else:
+            if path.name in seen: problems.append(f"{shown}: {seen[path.name].parent.name} has a file with this name too; keep one")
+            seen[path.name] = path
+            problems += check(path)
+    return list(seen.values()), problems
 
 
 def check(path):

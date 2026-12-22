@@ -89,11 +89,13 @@ td,th{text-align:left;padding:9px 0;border-bottom:1px solid var(--line);font-wei
 .key{height:46px;border-radius:var(--r-sm);background:var(--bg);display:grid;place-items:center;font:500 18px/24px var(--sans)}
 
 .gallery{padding:32px;color:#1B1A17;font:16px/1.5 "Onest",sans-serif;display:flex;gap:40px;align-items:flex-start;justify-content:center}
-.gallery nav{width:300px;max-height:calc(100vh - 64px);overflow:auto}
-.gallery h1{font-size:26px;line-height:1.2;margin-bottom:8px}.gallery h2{font-size:14px;margin:18px 0 4px}
-.gallery nav a{display:block;padding:6px 10px;color:#1B1A17;text-decoration:none;border-radius:6px}
-.gallery nav a[aria-current]{background:#1B1A17;color:#fff}
-.gallery nav button{margin-top:16px;padding:10px 14px;border:2px solid #1B1A17;border-radius:12px}
+#list{width:300px;max-height:calc(100vh - 64px);overflow:auto}
+#list h1{font-size:26px;line-height:1.2;margin-bottom:8px}#list h2{font-size:14px;margin:18px 0 4px}
+#list a{display:block;padding:6px 10px;color:#1B1A17;text-decoration:none;border-radius:6px}
+#list a[aria-current]{background:#1B1A17;color:#fff}
+#list button{margin-top:16px;padding:10px 14px;border:2px solid #1B1A17;border-radius:12px}
 .phone{border:10px solid #1B1A17;border-radius:44px;overflow:hidden;flex:none}
-@media(max-width:820px){.gallery{padding:0;display:block}.gallery nav{display:none}.phone{border:0;border-radius:0;display:flex;justify-content:center}}
+@media(max-width:820px){.gallery{padding:0;display:block}#list{display:none}.phone{border:0;border-radius:0;display:flex;justify-content:center}}
+/* On a real phone: fill the visible part of the browser. app.js sets --zoom from the width. */
+@media(max-width:600px){.phone .screen{zoom:var(--zoom,1);height:calc(100dvh/var(--zoom,1))}.phone .status{display:none}.phone .wall{padding-top:var(--s4)}.phone .main>*{flex-shrink:0}.phone .foot{padding-bottom:20px}.phone .tabs{height:68px;padding-bottom:4px}}
 @media(prefers-reduced-motion:no-preference){.btn,.chip,.opt,.tile{transition:background var(--quick),border-color var(--quick)}}
