@@ -45,12 +45,12 @@ Read this first if you are picking up the project. The full blueprint is in [doc
 The owner decided to [finish the app first and add the Harari last](docs/decisions/0011-app-first-harari-last.md). Tasks 1 and 2 need no Harari speaker.
 
 ### 1. Try the app
-At least 12 people use the app on their own phones. Google later asks for [12 testers](store/README.md#start-early-12-testers-for-14-days-), so ask the same people to stay. Everything for it is ready: [Try the app](docs/try-the-app.md) says how to get the file, what to ask and where to write results.
+At least 12 people use the app on their own phones. Google later asks for [12 testers](store/README.md#start-early-12-testers-for-14-days-), so ask the same people to stay. Everything for it is ready: [Try the app](docs/try-the-app.md) says how to get the file, what to ask and where to write results. The [message to send](docs/invitations.md) is there too.
 
 **Done when:** problems seen by two or more people are fixed, it has run on a low-cost Android phone, and the [trials table](docs/research/trials.md) has those results.
 
 ### 2. Have the Amharic and Afaan Oromo read
-One native reader for each. The sheets to send them are ready: [amharic.xlsx](content/readers/amharic.xlsx) and [afaan-oromo.xlsx](content/readers/afaan-oromo.xlsx). They hold every text of the app, and the meanings of all words and sentences. [How to bring them back](docs/07-content-pipeline.md#amharic-and-afaan-oromo).
+One native reader for each. The [message](docs/invitations.md) and the sheets to send them are ready: [amharic.xlsx](content/readers/amharic.xlsx) and [afaan-oromo.xlsx](content/readers/afaan-oromo.xlsx). They hold every text of the app, and the meanings of all words and sentences. [How to bring them back](docs/07-content-pipeline.md#amharic-and-afaan-oromo).
 
 The first question is for the Amharic reader: the drafts speak to one man. Is that right for an app that women use too?
 
