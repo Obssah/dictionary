@@ -21,4 +21,4 @@ One person for each language. They do not need to know Harari. Attach [amharic.x
 >
 > The file opens in Excel. The first page explains what to do. You write only where something is wrong. There are about 300 short texts from the app, 300 words and 100 sentences. You can stop and go on later.
 >
-> Please send me the same file back, with the same name. I can pay [amount] / I cannot pay for this, and I will tell you honestly if that changes.
+> Please send me the same file back, with the same name. The work is [paid: amount / voluntary].
