@@ -54,3 +54,69 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter analyze && flutter test
         working-directory: trials/phase_1
+
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FLUTTER: 3.50.3
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Flutter
+        working-directory: .
+        run: |
+          curl -sf "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER}-stable.tar.xz" | tar xJ -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg && pip install -r ../content/tools/requirements.txt
+      - name: Rehearse the final import
+        run: python3 ../content/tools/rehearse.py "$RUNNER_TEMP/rehearsal"
+      - run: flutter analyze
+      - run: flutter test --dart-define=REHEARSAL="$RUNNER_TEMP/rehearsal"
+      - name: Build the web app with the rehearsal content, as for a release
+        run: |
+          cp -r "$RUNNER_TEMP/rehearsal/full/app/assets/content/." assets/content/
+          flutter build web --dart-define=STORE=true --no-web-resources-cdn
+      - name: Use it in a browser, with sound
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/browser" playwright
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node tool/try_web.mjs
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      FLUTTER: 3.50.3
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Flutter
+        working-directory: .
+        run: |
+          curl -sf "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER}-stable.tar.xz" | tar xJ -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      # For trying on a phone. A store build needs real content and the owner's own signing key.
+      - run: flutter build apk --release --target-platform android-arm64,android-arm
+      - name: The app must not ask for the internet
+        run: |
+          apk="build/app/outputs/flutter-apk/app-release.apk"
+          tool="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)"
+          "$tool" dump permissions "$apk"
+          ! "$tool" dump permissions "$apk" | grep -q 'android.permission.INTERNET'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: harari-dictionary-sample-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
