@@ -38,8 +38,11 @@ jobs:
           tools="$ANDROID_HOME/cmdline-tools/latest/bin" image="system-images;android-34;google_apis;x86_64"
           yes | "$tools/sdkmanager" --licenses > /dev/null || true
           "$tools/sdkmanager" --install emulator platform-tools "$image" > /dev/null
+          # Both tools must look for the phone in the same folder.
+          export ANDROID_AVD_HOME="$HOME/.android/avd" && mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$tools/avdmanager" create avd -n phone -k "$image" -d pixel_6
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          timeout 90 "$ANDROID_HOME/platform-tools/adb" wait-for-device || { cat "$RUNNER_TEMP/emulator.log"; exit 1; }
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           curl -sf "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER}-stable.tar.xz" | tar xJ -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
@@ -53,9 +56,22 @@ jobs:
         run: timeout 300 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
       - name: Use the app as a person would
         run: python3 tool/try_android.py build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/pictures"
-      - name: Sound, microphone, reminders and icon
+      - name: Pictures in the log (while building this)
+        if: always()
         run: |
-          adb uninstall com.obssah.harari_dictionary
+          pip install -q pillow
+          python3 - <<'PY'
+          import base64, io, os
+          from pathlib import Path
+          from PIL import Image
+          for f in sorted(Path(os.environ["RUNNER_TEMP"], "pictures").glob("*.png")):
+              i = Image.open(f).convert("RGB"); i.thumbnail((400, 900)); b = io.BytesIO(); i.save(b, "JPEG", quality=60)
+              print("PICTURE", f.stem, base64.b64encode(b.getvalue()).decode())
+          PY
+      - name: Sound, microphone, reminders and icon
+        if: always()
+        run: |
+          adb uninstall com.obssah.harari_dictionary || true
           flutter build apk --debug --target-platform android-x64
           adb install -g build/app/outputs/flutter-apk/app-debug.apk
           flutter test integration_test/phone_test.dart -d emulator-5554
