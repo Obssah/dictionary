@@ -1,4 +1,5 @@
-# Publishes the clickable prototype, and nothing else, at https://obssah.github.io/dictionary/
+# Puts the clickable prototype, and nothing else, on the branch gh-pages.
+# GitHub Pages shows that branch at https://obssah.github.io/dictionary/
 name: Prototype
 on:
   push:
@@ -6,33 +7,39 @@ on:
     paths: ["design/screens/**", "design/fonts/**", ".github/workflows/prototype.yml"]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
-  id-token: write
 concurrency:
   group: pages
 jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment:
-      name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
-      - run: |
+      - name: Put the site on its branch
+        run: |
           mkdir site
           cp -r design/screens design/fonts design/icons site/
+          touch site/.nojekyll
           echo '<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=screens/"><title>Harari Dictionary prototype</title><a href="screens/">Open the prototype</a></html>' > site/index.html
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-      - id: pages
-        uses: actions/deploy-pages@v4
+          cd site
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Prototype from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$REPO.git" gh-pages
       - name: The live page opens
         run: |
-          for i in 1 2 3 4 5 6; do
-            curl -fsS "${{ steps.pages.outputs.page_url }}screens/" | grep "Harari Dictionary prototype" && exit 0
+          if ! gh api "repos/$REPO/pages" >/dev/null 2>&1; then
+            echo "::warning::GitHub Pages is off. Settings, Pages, Deploy from a branch, gh-pages, Save."
+            exit 0
+          fi
+          gh api -X POST "repos/$REPO/pages/builds" || true
+          for i in 1 2 3 4 5 6 7 8 9; do
+            curl -fsS "https://obssah.github.io/dictionary/screens/" | grep "Harari Dictionary prototype" && exit 0
             sleep 10
           done
           exit 1
