@@ -15,7 +15,7 @@ Read this first if you are picking up the project. The full blueprint is in [doc
 - Documents `01` to `08` and twelve [decision records](docs/decisions/README.md).
 - [Technical trials](docs/research/trials.md) on a computer: scripts, search, web, review, Afaan Oromo.
 - [Content tools](docs/07-content-pipeline.md#building-a-pack): recording checks and signed packs, with tests.
-- [The app](app/README.md) for Android, iPhone and web: first run, lessons with eight kinds of exercise, speaking included, letters, dialogues, dictionary with search, verb tables, review, saved words, culture and a Harari house to explore, share cards, reminders, home-screen widget, choice of icon, "Report a problem", progress and settings, in English, Amharic and Afaan Oromo.
+- [The app](app/README.md) for Android, iPhone and web: first run, lessons with eight kinds of exercise, speaking included, letters, dialogues, dictionary with search, verb tables, review, saved words, culture and a Harari house to explore, share cards, reminders, home-screen widget, choice of icon, "Report a problem", help, progress that can move to a new phone as a file, and settings, in English, Amharic and Afaan Oromo.
 - The [last step](docs/07-content-pipeline.md#into-the-app), rehearsed: a filled workbook and recordings replace the stand-ins with one command.
 - Automatic checks on GitHub for documents, content tools, screens, trials and the app. They also build an Android app to try.
 
@@ -23,7 +23,7 @@ Read this first if you are picking up the project. The full blueprint is in [doc
 - The source web pages were not read in full. The network of the work environment blocked them, so facts rest on search results that quote them.
 - The Amharic and Afaan Oromo drafts have not been read by native readers. This includes the menus and buttons of the app, in `app/lib/l10n`.
 - The workbook was saved and reopened in LibreOffice without loss, but not yet in Microsoft Excel itself.
-- Nothing has been tested with people or on real phones. The app was tried on an Android emulator and an iPhone simulator. The iPhone widget is built, but nobody has seen it on a home screen yet.
+- Nothing has been tested with people or on real phones. The app was tried on Android emulators, one of them old and small, and an iPhone simulator. The iPhone widget is built, but nobody has seen it on a home screen yet.
 - Downloads are designed but not in the app. The whole content is inside the app, so nothing needs downloading yet.
 - Grammar rules and proverbs appear when reviewers write them.
 - No Harari has been collected and nobody has been contacted. That needs the owner.
