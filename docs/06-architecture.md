@@ -33,7 +33,10 @@ The app needs no server to teach. The only thing online is a folder of files.
 | State | flutter_riverpod | |
 | Navigation | go_router | Links such as `/word/W0001` |
 | Database | drift on SQLite, with FTS5 search | FTS5 also works on the web |
-| Audio | just_audio | `record` comes with "speak and compare" |
+| Audio | just_audio, record | One recording of the learner at a time. It is deleted when they leave the screen |
+| Reminders | flutter_local_notifications | Planned two weeks ahead, so nothing runs in the background |
+| Sharing | share_plus, gal, url_launcher | Pictures, photos, the report page |
+| Widget and app icons | A little Kotlin and Swift of our own | `lib/core/phone.dart` is the only door to them. The app hands a month of words to the widget |
 | Drawings | Flutter's own canvas | Weave, basket and gate. `rive` was not needed |
 | Languages | gen-l10n | English, Amharic, Afaan Oromo |
 | Review | fsrs | Last release June 2025; check that it is maintained |
@@ -145,7 +148,8 @@ sequenceDiagram
 ## Privacy and security
 
 - No account, no advertising ID, no location.
-- Voice recordings stay on the phone and can be deleted.
+- Voice recordings stay on the phone and are deleted when the learner leaves the screen.
+- The Android app has no permission to use the internet. A check on GitHub guards this.
 - Analytics are off until the learner says yes. We count events such as "lesson finished", never typed or spoken words.
 - Children may use the app, so check store rules and the laws of launch countries before release.
 - Packs are signed. Signing keys never enter this repository.
@@ -163,6 +167,7 @@ sequenceDiagram
 | Picture | Three scripts at 100% and 200% text, to catch broken Ethiopic |
 | Every screen | Small phone at 200% text, phone, tablet; both themes; three languages; names for screen readers; contrast |
 | Browser | First run, lesson, search, sound, close and open again, no internet requests |
+| Phones | On GitHub's Android emulator and iPhone simulator: sound, microphone, reminders, icons. On Android also the widget on the home screen and a saved picture |
 | Last import | A filled workbook, and one with only a few words, become working apps |
 | Content | `validate.py` on every import, and tests for the pack builder |
 | By hand | Low-cost Android phone, old iPhone, screen reader, no internet |

@@ -15,7 +15,7 @@ Read this first if you are picking up the project. The full blueprint is in [doc
 - Documents `01` to `08` and eleven [decision records](docs/decisions/README.md).
 - [Technical trials](docs/research/trials.md) on a computer: scripts, search, web, review, Afaan Oromo.
 - [Content tools](docs/07-content-pipeline.md#building-a-pack): recording checks and signed packs, with tests.
-- [The app](app/README.md) for Android, iPhone and web: first run, lessons with seven kinds of exercise, letters, dialogues, dictionary with search, verb tables, review, saved words, culture, progress and settings, in English, Amharic and Afaan Oromo.
+- [The app](app/README.md) for Android, iPhone and web: first run, lessons with eight kinds of exercise, speaking included, letters, dialogues, dictionary with search, verb tables, review, saved words, culture and a Harari house to explore, share cards, reminders, home-screen widget, choice of icon, "Report a problem", progress and settings, in English, Amharic and Afaan Oromo.
 - The [last step](docs/07-content-pipeline.md#into-the-app), rehearsed: a filled workbook and recordings replace the stand-ins with one command.
 - Automatic checks on GitHub for documents, content tools, screens, trials and the app. They also build an Android app to try.
 
@@ -24,7 +24,7 @@ Read this first if you are picking up the project. The full blueprint is in [doc
 - The Amharic and Afaan Oromo drafts have not been read by native readers. This includes the menus and buttons of the app, in `app/lib/l10n`.
 - The workbook was saved and reopened in LibreOffice without loss, but not yet in Microsoft Excel itself.
 - Nothing has been tested with people or on real phones.
-- Designed but not in the app yet: speak and compare, share cards, home-screen widget, choice of app icon, reminders, the house to explore, "Report a problem", and downloads. The whole content is inside the app, so nothing needs downloading yet.
+- Downloads are designed but not in the app. The whole content is inside the app, so nothing needs downloading yet.
 - Grammar rules and proverbs appear when reviewers write them.
 - No Harari has been collected and nobody has been contacted. That needs the owner.
 
@@ -41,7 +41,7 @@ Read this first if you are picking up the project. The full blueprint is in [doc
 
 ## Next tasks, in order
 
-The owner decided to [finish the app first and add the Harari last](docs/decisions/0011-app-first-harari-last.md). Tasks 1 to 3 need no Harari speaker.
+The owner decided to [finish the app first and add the Harari last](docs/decisions/0011-app-first-harari-last.md). Tasks 1 and 2 need no Harari speaker.
 
 ### 1. Try the app
 Ten people use the app, or the [test script](docs/04-ux-ui.md#usability-test-script), on their own phones. How to get it: [app/README.md](app/README.md). Write results in the [test sheet](docs/assets/usability-test-sheet.csv).
@@ -53,26 +53,23 @@ One native reader for each: the workbook columns, and the texts in `app/lib/l10n
 
 **Done when:** every change they ask for is in, and `translation_status` is `approved`.
 
-### 3. Finish what is designed but not built
-See the list above. Start with "Report a problem", because the first real content needs it.
-
-### 4. Find the Harari speakers
+### 3. Find the Harari speakers
 [harari-data](https://github.com/Obssah/harari-data) holds the workbook, consent form and recordings. It has no Harari in it yet. It is [public for now](docs/decisions/0010-data-public-for-now.md) by the owner's choice, and the owner makes it private later. Invitations and a plan for the first meeting are [ready to use](https://github.com/Obssah/harari-data/blob/main/start/README.md). The owner finds a language lead, a reviewer, and one woman and one man for the voices.
 
 **Done when:** all four people have agreed, knowing that the data is public for now, and the language lead can edit the repository.
 
-### 5. Agree the spelling key
+### 4. Agree the spelling key
 Language lead and reviewers fill in the sheet **Latin spelling**, then **Alphabet**.
 
 **Done when:** every row has an answer and a reviewer name.
 
-### 6. Fill in, record and import
+### 5. Fill in, record and import
 Unit 1 first, all the way into the app, before the other units. It will show what the stand-ins could not: real word lengths, spelling variants, verb patterns. Follow the [content pipeline](docs/07-content-pipeline.md).
 
 **Done when:** a tester looks up and hears a Unit 1 word without internet, and the app no longer says "Sample letters".
 
-### 7. Release
-Store accounts, the owner's signing keys, privacy page, support address. See the [roadmap](docs/08-roadmap.md#launch).
+### 6. Release
+Store accounts, the owner's signing keys, privacy page, support address. With an address, reports can go there instead of the public page on GitHub. On Apple's site, the app and its widget both need the App Group `group.com.obssah.harariDictionary`. See the [roadmap](docs/08-roadmap.md#launch).
 
 ## Open questions for the project owner
 

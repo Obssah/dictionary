@@ -153,7 +153,7 @@ Version numbers are dates: `2027.03.1`. A bad pack is fixed by publishing the pr
 
 ## Corrections
 
-Every entry will have "Report a problem". It is not in the app yet. A report carries the item ID, the pack version and a message, and nothing about the learner. The item goes back to `draft` if the report is right.
+Every word and sentence has "Report a problem". A report carries the item ID, the pack version, what is wrong and a message, and nothing about the learner. It opens a new [issue](https://github.com/Obssah/dictionary/issues) with the text filled in, which needs a GitHub account. "Send it another way" shares the same text by message or email. The item goes back to `draft` if the report is right.
 
 ## Withdrawing consent
 
