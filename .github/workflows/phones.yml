@@ -2,9 +2,7 @@
 name: Phones
 on:
   push:
-    branches: [main]
-  pull_request:
-    paths: ["app/**", "content/tools/**", ".github/workflows/phones.yml"]
+    branches: [probe/phones]
 permissions:
   contents: read
 concurrency:
@@ -90,23 +88,24 @@ jobs:
           curl -sf -o "$RUNNER_TEMP/flutter.zip" "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_${FLUTTER}-stable.zip"
           unzip -q "$RUNNER_TEMP/flutter.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
-      - name: Content with recordings
-        run: |
-          which ffmpeg || brew install -q ffmpeg
-          pip install -r ../content/tools/requirements.txt
-          python3 ../content/tools/rehearse.py "$RUNNER_TEMP/rehearsal"
-          cp -r "$RUNNER_TEMP/rehearsal/full/app/assets/content/." assets/content/
       - run: flutter build ios --simulator --debug
-      - name: The widget and all icons are inside
-        run: |
-          ls build/ios/iphonesimulator/Runner.app/PlugIns/WordWidget.appex
-          icons="$(plutil -extract CFBundleIcons.CFBundleAlternateIcons json -o - build/ios/iphonesimulator/Runner.app/Info.plist)"
-          for gate in pink saffron clay blue night; do echo "$icons" | grep -q "Gate-$gate"; done
-      - name: Sound, microphone, reminders and icon
+      - name: Probe
         timeout-minutes: 15
         run: |
+          pip install -q pillow
           xcrun simctl bootstatus "$PHONE"
-          xcrun simctl install "$PHONE" build/ios/iphonesimulator/Runner.app
-          xcrun simctl privacy "$PHONE" grant microphone com.obssah.harariDictionary
-          xcrun simctl privacy "$PHONE" grant photos-add com.obssah.harariDictionary
-          flutter test integration_test/phone_test.dart -d "$PHONE"
+          flutter test integration_test/icon_probe_test.dart -d "$PHONE" > "$RUNNER_TEMP/probe.log" 2>&1 &
+          for i in $(seq 1 100); do grep -q "ICON 1 " "$RUNNER_TEMP/probe.log" && break; sleep 4; done
+          sleep 3; xcrun simctl io "$PHONE" screenshot "$RUNNER_TEMP/a.png"
+          for i in $(seq 1 20); do grep -q "ICON body done" "$RUNNER_TEMP/probe.log" && break; sleep 4; done
+          sleep 15; xcrun simctl io "$PHONE" screenshot "$RUNNER_TEMP/b.png"
+          cat "$RUNNER_TEMP/probe.log"
+          xcrun simctl terminate "$PHONE" com.obssah.harariDictionary || true
+          sleep 3; xcrun simctl io "$PHONE" screenshot "$RUNNER_TEMP/c.png"
+          python3 - <<'PY'
+          import base64, io, os
+          from PIL import Image
+          for n in "abc":
+              i = Image.open(f"{os.environ['RUNNER_TEMP']}/{n}.png").convert("RGB"); i.thumbnail((400, 900)); b = io.BytesIO(); i.save(b, "JPEG", quality=60)
+              print("PICTURE", n, base64.b64encode(b.getvalue()).decode())
+          PY
