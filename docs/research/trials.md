@@ -14,7 +14,9 @@ Results of the Phase 1 trials in the [roadmap](../08-roadmap.md#phase-1-in-order
 | Size of the web version | About 4 MB compressed for the first visit | Too heavy for a quick look-up on slow data. The public web dictionary needs a lighter page |
 | Review with FSRS | **Works.** Days between reviews when each answer is Good: 0, 4, 14, 45, 135, 372 | Limit the longest gap to 180 days in Level 1 |
 | Packages together | **Install together:** drift, sqlite3, fsrs, go_router, flutter_riverpod, just_audio, record | Only sqlite3 and fsrs were really used. Not tried: rive, supabase_flutter, home_widget, flutter_tts |
-| Opus sound on iPhone | **Not tested.** Needs an iPhone | The pack builder makes Opus. AAC is the fallback |
+| Opus sound on iPhone | **Works** on a simulator of the iPhone 17 (22 December 2026) | Still to hear on an older iPhone. AAC is the fallback |
+| Sound, microphone, reminders, widget, icons on Android 14 | **Work** on an emulator (22 December 2026) | Still to try on a real phone |
+| Widget and icons on iPhone | **Built into the app.** Nobody has looked at the widget yet | Look at it on an iPhone. It needs the owner's Apple account |
 | Low-cost Android phone | **Not tested.** Needs the phone | Check scripts, search speed and start-up time |
 
 ## Afaan Oromo

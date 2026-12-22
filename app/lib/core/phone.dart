@@ -101,6 +101,17 @@ class Phone {
     }
   }
 
+  /// An iPhone allows quiet reminders without asking, so a test needs nobody to tap "Allow".
+  @visibleForTesting
+  Future<void> allowQuietReminders() async {
+    await _prepare();
+    await _notes.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()!.requestPermissions(alert: true, provisional: true);
+  }
+
+  /// The icon that an iPhone shows now.
+  @visibleForTesting
+  Future<String?> icon() => _channel.invokeMethod<String>('icon');
+
   @visibleForTesting
   Future<int> planned() async => (await _notes.pendingNotificationRequests()).length;
 }

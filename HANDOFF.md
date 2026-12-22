@@ -23,7 +23,7 @@ Read this first if you are picking up the project. The full blueprint is in [doc
 - The source web pages were not read in full. The network of the work environment blocked them, so facts rest on search results that quote them.
 - The Amharic and Afaan Oromo drafts have not been read by native readers. This includes the menus and buttons of the app, in `app/lib/l10n`.
 - The workbook was saved and reopened in LibreOffice without loss, but not yet in Microsoft Excel itself.
-- Nothing has been tested with people or on real phones.
+- Nothing has been tested with people or on real phones. The app was tried on an Android emulator and an iPhone simulator. The iPhone widget is built, but nobody has seen it on a home screen yet.
 - Downloads are designed but not in the app. The whole content is inside the app, so nothing needs downloading yet.
 - Grammar rules and proverbs appear when reviewers write them.
 - No Harari has been collected and nobody has been contacted. That needs the owner.

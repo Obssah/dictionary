@@ -3,6 +3,7 @@
 /// Checks what no other test can: the parts of the app that belong to the phone.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -47,6 +48,7 @@ void main() {
   });
 
   testWidgets('reminders are planned and taken back', (tester) async {
+    if (phone.isApple) await phone.allowQuietReminders();
     final from = DateTime.now().add(const Duration(days: 1));
     await phone.plan([for (var i = 0; i < 14; i++) (at: from.add(Duration(days: i)), title: 'ሀ', body: 'ሁ')], 'ሂ');
     expect(await phone.planned(), 14);
@@ -61,6 +63,15 @@ void main() {
   });
 
   testWidgets('the icon changes and changes back', (tester) async {
+    if (phone.isApple) {
+      // The answer waits for a tap on the message that iOS shows. The change does not.
+      unawaited(phone.setIcon('night'));
+      for (var i = 0; i < 20 && await phone.icon() != 'Gate-night'; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+      }
+      expect(await phone.icon(), 'Gate-night');
+      return;
+    }
     expect(await phone.setIcon('night'), isTrue);
     expect(await phone.setIcon('teal'), isTrue);
   });

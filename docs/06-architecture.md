@@ -142,7 +142,7 @@ sequenceDiagram
 
 - **Now:** the whole pack is inside the app. It is checked when it is [put there](07-content-pipeline.md#into-the-app).
 - **Later, when audio grows:** the app ships with the dictionary text and Unit 1 audio, and downloads the rest as above.
-- Audio is Opus at about 32 kbit/s, mono. iPhone playback needs a trial; AAC is the fallback.
+- Audio is Opus at about 32 kbit/s, mono. It plays on an iPhone 17 simulator; older iPhones need a trial. AAC is the fallback.
 - Downloads continue after a lost connection. Wi-Fi only is the default.
 
 ## Privacy and security

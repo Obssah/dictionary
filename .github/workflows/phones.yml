@@ -56,18 +56,6 @@ jobs:
         run: timeout 300 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
       - name: Use the app as a person would
         run: python3 tool/try_android.py build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/pictures"
-      - name: Pictures in the log (while building this)
-        if: always()
-        run: |
-          pip install -q pillow
-          python3 - <<'PY'
-          import base64, io, os
-          from pathlib import Path
-          from PIL import Image
-          for f in sorted(Path(os.environ["RUNNER_TEMP"], "pictures").glob("*.png")):
-              i = Image.open(f).convert("RGB"); i.thumbnail((400, 900)); b = io.BytesIO(); i.save(b, "JPEG", quality=60)
-              print("PICTURE", f.stem, base64.b64encode(b.getvalue()).decode())
-          PY
       - name: Sound, microphone, reminders and icon
         if: always()
         run: |
@@ -98,7 +86,7 @@ jobs:
         run: |
           phone="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print([d["udid"] for r, l in sorted(json.load(sys.stdin)["devices"].items()) if "iOS" in r for d in l if "iPhone" in d["name"]][-1])')"
           echo "PHONE=$phone" >> "$GITHUB_ENV"
-          xcrun simctl boot "$phone"
+          xcrun simctl boot "$phone" && xcrun simctl list devices booted
           curl -sf -o "$RUNNER_TEMP/flutter.zip" "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_${FLUTTER}-stable.zip"
           unzip -q "$RUNNER_TEMP/flutter.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
@@ -115,6 +103,7 @@ jobs:
           icons="$(plutil -extract CFBundleIcons.CFBundleAlternateIcons json -o - build/ios/iphonesimulator/Runner.app/Info.plist)"
           for gate in pink saffron clay blue night; do echo "$icons" | grep -q "Gate-$gate"; done
       - name: Sound, microphone, reminders and icon
+        timeout-minutes: 15
         run: |
           xcrun simctl bootstatus "$PHONE"
           xcrun simctl install "$PHONE" build/ios/iphonesimulator/Runner.app
