@@ -58,7 +58,7 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - name: Content with recordings
         run: |
-          sudo apt-get update -q && sudo apt-get install -yq ffmpeg && pip install -r ../content/tools/requirements.txt
+          ../tools/ci_content.sh
           python3 ../content/tools/rehearse.py "$RUNNER_TEMP/rehearsal"
           cp -r "$RUNNER_TEMP/rehearsal/full/app/assets/content/." assets/content/
       - run: flutter build apk --release --target-platform android-x64

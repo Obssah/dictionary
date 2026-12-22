@@ -1,7 +1,8 @@
 allprojects {
     repositories {
         google()
-        mavenCentral()
+        // Flutter's own parts are never there, and asking too often makes this server refuse everything.
+        mavenCentral { content { excludeGroup("io.flutter") } }
     }
 }
 
