@@ -197,6 +197,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(Pill, 'water').hitTestable(), findsOneWidget);
+    // What a screen reader outlines is the button, not the whole row, and what is typed stands in the middle.
+    final handle = tester.ensureSemantics();
+    await tester.pumpAndSettle();
+    expect(tester.getSemantics(find.widgetWithText(Pill, 'water')).rect.size, tester.getSize(find.widgetWithText(Pill, 'water')));
+    handle.dispose();
+    expect(tester.getCenter(find.byType(EditableText)).dy, closeTo(tester.getCenter(find.byIcon(LucideIcons.search).first).dy, 2));
     await tester.tap(find.widgetWithText(Pill, 'water'));
     await tester.pumpAndSettle();
     expect(find.text('wter'), findsNothing);

@@ -378,6 +378,8 @@ class Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.look;
     return Semantics(
+      // A thing of its own, even when it stands alone in a row. Otherwise a screen reader outlines the whole row.
+      container: true,
       button: true,
       selected: chosen,
       child: Material(

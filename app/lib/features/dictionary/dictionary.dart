@@ -86,7 +86,8 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
               filled: true,
               fillColor: context.look.c.bg,
               hintText: t.searchHint,
-              hintMaxLines: 2,
+              // Two lines only while the hint is seen. What is typed has one, and would stand too high.
+              hintMaxLines: _text.text.isEmpty ? 2 : 1,
               prefixIcon: Icon(LucideIcons.search, color: context.look.c.text),
               suffixIcon: _text.text.isEmpty ? null : IconButton(tooltip: t.clear, onPressed: () => _set(''), icon: Icon(LucideIcons.x, color: context.look.c.text)),
             ),
