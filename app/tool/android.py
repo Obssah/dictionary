@@ -112,6 +112,15 @@ def open_a_copy():
     adb("push", str(file), "/sdcard/Download/try-copy.json")
     file.unlink()
     shell("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/try-copy.json")
+    if int(shell("getprop ro.build.version.sdk")) < 29:
+        # An old phone lists only what was downloaded, so say that this file was, as a mail or chat app does.
+        adb("root")
+        time.sleep(3)
+        adb("wait-for-device")
+        told = shell("content insert --uri content://downloads/my_downloads --bind _data:s:/sdcard/Download/try-copy.json --bind title:s:try-copy.json --bind description:s:try"
+                     " --bind destination:i:6 --bind mimetype:s:application/json --bind status:i:200 --bind total_bytes:l:1000 --bind current_bytes:l:1000 --bind scanned:i:0"
+                     " --bind is_public_api:i:1 --bind is_visible_in_downloads_ui:i:1 --bind visibility:i:2")
+        print("Told the phone about the download.", told.strip()[:600], shell("content query --uri content://downloads/my_downloads --projection _id:title:_data:status")[:300], flush=True)
     tap("^Settings")
     tap("^Open a saved copy", scroll=True)
     other = r"^(?!com\.obssah)"
@@ -124,9 +133,17 @@ def open_a_copy():
         tap("^Downloads?$", inside=other, last=True)
         time.sleep(1)
     if not there():
-        # Android 7 lists only what was downloaded. This file came by cable, so go through the storage.
-        tap("^More options", inside=other)
-        tap("^Show (internal storage|SD card)", inside=other)
+        # Otherwise go through the storage of the phone, which its menu shows first.
+        menu = "^Show (internal storage|SD card)"
+        for attempt in range(4):
+            if attempt % 2: shell("input keyevent MENU")
+            else: tap("^More options", inside=other)
+            time.sleep(1.5)
+            now = screen()
+            if any(re.search(menu, t) for _, t, _ in now): break
+            print("The menu is not open:", now, flush=True)
+            show(f"menu {attempt}")
+        tap(menu, inside=other)
         tap("^Show roots", inside=other)
         time.sleep(1)
         tap("(?i)android sdk|sdk_|internal storage", inside=other)
