@@ -46,12 +46,12 @@ def show(name):
     print(f"picture {name}: {base64.b64encode(adb('exec-out', 'screencap', '-p', binary=True)).decode()}", flush=True)
 
 
-def find(words, inside=APP, seconds=25, scroll=False):
+def find(words, inside=APP, seconds=25, scroll=False, last=False):
     pattern, end, seen = re.compile(words), time.time() + seconds, []
     while time.time() < end:
         seen = screen()
-        for package, text, centre in seen:
-            if re.search(inside, package) and pattern.search(text): return centre
+        right = [centre for package, text, centre in seen if re.search(inside, package) and pattern.search(text)]
+        if right: return right[-1 if last else 0]
         if scroll:
             w, h = size()
             shell(f"input swipe {w // 2} {h * 54 // 100} {w // 2} {h * 29 // 100} 400")
@@ -116,9 +116,21 @@ def open_a_copy():
     tap("^Open a saved copy", scroll=True)
     other = r"^(?!com\.obssah)"
     time.sleep(3)
-    if not any(re.search(other, p) and "try-copy" in t for p, t, _ in screen()):
+    there = lambda: any(re.search(other, p) and "try-copy" in t for p, t, _ in screen())
+    if not there():
         tap("^Show roots", inside=other)
-        tap("^Downloads?$", inside=other)
+        time.sleep(1)
+        # The last one, because the window behind the list may be called the same.
+        tap("^Downloads?$", inside=other, last=True)
+        time.sleep(1)
+    if not there():
+        # Android 7 lists only what was downloaded. This file came by cable, so go through the storage.
+        tap("^More options", inside=other)
+        tap("^Show (internal storage|SD card)", inside=other)
+        tap("^Show roots", inside=other)
+        time.sleep(1)
+        tap("(?i)android sdk|sdk_|internal storage", inside=other)
+        tap("^Download$", inside=other, scroll=True)
     picture("pick-a-file")
     tap("try-copy", inside=other)
     find("Words: 7")
