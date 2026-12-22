@@ -40,15 +40,22 @@ class Search {
   Search(this._db);
   final PackDatabase _db;
   final List<(String, String, String)> _texts = [];
+  late final List<(String, String)> Function() _rows;
+  late final Future<void> _ready = _fill();
 
-  Future<void> fill(List<(String, String)> rows) async {
+  /// Says what can be found. Nothing is prepared yet, so that the first screen does not wait for it.
+  void of(List<(String, String)> Function() rows) => _rows = rows;
+
+  /// Gets ready for the first search. Searching does this too, and waits for it.
+  Future<void> prepare() => _ready;
+
+  Future<void> _fill() async {
     await _db.customStatement("CREATE VIRTUAL TABLE temp.lookup USING fts5(item_id UNINDEXED, plain, tokenize = 'unicode61', prefix = '1 2 3')");
-    for (final (id, text) in rows) {
-      _texts.add((id, text, simplify(text)));
-    }
-    // Many rows in one statement: much faster on the web.
-    for (var i = 0; i < _texts.length; i += 400) {
-      final part = _texts.sublist(i, min(i + 400, _texts.length));
+    final rows = _rows();
+    // Many rows in one statement: much faster on the web. Not too many, so that the screen can move in between.
+    for (var i = 0; i < rows.length; i += 400) {
+      final part = [for (final (id, text) in rows.skip(i).take(400)) (id, text, simplify(text))];
+      _texts.addAll(part);
       await _db.customStatement('INSERT INTO temp.lookup VALUES ${List.filled(part.length, '(?,?)').join(',')}', [for (final (id, _, plain) in part) ...[id, plain]]);
     }
   }
@@ -56,6 +63,7 @@ class Search {
   Future<List<Hit>> find(String typed, {int limit = 40}) async {
     final exact = simplify(typed);
     if (exact.isEmpty) return const [];
+    await _ready;
     final query = exact.split(' ').map((w) => '"$w"*').join(' ');
     final rows = await _db.all(
       'SELECT item_id, max(plain = ?1) AS same, min(length(plain)) AS size FROM temp.lookup WHERE lookup MATCH ?2 GROUP BY item_id ORDER BY same DESC, item_id LIKE \'S%\', size, item_id LIMIT ?3',

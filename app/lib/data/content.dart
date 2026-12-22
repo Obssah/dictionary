@@ -101,6 +101,7 @@ class Content {
   Item? wordMeaning(String english) => words.where((w) => w.meaning('en') == english).firstOrNull;
 
   Future<List<Hit>> search(String typed) => _db.search.find(typed);
+  Future<void> prepareSearch() => _db.search.prepare();
   List<Hit> guesses(String typed) => _db.search.guesses(typed);
 
   static Future<Content> load(QueryExecutor executor) async {
@@ -110,9 +111,12 @@ class Content {
       for (final r in await db.all('SELECT * FROM item ORDER BY id'))
         r['id'] as String: Item(r['id'] as String, r['kind'] as String, r['unit_id'] as String?, r['part_of_speech'] as String?, r['gender'] as String?, r['tone'] as String?, jsonDecode(r['details'] as String) as Map<String, dynamic>),
     };
-    for (final r in await db.all('SELECT * FROM text')) {
-      final item = items[r['item_id']]!, value = r['value'] as String;
-      switch ((r['language'], r['script'], r['role'])) {
+    // All texts in one piece: with thousands of words, one row at a time takes twice as long.
+    final texts = await db.all('SELECT json_group_array(json_array(item_id, language, script, role, value)) AS all_texts FROM text');
+    for (final row in jsonDecode(texts.single['all_texts'] as String) as List) {
+      final [id, language, script, role, value as String] = row as List;
+      final item = items[id]!;
+      switch ((language, script, role)) {
         case ('har', 'Ethi', 'main'):
           item.ethiopic = value;
         case ('har', 'Ethi', 'plural'):
@@ -136,7 +140,7 @@ class Content {
     final units = [
       for (final r in await db.all('SELECT id, title_en FROM unit ORDER BY position')) Unit(r['id'] as String, r['title_en'] as String, of(r['id'] as String, 'word'), of(r['id'] as String, 'sentence')),
     ]..removeWhere((u) => u.words.isEmpty); // A unit appears when its first words are approved.
-    await db.search.fill([
+    db.search.of(() => [
       for (final item in items.values.where((i) => i.kind == 'word' || i.kind == 'sentence'))
         for (final text in {item.ethiopic, item.latin, item.arabic, item.plural, ...item.variants, ...item.meanings.values})
           if (text.isNotEmpty) (item.id, text),

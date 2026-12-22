@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -32,6 +34,7 @@ Future<void> main() async {
       state = state.copyWith(settings: {...state.settings, 'language': phone ?? 'en'});
     }
     runApp(ProviderScope(overrides: [contentProvider.overrideWithValue(content), userDatabaseProvider.overrideWithValue(start.db), firstStateProvider.overrideWithValue(state)], child: HarariApp(startedFresh: start.damaged)));
+    unawaited(WidgetsBinding.instance.waitUntilFirstFrameRasterized.then((_) => content.prepareSearch()));
   } catch (error, stack) {
     FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack));
     runApp(const _CouldNotOpen());
