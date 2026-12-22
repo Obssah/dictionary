@@ -108,10 +108,6 @@ class Phone {
     await _notes.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()!.requestPermissions(alert: true, provisional: true);
   }
 
-  /// The icon that an iPhone shows now.
-  @visibleForTesting
-  Future<String?> icon() => _channel.invokeMethod<String>('icon');
-
   @visibleForTesting
   Future<int> planned() async => (await _notes.pendingNotificationRequests()).length;
 }

@@ -88,4 +88,5 @@ The first questions are [answered](docs/decisions/0009-provisional-answers.md). 
 - **Check dictionary licences.** Several Amharic word lists come from printed dictionaries that may be under copyright.
 - **Do not add `sqlite3_flutter_libs`.** Its latest version is marked end-of-life.
 - **Arabic runs right to left,** and Ethiopic needs more line height than Latin. Test all three scripts together from the first screen.
+- **Reminders can be late.** Android may take up to an hour, so 20:00 is the latest choice. A phone that was off shows the missed reminder when it is switched on.
 - **Do not rely on phone fonts.** Bundle the fonts so letters and vowel marks look the same on every device.
