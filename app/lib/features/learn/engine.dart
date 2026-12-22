@@ -98,6 +98,12 @@ class TraceStep extends LessonStep {
   final Item item;
 }
 
+/// Say a word and compare it with the speaker. Nobody grades it.
+class SpeakStep extends LessonStep {
+  const SpeakStep(this.word);
+  final Item word;
+}
+
 /// One line of a conversation. The learner answers the lines of speaker B.
 class DialogueStep extends LessonStep {
   const DialogueStep(this.before, this.item, this.choices);
@@ -136,6 +142,7 @@ List<LessonStep> _wordSteps(Lesson lesson, Content content, String language, Ran
       if (second.length > 1) pick(second[1], toHarari: true),
     ],
     if (words.length > 2) MatchStep(([...words]..shuffle(r)).take(5).toList()),
+    if (words.where(content.canSpeak).firstOrNull case final word?) SpeakStep(word),
     TypeStep(words.last, listen: words.last.sounds.isNotEmpty),
     if (sentence != null) BuildStep(sentence, _tiles(sentence, pool, r)),
   ];

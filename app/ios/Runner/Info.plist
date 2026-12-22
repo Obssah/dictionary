@@ -32,6 +32,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>To record yourself and compare with a Harari speaker. Your recording stays on this phone.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>To save the picture of a word.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

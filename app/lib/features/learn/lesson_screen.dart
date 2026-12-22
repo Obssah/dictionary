@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/parts.dart';
 import 'engine.dart';
+import 'speak.dart';
 
 /// Runs one lesson. A missed step comes back at the end, and nobody loses a turn.
 class LessonScreen extends ConsumerStatefulWidget {
@@ -73,7 +74,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       case TypeStep(:final item):
         FocusScope.of(context).unfocus();
         _answer(switch (checkTyped(item, _typed.text)) { Typed.right => _Result.right, Typed.close => _Result.close, Typed.wrong => _Result.notYet });
-      case MeetStep() || MatchStep() || TraceStep():
+      case MeetStep() || MatchStep() || TraceStep() || SpeakStep():
         _next();
     }
   }
@@ -137,8 +138,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       TypeStep() => _typed.text.trim().isNotEmpty,
       _ => true,
     };
-    // Matching and tracing move on by themselves.
-    final ownButton = step is MatchStep || step is TraceStep;
+    // Matching, tracing and speaking move on by themselves.
+    final ownButton = step is MatchStep || step is TraceStep || step is SpeakStep;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (popped, _) {
@@ -249,6 +250,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           Text(t.typeHint, style: context.type.bodySmall),
         ],
       ),
+      SpeakStep(:final word) => (t.sayIt, [SpeakPad(word, key: ValueKey(_at), onDone: _next)]),
       TraceStep(:final item) => (t.traceLetter, [_Trace(item, key: ValueKey(_at), onDone: _next)]),
       DialogueStep(:final before, :final item, :final choices) => (
         t.yourTurn,

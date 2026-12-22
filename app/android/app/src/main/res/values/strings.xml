@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_empty">Open the app to choose words</string>
+    <string name="widget_about">A new word each day</string>
+    <string name="widget_name">Word of the day</string>
+</resources>

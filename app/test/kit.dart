@@ -8,7 +8,66 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:harari_dictionary/app.dart';
 import 'package:harari_dictionary/core/parts.dart';
+import 'package:harari_dictionary/core/phone.dart';
 import 'package:harari_dictionary/data/user_database.dart';
+
+/// Remembers what the app asked of the phone.
+class PretendPhone extends Phone {
+  bool allows = true;
+  final asked = <String>[];
+  Uint8List? picture;
+  Map<String, Object?>? widget;
+  List<Reminder> reminders = [];
+
+  bool _say(String what) {
+    asked.add(what);
+    return allows;
+  }
+
+  @override
+  bool get isMobile => true;
+  @override
+  Future<bool> openLink(Uri link) async => _say('open $link');
+  @override
+  Future<void> shareText(String text, Rect from) async => _say('share $text');
+  @override
+  Future<void> sharePicture(Uint8List png, String name, Rect from) async {
+    picture = png;
+    _say('share $name');
+  }
+
+  @override
+  Future<bool> savePicture(Uint8List png, String name) async => _say('save $name');
+  @override
+  Future<bool> setIcon(String name) async => _say('icon $name');
+  @override
+  Future<void> fillWidget(Map<String, Object?> content) async => widget = content;
+  @override
+  Future<bool> addWidget() async => _say('widget');
+  @override
+  Future<bool> askForReminders() async => _say('may remind');
+  @override
+  Future<void> plan(List<Reminder> reminders, String channelName) async => this.reminders = reminders;
+}
+
+class PretendVoice implements Voice {
+  bool allows = true;
+  final asked = <String>[];
+  @override
+  Future<bool> allowed() async => allows;
+  @override
+  Future<void> start() async => asked.add('start');
+  @override
+  Future<bool> stop() async {
+    asked.add('stop');
+    return true;
+  }
+
+  @override
+  Future<void> play() async => asked.add('play');
+  @override
+  Future<void> dispose() async => asked.add('gone');
+}
 
 final day = DateTime(2027, 3, 10, 9);
 
@@ -33,6 +92,8 @@ class TestApp {
   final double textScale;
   final LearnerState? seed;
   final db = UserDatabase(NativeDatabase.memory());
+  final phone = PretendPhone();
+  final voice = PretendVoice();
   DateTime now = day;
   late ProviderContainer container;
 
@@ -48,7 +109,10 @@ class TestApp {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     addTearDown(db.close);
-    container = ProviderContainer(overrides: [contentProvider.overrideWithValue(content), userDatabaseProvider.overrideWithValue(db), firstStateProvider.overrideWithValue(seed ?? LearnerState(settings: settings)), clockProvider.overrideWithValue(() => now)]);
+    container = ProviderContainer(overrides: [contentProvider.overrideWithValue(content), userDatabaseProvider.overrideWithValue(db), firstStateProvider.overrideWithValue(seed ?? LearnerState(settings: settings)), clockProvider.overrideWithValue(() => now), phoneProvider.overrideWithValue(phone), voiceProvider.overrideWith((ref) {
+      ref.onDispose(voice.dispose);
+      return voice;
+    })]);
     addTearDown(container.dispose);
     await tester.pumpWidget(UncontrolledProviderScope(container: container, child: HarariApp(key: UniqueKey(), at: at)));
     await tester.pumpAndSettle();
@@ -56,6 +120,11 @@ class TestApp {
 
   Future<void> tap(Object what) async {
     final all = what is Finder ? what : find.text(what as String);
+    // Further down a long page, things do not exist yet.
+    for (var i = 0; i < 12 && all.evaluate().isEmpty && find.byType(ListView).evaluate().isNotEmpty; i++) {
+      await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+      await tester.pumpAndSettle();
+    }
     if (all.hitTestable().evaluate().isEmpty && all.evaluate().isNotEmpty) {
       await tester.ensureVisible(all.first);
       await tester.pumpAndSettle();

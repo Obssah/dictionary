@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 
 import '../../core/parts.dart';
+import '../../core/phone.dart';
+import 'extras.dart';
 
 class MeScreen extends ConsumerWidget {
   const MeScreen({super.key});
@@ -156,6 +158,11 @@ class SettingsScreen extends ConsumerWidget {
         ),
         LineRow(title: t.dailyGoal, hint: t.minutes(s.goalMinutes), onTap: () => _choose(context, ref, 'goal', t.dailyGoal, '${s.goalMinutes}', [for (final n in [5, 10, 15]) ('$n', t.minutes(n))])),
         LineRow(title: t.theme, hint: label(themes, s.theme), onTap: () => _choose(context, ref, 'theme', t.theme, s.theme, themes)),
+        if (ref.watch(phoneProvider).isMobile) ...[
+          const ReminderRow(),
+          LineRow(title: t.homeWidget, onTap: () => context.push('/widget')),
+          LineRow(title: t.appIcon, hint: t.gateName(s.settings['icon'] ?? 'teal'), onTap: () => context.push('/icon')),
+        ],
         LineRow(
           title: t.exportProgress,
           hint: t.savedHere,

@@ -16,3 +16,9 @@ Future<QueryExecutor> openPack(String asset) async {
   await file.writeAsBytes(bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes), flush: true);
   return NativeDatabase.createInBackground(file, enableMigrations: false);
 }
+
+Future<String> voiceFile() async => p.join((await getTemporaryDirectory()).path, 'my-voice.m4a');
+Future<void> deleteVoice(String file) async {
+  if (await File(file).exists()) await File(file).delete();
+}
+Future<int> sizeOfVoice(String file) async => await File(file).exists() ? await File(file).length() : 0;

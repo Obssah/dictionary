@@ -750,4 +750,176 @@ class TextsAm extends Texts {
   @override
   String get errorBody =>
       'እድገትህ ደህና ነው። መተግበሪያውን ዘግተህ እንደገና ክፈት። ከተደገመ አዲሱን ስሪት ጫን።';
+
+  @override
+  String get sayIt => 'በለው፣ ከዚያ አወዳድር';
+
+  @override
+  String get sayItHint => 'አዳምጥ፣ ራስህን ቅዳ፣ ሁለቱንም ስማ።';
+
+  @override
+  String get nativeSpeaker => 'የቋንቋው ተናጋሪ';
+
+  @override
+  String get you => 'አንተ';
+
+  @override
+  String get recordMe => 'ድምፄን ቅዳ';
+
+  @override
+  String get recordAgain => 'እንደገና ቅዳ';
+
+  @override
+  String get stopRecording => 'መቅዳት አቁም';
+
+  @override
+  String get playMine => 'የእኔን ቅጂ አጫውት';
+
+  @override
+  String get recordingStays => 'ቅጂህ በዚህ ስልክ ላይ ይቆያል። ስትወጣ ይሰረዛል።';
+
+  @override
+  String get soundsRight => 'ይመሳሰላል';
+
+  @override
+  String get cannotSpeak => 'አሁን መናገር አልችልም';
+
+  @override
+  String get noMicrophone =>
+      'መተግበሪያው ማይክሮፎኑን መጠቀም አይችልም። በስልክህ ቅንብሮች ፍቀድ ወይም ይህን እለፍ።';
+
+  @override
+  String get shareWord => 'ይህን ቃል አጋራ';
+
+  @override
+  String get cardColour => 'የካርድ ቀለም';
+
+  @override
+  String get sharePicture => 'ምስሉን አጋራ';
+
+  @override
+  String get savePicture => 'ወደ ስልክ አስቀምጥ';
+
+  @override
+  String get pictureSaved => 'በፎቶዎችህ ውስጥ ተቀምጧል።';
+
+  @override
+  String get pictureNotSaved => 'ማስቀመጥ አልተቻለም። ፎቶዎችን መድረስ ፍቀድ።';
+
+  @override
+  String get reportProblem => 'ችግር አሳውቅ';
+
+  @override
+  String get reportWhat => 'ምን ስህተት አለ?';
+
+  @override
+  String reportKind(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'meaning': 'ትርጉሙ',
+      'spelling': 'አጻጻፉ',
+      'sound': 'ድምፁ',
+      'tone': 'አጠቃቀሙ',
+      'other': 'ሌላ ነገር',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get reportMore => 'ምን መሆን አለበት? ባዶ መተው ትችላለህ።';
+
+  @override
+  String get reportPublic => 'ሪፖርቶች ለሁሉም ይታያሉ። ስምህን ወይም ስልክ ቁጥርህን አትጻፍ።';
+
+  @override
+  String get reportOpen => 'የሪፖርት ገጹን ክፈት';
+
+  @override
+  String get reportOther => 'በሌላ መንገድ ላክ';
+
+  @override
+  String get reportNoPage => 'ገጹ አልተከፈተም። በሌላ መንገድ ላክ።';
+
+  @override
+  String get reminder => 'ማስታወሻ';
+
+  @override
+  String get reminderOff => 'ጠፍቷል';
+
+  @override
+  String reminderAt(String time) {
+    return 'በየቀኑ $time';
+  }
+
+  @override
+  String get reminderLimit => 'ከ6:00 እስከ 21:00 ባለው ጊዜ ምረጥ።';
+
+  @override
+  String get reminderDenied => 'መጀመሪያ በስልክህ ቅንብሮች ማሳወቂያዎችን ፍቀድ።';
+
+  @override
+  String get reminderTitle => 'ለትንሽ ሐረሪ ጊዜው ነው';
+
+  @override
+  String get reminderNew => 'አዲስ ትምህርት ተዘጋጅቷል።';
+
+  @override
+  String get appIcon => 'የመተግበሪያ ምልክት';
+
+  @override
+  String get appIconBody => 'የምትወደውን የግድግዳ ቀለም ምረጥ።';
+
+  @override
+  String gateName(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'teal': 'አረንጓዴ በር',
+      'pink': 'ሐምራዊ በር',
+      'saffron': 'ቢጫ በር',
+      'clay': 'የሸክላ በር',
+      'blue': 'ሰማያዊ በር',
+      'other': 'የሌሊት በር',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get useIcon => 'ይህን ምልክት ተጠቀም';
+
+  @override
+  String get iconNotChanged => 'ምልክቱ አልተቀየረም። እንደገና ሞክር።';
+
+  @override
+  String get homeWidget => 'የመነሻ ገጽ መግብር';
+
+  @override
+  String get homeWidgetBody => 'በየጠዋቱ በስልክህ ላይ አዲስ ቃል። ያለ ኢንተርኔት ይሠራል።';
+
+  @override
+  String get addWidget => 'መግብር ጨምር';
+
+  @override
+  String get addWidgetHow =>
+      'በመነሻ ገጽህ ባዶ ቦታ ላይ ተጭነህ ያዝ፣ መግብሮችን ምረጥ፣ ከዚያ የሐረሪ መዝገበ ቃላትን።';
+
+  @override
+  String get sceneOpen => 'የሐረሪ ቤትን ጎብኝ';
+
+  @override
+  String get sceneTitle => 'በቤት ውስጥ';
+
+  @override
+  String get sceneHint => 'ቃላትን ለማግኘት የመደመር ምልክቶችን ንካ።';
+
+  @override
+  String sceneFound(int n, int total) {
+    return 'ከ$total $n ተገኝተዋል';
+  }
+
+  @override
+  String get scenePicture => 'የባህላዊ ሐረሪ ቤት ክፍል ሥዕል';
+
+  @override
+  String get seeWord => 'ቃሉን ተመልከት';
+
+  @override
+  String get share => 'አጋራ';
 }

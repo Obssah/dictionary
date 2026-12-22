@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_small">#F48ABB</color>
+    <color name="widget_small_text">#14171A</color>
+    <color name="widget_wide">#1F2428</color>
+    <color name="widget_wide_text">#F3F1EC</color>
+    <color name="widget_basket">#F799C4</color>
+</resources>

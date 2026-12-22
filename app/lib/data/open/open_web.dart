@@ -3,6 +3,7 @@ import 'package:drift/wasm.dart';
 import 'package:flutter/services.dart';
 import 'package:sqlite3/wasm.dart';
 import 'package:typed_data/typed_buffers.dart';
+import 'package:web/web.dart' show URL;
 
 final _sqlite = Uri.parse('sqlite3.wasm');
 
@@ -17,3 +18,8 @@ Future<QueryExecutor> openPack(String asset) async {
   sqlite.registerVirtualFileSystem(files, makeDefault: true);
   return WasmDatabase(sqlite3: sqlite, path: '/content.sqlite', enableMigrations: false);
 }
+
+/// A browser keeps the recording in memory and names it itself.
+Future<String> voiceFile() async => '';
+Future<void> deleteVoice(String file) async => URL.revokeObjectURL(file);
+Future<int> sizeOfVoice(String file) async => 0;

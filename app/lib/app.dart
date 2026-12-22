@@ -1,15 +1,24 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 
 import 'features/culture/culture.dart';
+import 'features/culture/scene.dart';
 import 'features/dictionary/dictionary.dart';
+import 'features/dictionary/report.dart';
+import 'features/dictionary/share.dart';
 import 'features/first_run/first_run.dart';
 import 'features/learn/learn.dart';
 import 'features/learn/lesson_screen.dart';
+import 'features/learn/speak.dart';
+import 'features/me/extras.dart';
 import 'features/me/me.dart';
 import 'features/practice/practice.dart';
+import 'core/ahead.dart';
 import 'core/oromo.dart';
 import 'core/parts.dart';
+import 'core/phone.dart';
 
 /// The only file that knows every feature.
 GoRouter makeRouter(WidgetRef ref, {String? at}) {
@@ -51,6 +60,12 @@ GoRouter makeRouter(WidgetRef ref, {String? at}) {
       page('/note/:id', (s) => NoteScreen(id(s))),
       page('/proverbs', (_) => const ProverbsScreen()),
       page('/baskets', (_) => const BasketsScreen()),
+      page('/speak/:id', (s) => SpeakScreen(id(s))),
+      page('/share/:id', (s) => ShareScreen(id(s))),
+      page('/report/:id', (s) => ReportScreen(id(s))),
+      page('/house', (_) => const SceneScreen()),
+      page('/icon', (_) => const IconScreen()),
+      page('/widget', (_) => const WidgetScreen()),
       page('/settings', (_) => const SettingsScreen()),
     ],
   );
@@ -130,8 +145,34 @@ class HarariApp extends ConsumerStatefulWidget {
 class _HarariAppState extends ConsumerState<HarariApp> {
   late final GoRouter _router = makeRouter(ref, at: widget.at);
 
+  Timer? _soon;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!ref.read(phoneProvider).isMobile) return;
+    _planAhead();
+    ref.listenManual(learnerProvider, (_, _) => _planAhead());
+  }
+
+  /// Brings reminders and the widget up to date, once things have been quiet for a moment.
+  void _planAhead() {
+    _soon?.cancel();
+    _soon = Timer(const Duration(seconds: 1), () async {
+      final phone = ref.read(phoneProvider), s = ref.read(learnerProvider), now = ref.read(clockProvider)(), t = lookupTexts(Locale(s.language));
+      try {
+        await phone.fillWidget(widgetContent(ref.read(contentProvider), s, now, t));
+        await phone.plan(remindersFor(s, now, t), t.reminder);
+      } catch (error, stack) {
+        // Learning goes on without them.
+        FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack, library: 'reminders and widget'));
+      }
+    });
+  }
+
   @override
   void dispose() {
+    _soon?.cancel();
     _router.dispose();
     super.dispose();
   }

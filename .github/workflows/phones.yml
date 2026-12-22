@@ -1,0 +1,106 @@
+# Tries the app on an Android emulator and an iPhone simulator, with made-up content that has recordings.
+name: Phones
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: ["app/**", "content/tools/**", ".github/workflows/phones.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: phones-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  FLUTTER: 3.50.3
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Flutter, and start the emulator meanwhile
+        working-directory: .
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin" image="system-images;android-34;google_apis;x86_64"
+          yes | "$tools/sdkmanager" --licenses > /dev/null || true
+          "$tools/sdkmanager" --install emulator platform-tools "$image" > /dev/null
+          echo no | "$tools/avdmanager" create avd -n phone -k "$image" -d pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          curl -sf "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER}-stable.tar.xz" | tar xJ -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Content with recordings
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg && pip install -r ../content/tools/requirements.txt
+          python3 ../content/tools/rehearse.py "$RUNNER_TEMP/rehearsal"
+          cp -r "$RUNNER_TEMP/rehearsal/full/app/assets/content/." assets/content/
+      - run: flutter build apk --release --target-platform android-x64
+      - name: Wait for the emulator
+        run: timeout 300 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
+      - name: Use the app as a person would
+        run: python3 tool/try_android.py build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/pictures"
+      - name: Sound, microphone, reminders and icon
+        run: |
+          adb uninstall com.obssah.harari_dictionary
+          flutter build apk --debug --target-platform android-x64
+          adb install -g build/app/outputs/flutter-apk/app-debug.apk
+          flutter test integration_test/phone_test.dart -d emulator-5554
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-pictures
+          path: ${{ runner.temp }}/pictures
+          retention-days: 14
+
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Start a simulator and install Flutter
+        working-directory: .
+        run: |
+          phone="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print([d["udid"] for r, l in sorted(json.load(sys.stdin)["devices"].items()) if "iOS" in r for d in l if "iPhone" in d["name"]][-1])')"
+          echo "PHONE=$phone" >> "$GITHUB_ENV"
+          xcrun simctl boot "$phone"
+          curl -sf -o "$RUNNER_TEMP/flutter.zip" "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_${FLUTTER}-stable.zip"
+          unzip -q "$RUNNER_TEMP/flutter.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Content with recordings
+        run: |
+          which ffmpeg || brew install -q ffmpeg
+          pip install -r ../content/tools/requirements.txt
+          python3 ../content/tools/rehearse.py "$RUNNER_TEMP/rehearsal"
+          cp -r "$RUNNER_TEMP/rehearsal/full/app/assets/content/." assets/content/
+      - run: flutter build ios --simulator --debug
+      - name: The widget and all icons are inside
+        run: |
+          ls build/ios/iphonesimulator/Runner.app/PlugIns/WordWidget.appex
+          icons="$(plutil -extract CFBundleIcons.CFBundleAlternateIcons json -o - build/ios/iphonesimulator/Runner.app/Info.plist)"
+          for gate in pink saffron clay blue night; do echo "$icons" | grep -q "Gate-$gate"; done
+      - name: Sound, microphone, reminders and icon
+        run: |
+          xcrun simctl bootstatus "$PHONE"
+          xcrun simctl install "$PHONE" build/ios/iphonesimulator/Runner.app
+          xcrun simctl privacy "$PHONE" grant microphone com.obssah.harariDictionary
+          xcrun simctl privacy "$PHONE" grant photos-add com.obssah.harariDictionary
+          flutter test integration_test/phone_test.dart -d "$PHONE"

@@ -1247,6 +1247,300 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Your progress is safe. Close the app and open it again. If this comes back, install the newest version.'**
   String get errorBody;
+
+  /// No description provided for @sayIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Say it, then compare'**
+  String get sayIt;
+
+  /// No description provided for @sayItHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen, record yourself, and hear both.'**
+  String get sayItHint;
+
+  /// No description provided for @nativeSpeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Native speaker'**
+  String get nativeSpeaker;
+
+  /// No description provided for @you.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get you;
+
+  /// No description provided for @recordMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Record me'**
+  String get recordMe;
+
+  /// No description provided for @recordAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Record again'**
+  String get recordAgain;
+
+  /// No description provided for @stopRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get stopRecording;
+
+  /// No description provided for @playMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Play my recording'**
+  String get playMine;
+
+  /// No description provided for @recordingStays.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recording stays on this phone. It is deleted when you leave.'**
+  String get recordingStays;
+
+  /// No description provided for @soundsRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds right'**
+  String get soundsRight;
+
+  /// No description provided for @cannotSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'I can’t speak now'**
+  String get cannotSpeak;
+
+  /// No description provided for @noMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'The app may not use the microphone. Allow it in your phone’s settings, or skip this step.'**
+  String get noMicrophone;
+
+  /// No description provided for @shareWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this word'**
+  String get shareWord;
+
+  /// No description provided for @cardColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Card colour'**
+  String get cardColour;
+
+  /// No description provided for @sharePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Share picture'**
+  String get sharePicture;
+
+  /// No description provided for @savePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to phone'**
+  String get savePicture;
+
+  /// No description provided for @pictureSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your photos.'**
+  String get pictureSaved;
+
+  /// No description provided for @pictureNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Allow access to photos.'**
+  String get pictureNotSaved;
+
+  /// No description provided for @reportProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get reportProblem;
+
+  /// No description provided for @reportWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What is wrong?'**
+  String get reportWhat;
+
+  /// No description provided for @reportKind.
+  ///
+  /// In en, this message translates to:
+  /// **'{value, select, meaning{The meaning} spelling{The spelling} sound{The sound} tone{How it is used} other{Something else}}'**
+  String reportKind(String value);
+
+  /// No description provided for @reportMore.
+  ///
+  /// In en, this message translates to:
+  /// **'What should it be? You may leave this empty.'**
+  String get reportMore;
+
+  /// No description provided for @reportPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports are public. Please do not write your name or phone number.'**
+  String get reportPublic;
+
+  /// No description provided for @reportOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the report page'**
+  String get reportOpen;
+
+  /// No description provided for @reportOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Send it another way'**
+  String get reportOther;
+
+  /// No description provided for @reportNoPage.
+  ///
+  /// In en, this message translates to:
+  /// **'The page did not open. Send it another way.'**
+  String get reportNoPage;
+
+  /// No description provided for @reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get reminder;
+
+  /// No description provided for @reminderOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get reminderOff;
+
+  /// No description provided for @reminderAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day at {time}'**
+  String reminderAt(String time);
+
+  /// No description provided for @reminderLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time between 6:00 and 21:00.'**
+  String get reminderLimit;
+
+  /// No description provided for @reminderDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications in your phone’s settings first.'**
+  String get reminderDenied;
+
+  /// No description provided for @reminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for a little Harari'**
+  String get reminderTitle;
+
+  /// No description provided for @reminderNew.
+  ///
+  /// In en, this message translates to:
+  /// **'A new lesson is ready.'**
+  String get reminderNew;
+
+  /// No description provided for @appIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'App icon'**
+  String get appIcon;
+
+  /// No description provided for @appIconBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the wall colour you like.'**
+  String get appIconBody;
+
+  /// No description provided for @gateName.
+  ///
+  /// In en, this message translates to:
+  /// **'{value, select, teal{Teal gate} pink{Pink gate} saffron{Saffron gate} clay{Clay gate} blue{Blue gate} other{Night gate}}'**
+  String gateName(String value);
+
+  /// No description provided for @useIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this icon'**
+  String get useIcon;
+
+  /// No description provided for @iconNotChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The icon did not change. Try again.'**
+  String get iconNotChanged;
+
+  /// No description provided for @homeWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Home-screen widget'**
+  String get homeWidget;
+
+  /// No description provided for @homeWidgetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A new word on your phone each morning. It works offline.'**
+  String get homeWidgetBody;
+
+  /// No description provided for @addWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Add widget'**
+  String get addWidget;
+
+  /// No description provided for @addWidgetHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold an empty place on your home screen, choose Widgets, then Harari Dictionary.'**
+  String get addWidgetHow;
+
+  /// No description provided for @sceneOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore a Harari house'**
+  String get sceneOpen;
+
+  /// No description provided for @sceneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'In the house'**
+  String get sceneTitle;
+
+  /// No description provided for @sceneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the plus signs to find words.'**
+  String get sceneHint;
+
+  /// No description provided for @sceneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Found {n} of {total}'**
+  String sceneFound(int n, int total);
+
+  /// No description provided for @scenePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing of a room in a traditional Harari house'**
+  String get scenePicture;
+
+  /// No description provided for @seeWord.
+  ///
+  /// In en, this message translates to:
+  /// **'See word'**
+  String get seeWord;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

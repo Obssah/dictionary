@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'tokens.g.dart';
 
-export 'tokens.g.dart' show Type;
+export 'tokens.g.dart' show Type, lightColours;
 
 /// Each part of the app has one wall colour, like the painted alleys of Harar.
 enum Area { learn, dictionary, practice, culture, me }

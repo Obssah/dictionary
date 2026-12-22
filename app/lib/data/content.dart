@@ -88,6 +88,15 @@ class Content {
     return form.isEmpty ? const [] : [for (final s in kind('sentence')) if (s.ethiopic.split(' ').any((w) => simplify(w) == form)) s];
   }
 
+  /// The same word all day, and a different one tomorrow.
+  Item? wordOf(DateTime day) => words.isEmpty ? null : words[DateTime.utc(day.year, day.month, day.day).millisecondsSinceEpoch ~/ 86400000 * 7 % words.length];
+
+  /// Speaking needs a voice to compare with. Stand-in content has none, and offers it only for trying the app.
+  bool canSpeak(Item item) => isSample || item.sounds.isNotEmpty;
+
+  /// The word with this English meaning.
+  Item? wordMeaning(String english) => words.where((w) => w.meaning('en') == english).firstOrNull;
+
   Future<List<Hit>> search(String typed) => _db.search.find(typed);
   List<Hit> guesses(String typed) => _db.search.guesses(typed);
 

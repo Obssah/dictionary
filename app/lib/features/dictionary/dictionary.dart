@@ -157,6 +157,23 @@ class SaveButton extends ConsumerWidget {
   }
 }
 
+class ShareButton extends StatelessWidget {
+  const ShareButton(this.item, {super.key});
+  final Item item;
+  @override
+  Widget build(BuildContext context) => IconButton(tooltip: context.t.shareWord, onPressed: () => context.push('/share/${item.id}'), icon: Icon(LucideIcons.share2, color: context.look.a.on));
+}
+
+class ReportLink extends StatelessWidget {
+  const ReportLink(this.item, {super.key});
+  final Item item;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 16),
+    child: Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: () => context.push('/report/${item.id}'), icon: const Icon(LucideIcons.flag, size: 20), label: Text(context.t.reportProblem))),
+  );
+}
+
 class WordScreen extends ConsumerWidget {
   const WordScreen(this.id, {super.key});
   final String id;
@@ -172,7 +189,7 @@ class WordScreen extends ConsumerWidget {
       Area.dictionary,
       child: AppPage(
         area: Area.dictionary,
-        actions: [SaveButton(word)],
+        actions: [ShareButton(word), SaveButton(word)],
         title: '',
         wall: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,7 +208,9 @@ class WordScreen extends ConsumerWidget {
           if (word.plural.isNotEmpty) _Fact(t.plural, harariText(word.plural, size: 18)),
           if (word.variants.isNotEmpty) _Fact(t.otherForms, Text(word.variants.join('\n'))),
           if (table != null) LineRow(icon: LucideIcons.table2, title: t.verbTables, onTap: () => context.push('/verb/${content.verbs.keys.toList().indexOf(word.meaning('en'))}')),
+          if (content.canSpeak(word)) LineRow(icon: LucideIcons.mic, title: t.sayIt, hint: t.sayItHint, onTap: () => context.push('/speak/${word.id}')),
           if (examples.isNotEmpty) ...[Heading(t.examples), for (final s in examples) ItemRow(s)],
+          ReportLink(word),
         ],
       ),
     );
@@ -224,7 +243,7 @@ class SentenceScreen extends ConsumerWidget {
     return AppPage(
       area: Area.dictionary,
       title: '',
-      actions: [SaveButton(s)],
+      actions: [ShareButton(s), SaveButton(s)],
       wall: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Harari(s, size: 28), const SampleTag()]),
       children: [
         Row(spacing: 12, children: [SoundButton(s), SoundButton(s, slow: true), Expanded(child: Meaning(s, style: context.type.titleMedium))]),
@@ -244,6 +263,7 @@ class SentenceScreen extends ConsumerWidget {
               },
             ),
         ],
+        ReportLink(s),
       ],
     );
   }

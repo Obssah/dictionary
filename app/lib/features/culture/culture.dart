@@ -1,4 +1,6 @@
 import '../../core/parts.dart';
+import '../../core/phone.dart';
+import 'scene.dart';
 
 /// The text of a note: written by an adviser, or a fact with its source. Null while neither exists.
 (String, String)? noteText(Item note) {
@@ -23,6 +25,32 @@ class CultureScreen extends ConsumerWidget {
       title: t.cultureTitle,
       wall: Text(t.cultureBody),
       children: [
+        MergeSemantics(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              height: context.bigText ? 260 : 188,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  const ExcludeSemantics(child: House()),
+                  Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Builder(
+                      builder: (context) => Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        decoration: BoxDecoration(color: context.lookOf(Area.culture).a.wall, borderRadius: const BorderRadius.only(topRight: Radius.circular(12))),
+                        child: Text(t.sceneOpen, style: Type.heading.copyWith(color: context.lookOf(Area.culture).a.on)),
+                      ),
+                    ),
+                  ),
+                  Material(type: MaterialType.transparency, child: InkWell(onTap: () => context.push('/house'))),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
         for (final n in ready) LineRow(icon: LucideIcons.landmark, title: n.detail('title')!, hint: t.source(noteText(n)!.$2), onTap: () => context.push('/note/${n.id}')),
         for (final n in waiting) LineRow(icon: LucideIcons.hourglass, title: n.detail('title')!, hint: t.waitingAdvisers),
         LineRow(icon: LucideIcons.quote, title: t.proverbs, hint: content.kind('proverb').isEmpty ? t.waitingAdvisers : null, last: true, onTap: content.kind('proverb').isEmpty ? null : () => context.push('/proverbs')),
@@ -42,6 +70,18 @@ class NoteScreen extends ConsumerWidget {
     return AppPage(
       area: Area.culture,
       title: '',
+      actions: [
+        Builder(
+          builder: (context) => IconButton(
+            tooltip: context.t.share,
+            onPressed: () {
+              final box = context.findRenderObject()! as RenderBox;
+              ref.read(phoneProvider).shareText('${note.detail('title')}\n\n${text.$1}\n\n${context.t.source(text.$2)}', box.localToGlobal(Offset.zero) & box.size);
+            },
+            icon: Icon(LucideIcons.share2, color: context.look.a.on),
+          ),
+        ),
+      ],
       wall: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 16,

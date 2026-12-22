@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import WidgetKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -12,5 +13,20 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    // The other side of lib/core/phone.dart.
+    FlutterMethodChannel(name: "harari/phone", binaryMessenger: engineBridge.applicationRegistrar.messenger())
+      .setMethodCallHandler { call, result in
+        switch call.method {
+        case "setIcon":
+          let name = call.arguments as? String ?? "teal"
+          UIApplication.shared.setAlternateIconName(name == "teal" ? nil : "Gate-\(name)") { result($0 == nil) }
+        case "fillWidget":
+          UserDefaults(suiteName: "group.com.obssah.harariDictionary")?.set(call.arguments, forKey: "content")
+          WidgetCenter.shared.reloadAllTimelines()
+          result(nil)
+        default:
+          result(FlutterMethodNotImplemented)
+        }
+      }
   }
 }

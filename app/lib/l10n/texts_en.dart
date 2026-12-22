@@ -763,4 +763,180 @@ class TextsEn extends Texts {
   @override
   String get errorBody =>
       'Your progress is safe. Close the app and open it again. If this comes back, install the newest version.';
+
+  @override
+  String get sayIt => 'Say it, then compare';
+
+  @override
+  String get sayItHint => 'Listen, record yourself, and hear both.';
+
+  @override
+  String get nativeSpeaker => 'Native speaker';
+
+  @override
+  String get you => 'You';
+
+  @override
+  String get recordMe => 'Record me';
+
+  @override
+  String get recordAgain => 'Record again';
+
+  @override
+  String get stopRecording => 'Stop recording';
+
+  @override
+  String get playMine => 'Play my recording';
+
+  @override
+  String get recordingStays =>
+      'Your recording stays on this phone. It is deleted when you leave.';
+
+  @override
+  String get soundsRight => 'Sounds right';
+
+  @override
+  String get cannotSpeak => 'I can’t speak now';
+
+  @override
+  String get noMicrophone =>
+      'The app may not use the microphone. Allow it in your phone’s settings, or skip this step.';
+
+  @override
+  String get shareWord => 'Share this word';
+
+  @override
+  String get cardColour => 'Card colour';
+
+  @override
+  String get sharePicture => 'Share picture';
+
+  @override
+  String get savePicture => 'Save to phone';
+
+  @override
+  String get pictureSaved => 'Saved to your photos.';
+
+  @override
+  String get pictureNotSaved => 'Could not save. Allow access to photos.';
+
+  @override
+  String get reportProblem => 'Report a problem';
+
+  @override
+  String get reportWhat => 'What is wrong?';
+
+  @override
+  String reportKind(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'meaning': 'The meaning',
+      'spelling': 'The spelling',
+      'sound': 'The sound',
+      'tone': 'How it is used',
+      'other': 'Something else',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get reportMore => 'What should it be? You may leave this empty.';
+
+  @override
+  String get reportPublic =>
+      'Reports are public. Please do not write your name or phone number.';
+
+  @override
+  String get reportOpen => 'Open the report page';
+
+  @override
+  String get reportOther => 'Send it another way';
+
+  @override
+  String get reportNoPage => 'The page did not open. Send it another way.';
+
+  @override
+  String get reminder => 'Reminder';
+
+  @override
+  String get reminderOff => 'Off';
+
+  @override
+  String reminderAt(String time) {
+    return 'Every day at $time';
+  }
+
+  @override
+  String get reminderLimit => 'Choose a time between 6:00 and 21:00.';
+
+  @override
+  String get reminderDenied =>
+      'Allow notifications in your phone’s settings first.';
+
+  @override
+  String get reminderTitle => 'Time for a little Harari';
+
+  @override
+  String get reminderNew => 'A new lesson is ready.';
+
+  @override
+  String get appIcon => 'App icon';
+
+  @override
+  String get appIconBody => 'Pick the wall colour you like.';
+
+  @override
+  String gateName(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'teal': 'Teal gate',
+      'pink': 'Pink gate',
+      'saffron': 'Saffron gate',
+      'clay': 'Clay gate',
+      'blue': 'Blue gate',
+      'other': 'Night gate',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get useIcon => 'Use this icon';
+
+  @override
+  String get iconNotChanged => 'The icon did not change. Try again.';
+
+  @override
+  String get homeWidget => 'Home-screen widget';
+
+  @override
+  String get homeWidgetBody =>
+      'A new word on your phone each morning. It works offline.';
+
+  @override
+  String get addWidget => 'Add widget';
+
+  @override
+  String get addWidgetHow =>
+      'Press and hold an empty place on your home screen, choose Widgets, then Harari Dictionary.';
+
+  @override
+  String get sceneOpen => 'Explore a Harari house';
+
+  @override
+  String get sceneTitle => 'In the house';
+
+  @override
+  String get sceneHint => 'Tap the plus signs to find words.';
+
+  @override
+  String sceneFound(int n, int total) {
+    return 'Found $n of $total';
+  }
+
+  @override
+  String get scenePicture => 'Drawing of a room in a traditional Harari house';
+
+  @override
+  String get seeWord => 'See word';
+
+  @override
+  String get share => 'Share';
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_wide" android:gravity="center_vertical" android:orientation="horizontal" android:padding="16dp">
+    <TextView android:id="@+id/empty" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/widget_wide_text" android:textSize="16sp" android:visibility="visible" android:text="@string/widget_empty" />
+    <LinearLayout android:id="@+id/word" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:visibility="gone">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="16dp" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/note" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/widget_wide_text" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:visibility="gone" />
+            <ImageView android:id="@+id/ethiopic" android:layout_width="wrap_content" android:layout_height="54dp" android:adjustViewBounds="true" android:scaleType="fitStart" android:tint="@color/widget_wide_text"/>
+            <TextView android:id="@+id/latin" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/widget_wide_text" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" android:visibility="gone" />
+            <TextView android:id="@+id/meaning" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/widget_wide_text" android:textSize="16sp" android:maxLines="2" android:ellipsize="end" android:visibility="gone" android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_horizontal" android:orientation="vertical">
+            <ImageView android:layout_width="76dp" android:layout_height="76dp" android:importantForAccessibility="no" android:src="@drawable/basket"/>
+            <TextView android:id="@+id/review" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/widget_wide_text" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

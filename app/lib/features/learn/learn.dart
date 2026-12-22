@@ -16,8 +16,7 @@ class HomeScreen extends ConsumerWidget {
     final next = nextLesson(content, s.finished), due = s.due(now).length, streak = s.streak(now);
     final unitLessons = next == null ? const <Lesson>[] : lessonsOf(content, next.unit!);
     final unitsDone = content.units.where((u) => lessonsOf(content, u).every((l) => s.finished.contains(l.id))).length;
-    // The same word all day, and a different one tomorrow.
-    final word = content.words.isEmpty ? null : content.words[DateTime.utc(now.year, now.month, now.day).millisecondsSinceEpoch ~/ 86400000 * 7 % content.words.length];
+    final word = content.wordOf(now);
     final rows = letterLessons(content);
     final nextRow = rows.where((l) => !s.finished.contains(l.id)).firstOrNull;
     return AppPage(

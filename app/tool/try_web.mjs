@@ -14,7 +14,7 @@ const server = createServer((q, r) => {
   r.writeHead(200, { 'content-type': types[extname(real)] ?? 'application/octet-stream' }).end(readFileSync(real));
 }).listen(0);
 const address = `http://localhost:${server.address().port}/`;
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'en-GB' });
 context.setDefaultTimeout(20000);
 const problems = [];
@@ -67,6 +67,27 @@ if (await play.count()) {
   console.log('A recording plays to its end.');
 }
 await picture(page, 'word');
+
+// The browser has a pretend microphone that beeps.
+await page.goto(`${address}#/speak/W0001`);
+await tap(page, 'Record me');
+await page.waitForTimeout(1500);
+await picture(page, 'recording');
+await tap(page, 'Stop recording');
+await page.evaluate(() => {
+  const start = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () { this.addEventListener('ended', () => { window.heardMyself = true; }); return start.call(this); };
+});
+await tap(page, 'Play my recording');
+await page.waitForFunction(() => window.heardMyself);
+console.log('A recording of the learner plays to its end.');
+await picture(page, 'speak');
+for (const place of ['share/W0001', 'report/W0001', 'culture', 'house', 'icon', 'widget']) {
+  await page.goto(`${address}#/${place}`);
+  await page.waitForTimeout(700);
+  if (place === 'house') await tap(page, 'basket');
+  await picture(page, place.split('/')[0]);
+}
 await page.close();
 
 page = await open();

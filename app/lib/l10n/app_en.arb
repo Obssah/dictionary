@@ -385,5 +385,85 @@
  },
  "licences": "Licences",
  "errorTitle": "The lessons did not open",
- "errorBody": "Your progress is safe. Close the app and open it again. If this comes back, install the newest version."
+ "errorBody": "Your progress is safe. Close the app and open it again. If this comes back, install the newest version.",
+ "sayIt": "Say it, then compare",
+ "sayItHint": "Listen, record yourself, and hear both.",
+ "nativeSpeaker": "Native speaker",
+ "you": "You",
+ "recordMe": "Record me",
+ "recordAgain": "Record again",
+ "stopRecording": "Stop recording",
+ "playMine": "Play my recording",
+ "recordingStays": "Your recording stays on this phone. It is deleted when you leave.",
+ "soundsRight": "Sounds right",
+ "cannotSpeak": "I can’t speak now",
+ "noMicrophone": "The app may not use the microphone. Allow it in your phone’s settings, or skip this step.",
+ "shareWord": "Share this word",
+ "cardColour": "Card colour",
+ "sharePicture": "Share picture",
+ "savePicture": "Save to phone",
+ "pictureSaved": "Saved to your photos.",
+ "pictureNotSaved": "Could not save. Allow access to photos.",
+ "reportProblem": "Report a problem",
+ "reportWhat": "What is wrong?",
+ "reportKind": "{value, select, meaning{The meaning} spelling{The spelling} sound{The sound} tone{How it is used} other{Something else}}",
+ "@reportKind": {
+  "placeholders": {
+   "value": {
+    "type": "String"
+   }
+  }
+ },
+ "reportMore": "What should it be? You may leave this empty.",
+ "reportPublic": "Reports are public. Please do not write your name or phone number.",
+ "reportOpen": "Open the report page",
+ "reportOther": "Send it another way",
+ "reportNoPage": "The page did not open. Send it another way.",
+ "reminder": "Reminder",
+ "reminderOff": "Off",
+ "reminderAt": "Every day at {time}",
+ "@reminderAt": {
+  "placeholders": {
+   "time": {
+    "type": "String"
+   }
+  }
+ },
+ "reminderLimit": "Choose a time between 6:00 and 21:00.",
+ "reminderDenied": "Allow notifications in your phone’s settings first.",
+ "reminderTitle": "Time for a little Harari",
+ "reminderNew": "A new lesson is ready.",
+ "appIcon": "App icon",
+ "appIconBody": "Pick the wall colour you like.",
+ "gateName": "{value, select, teal{Teal gate} pink{Pink gate} saffron{Saffron gate} clay{Clay gate} blue{Blue gate} other{Night gate}}",
+ "@gateName": {
+  "placeholders": {
+   "value": {
+    "type": "String"
+   }
+  }
+ },
+ "useIcon": "Use this icon",
+ "iconNotChanged": "The icon did not change. Try again.",
+ "homeWidget": "Home-screen widget",
+ "homeWidgetBody": "A new word on your phone each morning. It works offline.",
+ "addWidget": "Add widget",
+ "addWidgetHow": "Press and hold an empty place on your home screen, choose Widgets, then Harari Dictionary.",
+ "sceneOpen": "Explore a Harari house",
+ "sceneTitle": "In the house",
+ "sceneHint": "Tap the plus signs to find words.",
+ "sceneFound": "Found {n} of {total}",
+ "@sceneFound": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "scenePicture": "Drawing of a room in a traditional Harari house",
+ "seeWord": "See word",
+ "share": "Share"
 }

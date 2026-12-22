@@ -1,4 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="wall">#00776B</color>
+    <color name="wall_pink">#B3206A</color>
+    <color name="wall_saffron">#F5B21A</color>
+    <color name="wall_clay">#BF431D</color>
+    <color name="wall_blue">#3F4DA8</color>
+    <color name="wall_night">#14171A</color>
+    <!-- The widget. The dictionary's colours in design/tokens.json. -->
+    <color name="widget_small">#B3206A</color>
+    <color name="widget_small_text">#FFFFFF</color>
+    <color name="widget_wide">#F5F2EB</color>
+    <color name="widget_wide_text">#1B1A17</color>
+    <color name="widget_basket">#9C1A5B</color>
 </resources>

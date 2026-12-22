@@ -762,4 +762,182 @@ class TextsOm extends Texts {
   @override
   String get errorBody =>
       'Guddinni kee nagaadha. Appicha cufiitii deebisii bani. Yoo itti fufe, isa haaraa fe\'i.';
+
+  @override
+  String get sayIt => 'Jedhii, ergasii wal bira qabi';
+
+  @override
+  String get sayItHint =>
+      'Dhaggeeffadhu, sagalee kee waraabi, lamaanuu dhaga\'i.';
+
+  @override
+  String get nativeSpeaker => 'Dubbataa afaanichaa';
+
+  @override
+  String get you => 'Ati';
+
+  @override
+  String get recordMe => 'Sagalee koo waraabi';
+
+  @override
+  String get recordAgain => 'Ammas waraabi';
+
+  @override
+  String get stopRecording => 'Waraabuu dhaabi';
+
+  @override
+  String get playMine => 'Waraabbii koo taphachiisi';
+
+  @override
+  String get recordingStays =>
+      'Waraabbiin kee bilbila kana irra tura. Yeroo baatu ni haqama.';
+
+  @override
+  String get soundsRight => 'Wal fakkaata';
+
+  @override
+  String get cannotSpeak => 'Amma dubbachuu hin danda\'u';
+
+  @override
+  String get noMicrophone =>
+      'Appichi maayikiraafoonii fayyadamuu hin danda\'u. Qindaa\'ina bilbilaa keessatti hayyami yookaan irra darbi.';
+
+  @override
+  String get shareWord => 'Jecha kana qoodi';
+
+  @override
+  String get cardColour => 'Halluu kaardii';
+
+  @override
+  String get sharePicture => 'Suuraa qoodi';
+
+  @override
+  String get savePicture => 'Bilbilatti olkaa\'i';
+
+  @override
+  String get pictureSaved => 'Suuraalee kee keessatti olkaa\'ameera.';
+
+  @override
+  String get pictureNotSaved =>
+      'Olkaa\'uun hin danda\'amne. Suuraalee bira ga\'uu hayyami.';
+
+  @override
+  String get reportProblem => 'Rakkoo gabaasi';
+
+  @override
+  String get reportWhat => 'Maaltu dogoggora?';
+
+  @override
+  String reportKind(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'meaning': 'Hiika',
+      'spelling': 'Barreeffama',
+      'sound': 'Sagalee',
+      'tone': 'Akkaataa itti fayyadamaa',
+      'other': 'Waan biraa',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get reportMore => 'Maal ta\'uu qaba? Duwwaa dhiisuu dandeessa.';
+
+  @override
+  String get reportPublic =>
+      'Gabaasni hundaaf mul\'ata. Maqaa yookaan lakkoofsa bilbilaa kee hin barreessin.';
+
+  @override
+  String get reportOpen => 'Fuula gabaasaa bani';
+
+  @override
+  String get reportOther => 'Karaa biraatiin ergi';
+
+  @override
+  String get reportNoPage => 'Fuulichi hin banamne. Karaa biraatiin ergi.';
+
+  @override
+  String get reminder => 'Yaadachiisa';
+
+  @override
+  String get reminderOff => 'Cufaa';
+
+  @override
+  String reminderAt(String time) {
+    return 'Guyyaa hunda $time';
+  }
+
+  @override
+  String get reminderLimit => 'Yeroo 6:00 fi 21:00 gidduu jiru fili.';
+
+  @override
+  String get reminderDenied =>
+      'Dura qindaa\'ina bilbilaa keessatti beeksisa hayyami.';
+
+  @override
+  String get reminderTitle => 'Yeroo Afaan Hararii xiqqoo';
+
+  @override
+  String get reminderNew => 'Barnoonni haaraan qophaa\'eera.';
+
+  @override
+  String get appIcon => 'Mallattoo appii';
+
+  @override
+  String get appIconBody => 'Halluu dhaabaa jaallattu fili.';
+
+  @override
+  String gateName(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'teal': 'Karra magariisa',
+      'pink': 'Karra diimaa',
+      'saffron': 'Karra keelloo',
+      'clay': 'Karra suphee',
+      'blue': 'Karra cuquliisa',
+      'other': 'Karra halkanii',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get useIcon => 'Mallattoo kana fayyadami';
+
+  @override
+  String get iconNotChanged => 'Mallattoon hin jijjiiramne. Ammas yaali.';
+
+  @override
+  String get homeWidget => 'Wijeetii fuula jalqabaa';
+
+  @override
+  String get homeWidgetBody =>
+      'Ganama hunda bilbila kee irratti jecha haaraa. Interneetii malees ni hojjeta.';
+
+  @override
+  String get addWidget => 'Wijeetii dabali';
+
+  @override
+  String get addWidgetHow =>
+      'Fuula jalqabaa kee irratti bakka duwwaa dhiibii qabi, Wijeetii fili, itti aansii Galmee Jechoota Hararii.';
+
+  @override
+  String get sceneOpen => 'Mana Hararii daawwadhu';
+
+  @override
+  String get sceneTitle => 'Mana keessa';
+
+  @override
+  String get sceneHint => 'Jechoota argachuuf mallattoo ida\'uu tuqi.';
+
+  @override
+  String sceneFound(int n, int total) {
+    return '$total keessaa $n argaman';
+  }
+
+  @override
+  String get scenePicture => 'Fakkii kutaa mana aadaa Hararii';
+
+  @override
+  String get seeWord => 'Jecha ilaali';
+
+  @override
+  String get share => 'Qoodi';
 }
