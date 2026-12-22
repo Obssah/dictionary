@@ -7,8 +7,8 @@ APP = "com.obssah.harari_dictionary"
 apk, pictures = sys.argv[1], Path(sys.argv[2]) if len(sys.argv) > 2 else None
 
 
-def adb(*args, binary=False):
-    done = subprocess.run(["adb", *args], capture_output=True, timeout=120)
+def adb(*args, binary=False, seconds=120):
+    done = subprocess.run(["adb", *args], capture_output=True, timeout=seconds)
     return done.stdout if binary else done.stdout.decode(errors="replace") + done.stderr.decode(errors="replace")
 
 
@@ -66,8 +66,11 @@ def start():
 
 def install():
     for kind in ("window_animation", "transition_animation", "animator_duration"): shell(f"settings put global {kind}_scale 0")
-    answer = adb("install", "-r", "-g", apk)
+    # An old phone prepares the whole app now, and it may still be busy with switching on.
+    begin = time.time()
+    answer = adb("install", "-r", "-g", apk, seconds=600)
     if "Success" not in answer: raise SystemExit(answer)
+    print(f"Installed in {time.time() - begin:.0f} seconds.", flush=True)
 
 
 def first_run():
