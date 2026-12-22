@@ -93,6 +93,27 @@ await page.close();
 page = await open();
 await page.getByRole('button', { name: 'Start lesson' }).waitFor();
 await picture(page, 'opened-again');
+
+// Save the progress as a file, delete it, and open the file again.
+await page.goto(`${address}#/word/W0001`);
+await tap(page, 'Save word');
+await page.goto(`${address}#/settings`);
+const saving = page.waitForEvent('download');
+await tap(page, 'Save a copy of my progress');
+const saved = await (await saving).path(), copy = JSON.parse(readFileSync(saved, 'utf8'));
+if (copy.format !== 1 || copy.saved[0] !== 'W0001') problems.push(`the copy of the progress is wrong: ${JSON.stringify(copy)}`);
+await tap(page, 'Delete my progress');
+await tap(page, 'Delete');
+const picking = page.waitForEvent('filechooser');
+await tap(page, 'Open a saved copy');
+await (await picking).setFiles(saved);
+await page.getByRole('button', { name: 'Use the copy' }).waitFor();
+await picture(page, 'use-the-copy');
+await tap(page, 'Use the copy');
+await page.getByText('Your progress is back.').first().waitFor();
+await page.goto(`${address}#/word/W0001`);
+await page.getByRole('button', { name: 'Remove from saved' }).first().waitFor();
+console.log('The progress goes into a file and comes back from it.');
 await browser.close();
 server.close();
 if (problems.length) { console.error([...new Set(problems)].join('\n')); process.exit(1); }

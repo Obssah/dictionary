@@ -84,6 +84,7 @@ Before launch:
 | Store texts, pictures and instructions | [Ready](../store/README.md), except pictures with real Harari. Amharic and Afaan Oromo need a native reader |
 | Privacy policy | [Ready](privacy.md), and in the app |
 | Content credits | A page in the app, waiting for the names |
+| Help page | In the app. Amharic and Afaan Oromo need a native reader |
 | Accessibility check | Done by tests. Someone who uses a screen reader should still try it |
 | Recovery test for a bad pack | Done |
 | Support address | The owner chooses it |
