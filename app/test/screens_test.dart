@@ -197,6 +197,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(Pill, 'water').hitTestable(), findsOneWidget);
+    await tester.tap(find.widgetWithText(Pill, 'water'));
+    await tester.pumpAndSettle();
+    expect(find.text('wter'), findsNothing);
+    expect(find.byType(ItemRow).hitTestable(), findsWidgets);
   });
 
   testWidgets('a review goes through the words that are due', (tester) async {

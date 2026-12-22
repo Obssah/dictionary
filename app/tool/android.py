@@ -1,5 +1,5 @@
 """What the tries on an Android emulator share. Needs APP.apk and maybe a picture folder on the command line."""
-import json, re, subprocess, sys, time
+import base64, json, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -40,6 +40,11 @@ def picture(name):
         (pictures / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
 
+def show(name):
+    """Puts a picture into the log, for those who cannot download the pictures."""
+    print(f"picture {name}: {base64.b64encode(adb('exec-out', 'screencap', '-p', binary=True)).decode()}", flush=True)
+
+
 def find(words, inside=APP, seconds=25, scroll=False):
     pattern, end, seen = re.compile(words), time.time() + seconds, []
     while time.time() < end:
@@ -51,7 +56,8 @@ def find(words, inside=APP, seconds=25, scroll=False):
             shell(f"input swipe {w // 2} {h * 54 // 100} {w // 2} {h * 29 // 100} 400")
         time.sleep(0.5)
     picture("problem")
-    raise SystemExit(f"Not on the screen: {words}\nOn the screen: {[(p, t) for p, t, _ in seen]}\n{shell('logcat -d -t 60 *:E')}")
+    show("problem")
+    raise SystemExit(f"Not on the screen: {words}\nOn the screen: {seen}\n{shell('logcat -d -t 60 *:E')}")
 
 
 def tap_field():

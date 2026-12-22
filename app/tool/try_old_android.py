@@ -5,7 +5,7 @@ It has no real sound and its speed says little about a real phone, so the times 
 """
 import re, time
 
-from android import APP, adb, find, first_run, hide_keyboard, install, open_a_copy, picture, shell, start, tap, tap_field
+from android import APP, adb, find, first_run, hide_keyboard, install, open_a_copy, picture, screen, shell, show, start, tap, tap_field
 
 
 def seconds_to_open(words):
@@ -35,6 +35,8 @@ tap_field()
 shell("input text wter")
 # A slip: the app offers the right word, and then finds it.
 tap("^water$")
+print("After the tap:", [(t, at) for _, t, at in screen()], "keyboard:", "mInputShown=true" in shell("dumpsys input_method"))
+show("after the tap")
 picture("old-search")
 hide_keyboard()
 tap(r"[\u1200-\u137f][\s\S]*water", scroll=True)
