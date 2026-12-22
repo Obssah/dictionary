@@ -21,7 +21,20 @@ enum _Result { right, close, notYet }
 class _LessonScreenState extends ConsumerState<LessonScreen> {
   late final Lesson? _lesson = findLesson(ref.read(contentProvider), widget.id);
   late final String _language = ref.read(learnerProvider).language;
-  late final List<LessonStep> _steps = _lesson == null ? [] : [...stepsFor(_lesson, ref.read(contentProvider), _language, random: widget.random)];
+  late final List<LessonStep> _steps = _lesson == null ? [] : _chosen(stepsFor(_lesson, ref.read(contentProvider), _language, random: widget.random));
+
+  /// Leaves out what the learner turned off in the settings.
+  List<LessonStep> _chosen(List<LessonStep> steps) {
+    final s = ref.read(learnerProvider);
+    return [for (final step in steps) if (s.speaks || step is! SpeakStep) s.listens ? step : step.quiet];
+  }
+
+  /// For now only: the next lesson asks to listen again.
+  void _cannotListen() => setState(() {
+    for (var i = _at; i < _steps.length; i++) {
+      _steps[i] = _steps[i].quiet;
+    }
+  });
   late final DateTime _start = ref.read(clockProvider)();
   late final int _asked = _steps.where((s) => s.item != null).length;
   final Map<String, bool> _first = {};
@@ -183,7 +196,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                     width: 96,
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(color: context.look.a.tint, borderRadius: BorderRadius.circular(12)),
-                    child: Column(children: [harariText(l.ethiopic, size: 40), Text(l.latin), SoundButton(l, filled: false)]),
+                    child: Column(children: [harariText(l.ethiopic, size: 40), latinText(l.latin), SoundButton(l, filled: false)]),
                   ),
               ],
             )
@@ -204,7 +217,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           if (listen)
             Center(child: Row(mainAxisSize: MainAxisSize.min, spacing: 12, children: [SoundButton(item, size: 96), SoundButton(item, slow: true, filled: false)]))
           else if (toHarari)
-            Text(item.kind == 'letter' ? item.latin : item.meaning(_language), style: context.type.displaySmall)
+            item.kind == 'letter' ? latinText(item.latin, style: context.type.displaySmall) : Meaning(item, style: context.type.displaySmall)
           else
             Row(spacing: 12, children: [SoundButton(item), Expanded(child: item.kind == 'letter' ? harariText(item.ethiopic, size: 48) : Harari(item, size: 36))]),
           const SizedBox(height: 20),
@@ -213,8 +226,9 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
               chosen: _picked == c,
               state: _result == null ? null : c.id == item.id ? true : _picked == c ? false : null,
               onTap: _result == null ? () => setState(() => _picked = c) : null,
-              child: toHarari ? harariText(c.ethiopic) : item.kind == 'letter' ? Text(c.latin) : Meaning(c),
+              child: toHarari ? harariText(c.ethiopic) : item.kind == 'letter' ? latinText(c.latin) : Meaning(c),
             ),
+          if (listen && _result == null) _cannotListenButton(t),
         ],
       ),
       MatchStep(:final items) => (t.matchPairs, [_Match(items, key: ValueKey(_at), random: widget.random, onDone: _next)]),
@@ -248,6 +262,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           TextField(controller: _typed, enabled: _result == null, autocorrect: false, enableSuggestions: false, style: const TextStyle(fontSize: 22), onChanged: (_) => setState(() {}), onSubmitted: (_) => _result == null && _typed.text.trim().isNotEmpty ? _check() : null),
           const SizedBox(height: 8),
           Text(t.typeHint, style: context.type.bodySmall),
+          if (listen && _result == null) _cannotListenButton(t),
         ],
       ),
       SpeakStep(:final word) => (t.sayIt, [SpeakPad(word, key: ValueKey(_at), onDone: _next)]),
@@ -265,6 +280,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       ),
     };
   }
+
+  Widget _cannotListenButton(Texts t) => Center(child: TextButton(onPressed: _cannotListen, child: Text(t.cannotListen)));
 
   Widget _summary(BuildContext context) {
     final t = context.t, s = ref.watch(learnerProvider), test = _lesson!.kind == LessonKind.test, passed = _rightFirst >= testPass(_asked), streak = s.streak(ref.read(clockProvider)());
@@ -336,7 +353,7 @@ class _Feedback extends StatelessWidget {
             if (result == _Result.close) Text(t.answerClose),
             if (result == _Result.notYet) Text(t.theAnswerIs),
             if (result != _Result.right)
-              Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [harariText(item.ethiopic, size: 20), if (item.latin.isNotEmpty) Text(item.latin), if (item.kind != 'letter') Text(item.meaning(language), style: const TextStyle(fontWeight: FontWeight.w600))]),
+              Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [harariText(item.ethiopic, size: 20), if (item.latin.isNotEmpty) latinText(item.latin), if (item.kind != 'letter') Text(item.meaning(language), style: const TextStyle(fontWeight: FontWeight.w600))]),
             if (!right && comesBack) Text(t.comesBack, style: Type.small),
             FilledButton(autofocus: true, style: FilledButton.styleFrom(backgroundColor: right ? c.success : c.error, foregroundColor: c.onFeedback), onPressed: onNext, child: Text(right ? t.continueLabel : t.gotIt)),
           ],
@@ -390,6 +407,9 @@ class _MatchState extends ConsumerState<_Match> {
   Item? _a, _b;
   bool _wrong = false;
 
+  /// Said in words too, because a colour alone tells some people nothing.
+  bool? _last;
+
   Future<void> _tap({Item? a, Item? b}) async {
     if (_wrong) return;
     setState(() {
@@ -400,11 +420,15 @@ class _MatchState extends ConsumerState<_Match> {
     if (_a == _b) {
       setState(() {
         _matched.add(_a!);
+        _last = true;
         _a = _b = null;
       });
       return;
     }
-    setState(() => _wrong = true);
+    setState(() {
+      _wrong = true;
+      _last = false;
+    });
     await Future<void>.delayed(const Duration(milliseconds: 500));
     if (mounted) {
       setState(() {
@@ -422,8 +446,16 @@ class _MatchState extends ConsumerState<_Match> {
       return Tile(text, harari: left, gone: gone, chosen: chosen, wrong: chosen && _wrong, onTap: gone ? null : () => _tap(a: left ? i : null, b: left ? null : i));
     }
 
+    final t = context.t, c = context.look.c, ink = _last ?? true ? c.successInk : c.errorInk;
     return Column(
       children: [
+        Semantics(
+          liveRegion: true,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: MediaQuery.textScalerOf(context).scale(32)),
+            child: _last == null ? null : Row(spacing: 8, children: [Icon(_last! ? LucideIcons.check : LucideIcons.x, size: 20, color: ink), Expanded(child: Text(_last! ? t.answerRight : t.answerNotYet, style: Type.small.copyWith(color: ink)))]),
+          ),
+        ),
         for (var i = 0; i < _right.length; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
@@ -439,7 +471,7 @@ class _MatchState extends ConsumerState<_Match> {
             ),
           ),
         const SizedBox(height: 12),
-        SizedBox(width: double.infinity, child: FilledButton(onPressed: _matched.length == widget.items.length ? widget.onDone : null, child: Text(context.t.continueLabel))),
+        SizedBox(width: double.infinity, child: FilledButton(onPressed: _matched.length == widget.items.length ? widget.onDone : null, child: Text(t.continueLabel))),
       ],
     );
   }
@@ -461,7 +493,7 @@ class _TraceState extends State<_Trace> {
     return Column(
       spacing: 12,
       children: [
-        Row(children: [Expanded(child: Text(widget.item.latin, style: context.type.titleLarge)), SoundButton(widget.item)]),
+        Row(children: [Expanded(child: latinText(widget.item.latin, style: context.type.titleLarge)), SoundButton(widget.item)]),
         Semantics(
           label: '${t.traceLetter}: ${widget.item.latin}',
           child: Container(
@@ -489,12 +521,13 @@ class _TraceState extends State<_Trace> {
             ),
           ),
         ),
+        // Someone who uses a screen reader may go on without drawing.
         Text(t.traceHint, style: context.type.bodySmall, textAlign: TextAlign.center),
         Row(
           spacing: 12,
           children: [
             Expanded(child: OutlinedButton(onPressed: _lines.isEmpty ? null : () => setState(_lines.clear), child: Text(t.clear))),
-            Expanded(child: FilledButton(onPressed: _lines.isEmpty ? null : widget.onDone, child: Text(t.done))),
+            Expanded(child: FilledButton(onPressed: _lines.isEmpty && !MediaQuery.accessibleNavigationOf(context) ? null : widget.onDone, child: Text(t.done))),
           ],
         ),
       ],

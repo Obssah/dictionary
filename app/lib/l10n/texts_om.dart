@@ -715,6 +715,12 @@ class TextsOm extends Texts {
   String get showArabic => 'Qubee Arabaa agarsiisi';
 
   @override
+  String get listeningSteps => 'Shaakala dhaggeeffachuu';
+
+  @override
+  String get speakingSteps => 'Shaakala dubbachuu';
+
+  @override
   String get theme => 'Bifa';
 
   @override
@@ -804,6 +810,9 @@ class TextsOm extends Texts {
 
   @override
   String get cannotSpeak => 'Amma dubbachuu hin danda\'u';
+
+  @override
+  String get cannotListen => 'Amma dhaggeeffachuu hin danda\'u';
 
   @override
   String get noMicrophone =>

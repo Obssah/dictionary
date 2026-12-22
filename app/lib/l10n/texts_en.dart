@@ -716,6 +716,12 @@ class TextsEn extends Texts {
   String get showArabic => 'Show Arabic script';
 
   @override
+  String get listeningSteps => 'Listening exercises';
+
+  @override
+  String get speakingSteps => 'Speaking exercises';
+
+  @override
   String get theme => 'Theme';
 
   @override
@@ -804,6 +810,9 @@ class TextsEn extends Texts {
 
   @override
   String get cannotSpeak => 'I can’t speak now';
+
+  @override
+  String get cannotListen => 'I can’t listen now';
 
   @override
   String get noMicrophone =>

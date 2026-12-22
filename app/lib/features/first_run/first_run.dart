@@ -132,5 +132,5 @@ class _FirstRunState extends ConsumerState<FirstRun> {
     );
   }
 
-  Widget _label(String text, String? hint) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(text), if (hint != null) Text(hint, style: context.type.bodySmall)]);
+  Widget _label(String text, String? hint) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [mixedText(text), if (hint != null) Text(hint, style: context.type.bodySmall)]);
 }

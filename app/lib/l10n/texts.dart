@@ -1158,6 +1158,18 @@ abstract class Texts {
   /// **'Show Arabic script'**
   String get showArabic;
 
+  /// No description provided for @listeningSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening exercises'**
+  String get listeningSteps;
+
+  /// No description provided for @speakingSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking exercises'**
+  String get speakingSteps;
+
   /// No description provided for @theme.
   ///
   /// In en, this message translates to:
@@ -1325,6 +1337,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'I can’t speak now'**
   String get cannotSpeak;
+
+  /// No description provided for @cannotListen.
+  ///
+  /// In en, this message translates to:
+  /// **'I can’t listen now'**
+  String get cannotListen;
 
   /// No description provided for @noMicrophone.
   ///

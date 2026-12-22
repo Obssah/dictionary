@@ -200,6 +200,8 @@ class _HarariAppState extends ConsumerState<HarariApp> {
   @override
   Widget build(BuildContext context) {
     final (language, theme) = ref.watch(learnerProvider.select((s) => (s.language, s.theme)));
+    final still = MediaQuery.disableAnimationsOf(context);
+    ThemeData look(Brightness b) => still ? themeFor(b).copyWith(pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: StillPages()})) : themeFor(b);
     return MaterialApp.router(
       routerConfig: _router,
       debugShowCheckedModeBanner: false,
@@ -207,8 +209,8 @@ class _HarariAppState extends ConsumerState<HarariApp> {
       locale: Locale(language),
       supportedLocales: Texts.supportedLocales,
       localizationsDelegates: localizations,
-      theme: themeFor(Brightness.light),
-      darkTheme: themeFor(Brightness.dark),
+      theme: look(Brightness.light),
+      darkTheme: look(Brightness.dark),
       themeMode: ThemeMode.values.asNameMap()[theme],
     );
   }

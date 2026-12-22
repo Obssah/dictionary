@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show max, min;
 
 import '../../core/parts.dart';
 
@@ -226,8 +227,8 @@ class _Fact extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 10),
     decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.look.c.line))),
     child: context.bigText
-        ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Text(label, style: context.type.bodySmall), value])
-        : Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [Expanded(flex: 2, child: Text(label, style: context.type.bodySmall)), Expanded(flex: 4, child: value)]),
+        ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [mixedText(label, style: context.type.bodySmall), value])
+        : Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [Expanded(flex: 2, child: mixedText(label, style: context.type.bodySmall)), Expanded(flex: 4, child: value)]),
   );
 }
 
@@ -279,32 +280,43 @@ class AlphabetScreen extends ConsumerWidget {
       title: context.t.alphabet,
       wall: Text(context.t.alphabetBody),
       children: [
-        for (final MapEntry(key: family, value: row) in content.letterRows.entries)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Row(
-              spacing: 6,
+        LayoutBuilder(
+          builder: (context, room) {
+            const gap = 6.0;
+            final scale = MediaQuery.textScalerOf(context).scale(1), rows = content.letterRows;
+            // A whole family on one line if a finger can hit each letter, otherwise four at a time.
+            final longest = rows.values.fold(1, (n, row) => max(n, row.length)), fits = (room.maxWidth + gap) ~/ (44 * scale + gap), across = fits >= longest ? longest : min(fits, 4);
+            final width = (room.maxWidth - gap * (across - 1)) / across - .01;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final letter in row)
-                  Expanded(
-                    child: Semantics(
-                      button: true,
-                      label: '${letter.ethiopic} ${letter.latin}',
-                      excludeSemantics: true,
-                      child: Material(
-                        color: finished.contains('letters-$family') ? context.lookOf(Area.dictionary).a.tint : context.look.c.surface,
-                        borderRadius: BorderRadius.circular(6),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: () => context.push('/letter/${letter.id}'),
-                          child: SizedBox(height: 58, child: FittedBox(fit: BoxFit.scaleDown, child: Column(children: [harariText(letter.ethiopic, size: 22), Text(letter.latin, style: Type.caption)]))),
-                        ),
-                      ),
+                for (final MapEntry(key: family, value: row) in rows.entries)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: across < row.length ? 20 : gap),
+                    child: Wrap(
+                      spacing: gap,
+                      runSpacing: gap,
+                      children: [
+                        for (final letter in row)
+                          Semantics(
+                            button: true,
+                            child: Material(
+                              color: finished.contains('letters-$family') ? context.lookOf(Area.dictionary).a.tint : context.look.c.surface,
+                              borderRadius: BorderRadius.circular(6),
+                              clipBehavior: Clip.antiAlias,
+                              child: InkWell(
+                                onTap: () => context.push('/letter/${letter.id}'),
+                                child: SizedBox(width: width, height: 58 * scale, child: FittedBox(fit: BoxFit.scaleDown, child: Column(children: [harariText(letter.ethiopic, size: 22), latinText(letter.latin, style: Type.caption)]))),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
               ],
-            ),
-          ),
+            );
+          },
+        ),
       ],
     );
   }
@@ -335,7 +347,7 @@ class LetterScreen extends ConsumerWidget {
                 decoration: BoxDecoration(color: context.look.a.wall, borderRadius: const BorderRadius.vertical(top: Radius.circular(70))),
                 child: FittedBox(fit: BoxFit.scaleDown, child: harariText(letter.ethiopic, size: 84, colour: context.look.a.on)),
               ),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 8, children: [Text(letter.latin, style: context.type.displaySmall), SoundButton(letter)])),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 8, children: [latinText(letter.latin, style: context.type.displaySmall), SoundButton(letter)])),
             ],
           ),
         ),

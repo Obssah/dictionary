@@ -34,6 +34,9 @@ class LearnerState {
   String get theme => settings['theme'] ?? 'system';
   Reading get reading => Reading.values.asNameMap()[settings['reading']] ?? Reading.always;
   bool get arabic => settings['arabic'] == '1';
+  /// Whether lessons may ask to listen, and to speak.
+  bool get listens => settings['listening'] != '0';
+  bool get speaks => settings['speaking'] != '0';
   int get goalMinutes => int.tryParse(settings['goal'] ?? '') ?? 5;
 
   /// A word is learned once it has been reviewed or met in a lesson.

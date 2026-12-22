@@ -52,7 +52,7 @@ class Basket extends StatelessWidget {
       label: '${(done * 100).round()}%',
       child: TweenAnimationBuilder(
         tween: Tween(begin: MediaQuery.disableAnimationsOf(context) ? done : 0.0, end: done.clamp(0.0, 1.0)),
-        duration: const Duration(milliseconds: 600),
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 600),
         curve: const Cubic(.3, 0, 0, 1),
         builder: (_, value, _) => CustomPaint(size: Size.square(size), painter: _BasketPainter(value, l.a.ink, l.c.text, l.c.line)),
       ),

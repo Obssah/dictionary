@@ -125,7 +125,7 @@ class _Preview extends ConsumerWidget {
       children: [
         if (ref.watch(contentProvider).isSample) Text(t.sampleLetters, style: Type.caption),
         harariText(word.ethiopic, size: wide ? 40 : 34, weight: FontWeight.w700),
-        if (s.reading != Reading.hidden) Text(word.latin, style: Type.small),
+        if (s.reading != Reading.hidden) latinText(word.latin, style: Type.small),
         Text(word.meaning(s.language), style: const TextStyle(fontWeight: FontWeight.w600)),
       ],
     );

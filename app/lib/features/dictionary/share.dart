@@ -140,7 +140,7 @@ class _Card extends ConsumerWidget {
                       if (s.arabic && word.arabic.isNotEmpty) Text(word.arabic, locale: const Locale('har', 'Arab'), textDirection: TextDirection.rtl, style: const TextStyle(fontFamily: 'Noto Naskh Arabic', fontSize: 28, height: 1.8)),
                       const SizedBox(height: 16),
                       _Shrink(child: Text(word.meaning(s.language), style: Type.title)),
-                      if (others.isNotEmpty) _Shrink(child: Text(others.join('  ·  '))),
+                      if (others.isNotEmpty) _Shrink(child: mixedText(others.join('  ·  '))),
                     ],
                   ),
                 ),

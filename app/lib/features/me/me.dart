@@ -128,7 +128,7 @@ class SettingsScreen extends ConsumerWidget {
         child: SimpleDialog(
           title: Text(title),
           contentPadding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          children: [for (final (value, label) in options) Option(chosen: value == now, onTap: () => Navigator.pop(context, value), child: Text(label))],
+          children: [for (final (value, label) in options) Option(chosen: value == now, onTap: () => Navigator.pop(context, value), child: mixedText(label))],
         ),
       ),
     );
@@ -156,6 +156,14 @@ class SettingsScreen extends ConsumerWidget {
             end: ExcludeFocus(child: Switch(value: s.arabic, onChanged: (on) => learner.set('arabic', on ? '1' : '0'))),
           ),
         ),
+        for (final (key, title, on) in [('listening', t.listeningSteps, s.listens), ('speaking', t.speakingSteps, s.speaks)])
+          MergeSemantics(
+            child: LineRow(
+              title: title,
+              onTap: () => learner.set(key, on ? '0' : '1'),
+              end: ExcludeFocus(child: Switch(value: on, onChanged: (on) => learner.set(key, on ? '1' : '0'))),
+            ),
+          ),
         LineRow(title: t.dailyGoal, hint: t.minutes(s.goalMinutes), onTap: () => _choose(context, ref, 'goal', t.dailyGoal, '${s.goalMinutes}', [for (final n in [5, 10, 15]) ('$n', t.minutes(n))])),
         LineRow(title: t.theme, hint: label(themes, s.theme), onTap: () => _choose(context, ref, 'theme', t.theme, s.theme, themes)),
         if (ref.watch(phoneProvider).isMobile) ...[

@@ -35,6 +35,8 @@ void main() {
   // A small phone with huge text, a usual phone, and a tablet.
   for (final (name, size, scale, settings) in [
     ('small phone, 200% text, Afaan Oromo', const Size(320, 568), 2.0, {'language': 'om'}),
+    ('small phone, 200% text, Amharic', const Size(320, 568), 2.0, {'language': 'am', 'arabic': '1'}),
+    ('small phone, 200% text, English', const Size(320, 568), 2.0, {'language': 'en'}),
     ('usual phone, Amharic, dark, Arabic script on', const Size(390, 844), 1.0, {'language': 'am', 'theme': 'dark', 'arabic': '1'}),
     ('tablet, English, reading hidden', const Size(1024, 768), 1.0, {'language': 'en', 'reading': 'hidden'}),
   ]) {
@@ -62,7 +64,7 @@ void main() {
       for (final place in places(content)) {
         await TestApp(tester, content, seed: learnerOfAWeek(content, {'theme': theme})).open(place);
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline), reason: '$place $theme');
-        if (place != '/alphabet') await expectLater(tester, meetsGuideline(iOSTapTargetGuideline), reason: '$place $theme');
+        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline), reason: '$place $theme');
         expect(await faintTexts(tester), isEmpty, reason: '$place $theme');
       }
       handle.dispose();

@@ -58,6 +58,17 @@ ThemeData themeFor(Brightness brightness, [Area area = Area.learn]) {
   );
 }
 
+/// Android slides pages in even when the person asked for less motion. This shows them at once.
+class StillPages extends PageTransitionsBuilder {
+  const StillPages();
+  @override
+  Duration get transitionDuration => Duration.zero;
+  @override
+  Duration get reverseTransitionDuration => Duration.zero;
+  @override
+  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) => child;
+}
+
 /// The colours in use here: `context.look.c` for the theme, `context.look.a` for the area.
 class Look extends ThemeExtension<Look> {
   const Look(this.c, this.a);

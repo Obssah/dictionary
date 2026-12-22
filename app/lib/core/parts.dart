@@ -164,7 +164,7 @@ class _HarariState extends ConsumerState<Harari> {
     final item = widget.item, s = ref.watch(learnerProvider);
     final known = item.ethiopic.runes.every((r) => r == 0x20 || s.knowsLetter(r));
     final hide = !_shown && item.latin.isNotEmpty && (s.reading == Reading.hidden || (s.reading == Reading.fades && known));
-    final reading = item.latin.isEmpty || hide ? null : Text(item.latin, locale: const Locale('har', 'Latn'), style: TextStyle(fontSize: widget.size > 30 ? 20 : 16, height: 1.4), textAlign: widget.centre ? TextAlign.center : null);
+    final reading = item.latin.isEmpty || hide ? null : latinText(item.latin, style: TextStyle(fontSize: widget.size > 30 ? 20 : 16, height: 1.4), centre: widget.centre);
     final word = harariText(item.ethiopic, size: widget.size, weight: widget.weight, centre: widget.centre);
     final arabic = s.arabic && item.arabic.isNotEmpty ? Text(item.arabic, locale: const Locale('har', 'Arab'), textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'Noto Naskh Arabic', fontSize: widget.size * .7, height: 1.8)) : null;
     final body = widget.beside
@@ -176,6 +176,24 @@ class _HarariState extends ConsumerState<Harari> {
 
 Text harariText(String text, {double size = 22, FontWeight weight = FontWeight.w600, bool centre = false, Color? colour}) =>
     Text(text, locale: const Locale('har', 'ET'), textAlign: centre ? TextAlign.center : null, style: TextStyle(fontFamily: 'Noto Sans Ethiopic', fontFamilyFallback: fallbackFonts, fontSize: size, height: 1.5, fontWeight: weight, color: colour));
+
+/// Harari in Latin letters, marked for screen readers.
+Text latinText(String text, {TextStyle? style, bool centre = false}) => Text(text, locale: const Locale('har', 'Latn'), textAlign: centre ? TextAlign.center : null, style: style);
+
+final _ethiopic = RegExp(r'[\u1200-\u139F]+(?:[\s\u1200-\u139F]*[\u1200-\u139F])?');
+
+/// Text that may have Ethiopic letters in it, such as the name of a letter lesson. They are marked
+/// as Amharic, because phones have a voice for that and none for Harari.
+Text mixedText(String text, {TextStyle? style, TextAlign? align}) {
+  final parts = <TextSpan>[];
+  text.splitMapJoin(_ethiopic, onMatch: (m) => _add(parts, m[0]!, const Locale('am')), onNonMatch: (rest) => rest.isEmpty ? '' : _add(parts, rest, null));
+  return parts.any((p) => p.locale != null) ? Text.rich(TextSpan(children: parts), style: style, textAlign: align) : Text(text, style: style, textAlign: align);
+}
+
+String _add(List<TextSpan> to, String text, Locale? locale) {
+  to.add(TextSpan(text: text, locale: locale));
+  return '';
+}
 
 /// The meaning, marked with its language for screen readers.
 class Meaning extends ConsumerWidget {
@@ -271,7 +289,7 @@ class LineRow extends StatelessWidget {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [Text(title, style: context.type.titleMedium), if (hint != null) Text(hint!, style: context.type.bodySmall)],
+                children: [mixedText(title, style: context.type.titleMedium), if (hint != null) mixedText(hint!, style: context.type.bodySmall)],
               ),
             ),
             end ?? (onTap == null ? const SizedBox() : Icon(LucideIcons.chevronRight, color: l.c.text)),
@@ -326,7 +344,7 @@ class Option extends StatelessWidget {
             child: Container(
               constraints: const BoxConstraints(minHeight: 60),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              child: Row(children: [Expanded(child: child), const SizedBox(width: 12), Icon(icon, size: 22, color: edge)]),
+              child: Row(children: [Expanded(child: child), const SizedBox(width: 12), Icon(icon, size: 22, color: edge, semanticLabel: switch (state) { true => context.t.answerRight, false => context.t.answerNotYet, null => null })]),
             ),
           ),
         ),
@@ -357,7 +375,7 @@ class Pill extends StatelessWidget {
           child: Container(
             constraints: const BoxConstraints(minHeight: 44),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            child: Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: [if (icon != null) Icon(icon, size: 20, color: l.a.ink), Flexible(child: Text(label, style: Type.small.copyWith(fontWeight: FontWeight.w500, color: chosen ? l.a.ink : l.c.text)))]),
+            child: Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: [if (icon != null) Icon(icon, size: 20, color: l.a.ink), Flexible(child: mixedText(label, style: Type.small.copyWith(fontWeight: FontWeight.w500, color: chosen ? l.a.ink : l.c.text)))]),
           ),
         ),
       ),

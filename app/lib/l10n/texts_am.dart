@@ -703,6 +703,12 @@ class TextsAm extends Texts {
   String get showArabic => 'የዓረብኛ ፊደል አሳይ';
 
   @override
+  String get listeningSteps => 'የማዳመጥ ልምምዶች';
+
+  @override
+  String get speakingSteps => 'የመናገር ልምምዶች';
+
+  @override
   String get theme => 'ገጽታ';
 
   @override
@@ -790,6 +796,9 @@ class TextsAm extends Texts {
 
   @override
   String get cannotSpeak => 'አሁን መናገር አልችልም';
+
+  @override
+  String get cannotListen => 'አሁን ማዳመጥ አልችልም';
 
   @override
   String get noMicrophone =>

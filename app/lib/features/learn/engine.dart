@@ -56,6 +56,9 @@ sealed class LessonStep {
 
   /// The item that is practised, or null when nothing is asked.
   Item? get item => null;
+
+  /// The same question without having to hear anything.
+  LessonStep get quiet => this;
 }
 
 /// Shows new items. Nothing to answer.
@@ -71,6 +74,8 @@ class PickStep extends LessonStep {
   final Item item;
   final List<Item> choices;
   final bool toHarari, listen;
+  @override
+  LessonStep get quiet => PickStep(item, choices, toHarari: toHarari);
 }
 
 class MatchStep extends LessonStep {
@@ -90,6 +95,8 @@ class TypeStep extends LessonStep {
   @override
   final Item item;
   final bool listen;
+  @override
+  LessonStep get quiet => TypeStep(item);
 }
 
 class TraceStep extends LessonStep {
