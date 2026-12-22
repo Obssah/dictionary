@@ -25,7 +25,8 @@ def screen():
     found = []
     for n in tree.iter("node"):
         l, t, r, b = map(int, re.findall(r"-?\d+", n.get("bounds")))
-        words = " ".join(filter(None, (n.get("text"), n.get("content-desc"))))
+        # Android 7 puts an empty line before the names of icons.
+        words = " ".join(filter(None, (n.get("text"), n.get("content-desc")))).strip()
         if words and r > l and b > t: found.append((n.get("package"), words, ((l + r) // 2, (t + b) // 2)))
     return found
 
