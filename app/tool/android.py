@@ -54,6 +54,23 @@ def find(words, inside=APP, seconds=25, scroll=False):
     raise SystemExit(f"Not on the screen: {words}\nOn the screen: {[(p, t) for p, t, _ in seen]}\n{shell('logcat -d -t 60 *:E')}")
 
 
+def tap_field():
+    """The first text field. Before Android 9 its hint cannot be seen from outside, so it has no words."""
+    for _ in range(10):
+        shell("rm -f /sdcard/s.xml; uiautomator dump /sdcard/s.xml")
+        node = re.search(r'class="android.widget.EditText"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', shell("cat /sdcard/s.xml"))
+        if node:
+            l, t, r, b = map(int, node.groups())
+            shell(f"input tap {(l + r) // 2} {(t + b) // 2}")
+            return time.sleep(0.8)
+        time.sleep(0.5)
+    raise SystemExit("There is no text field.")
+
+
+def hide_keyboard():
+    if "mInputShown=true" in shell("dumpsys input_method"): shell("input keyevent BACK")
+
+
 def tap(words, **options):
     x, y = find(words, **options)
     shell(f"input tap {x} {y}")
