@@ -29,3 +29,10 @@ jobs:
           path: site
       - id: pages
         uses: actions/deploy-pages@v4
+      - name: The live page opens
+        run: |
+          for i in 1 2 3 4 5 6; do
+            curl -fsS "${{ steps.pages.outputs.page_url }}screens/" | grep "Harari Dictionary prototype" && exit 0
+            sleep 10
+          done
+          exit 1
