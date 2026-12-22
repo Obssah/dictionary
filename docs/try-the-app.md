@@ -13,7 +13,7 @@ The Harari in it is not real yet. You see letters of the alphabet in order, with
 
 The app has no ads, asks for no account and cannot use the internet. It asks for the microphone only when you record yourself, and for notifications only when you turn on the reminder.
 
-There is no version for iPhone testers yet. It needs the owner's Apple account.
+A version for iPhone comes later.
 
 ## Do this
 

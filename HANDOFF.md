@@ -12,7 +12,7 @@ Read this first if you are picking up the project. The full blueprint is in [doc
 - [Design system](docs/05-brand-design-system.md): tokens, component library, and 92 of 92 colour pairs meeting WCAG AA.
 - [41 app screens](docs/04-ux-ui.md), five dark versions, and a [clickable prototype](design/README.md).
 - [Harari workbook](content/templates/HOW-TO-FILL.md): 1,116 rows, CSV copies and a checker. Every Harari cell is empty, on purpose.
-- Documents `01` to `08` and eleven [decision records](docs/decisions/README.md).
+- Documents `01` to `08` and twelve [decision records](docs/decisions/README.md).
 - [Technical trials](docs/research/trials.md) on a computer: scripts, search, web, review, Afaan Oromo.
 - [Content tools](docs/07-content-pipeline.md#building-a-pack): recording checks and signed packs, with tests.
 - [The app](app/README.md) for Android, iPhone and web: first run, lessons with eight kinds of exercise, speaking included, letters, dialogues, dictionary with search, verb tables, review, saved words, culture and a Harari house to explore, share cards, reminders, home-screen widget, choice of icon, "Report a problem", progress and settings, in English, Amharic and Afaan Oromo.
@@ -33,6 +33,7 @@ Read this first if you are picking up the project. The full blueprint is in [doc
 | Topic | Decision |
 |---|---|
 | Technology | Flutter: iPhone, Android and web from one codebase |
+| Phones | [Android first](docs/decisions/0012-android-first.md), iPhone later |
 | Money | Free, no ads, funded by donations, sponsors and heritage grants |
 | Main goal | Teach Harari, through English (default), Amharic or Afaan Oromo |
 | Harari content | Supplied by the project owner and reviewed by native speakers, never generated |
@@ -46,7 +47,7 @@ The owner decided to [finish the app first and add the Harari last](docs/decisio
 ### 1. Try the app
 Ten people use the app on their own phones. Everything for it is ready: [Try the app](docs/try-the-app.md) says how to get the file, what to ask and where to write results.
 
-**Done when:** problems seen by two or more people are fixed, it has run on a low-cost Android phone and an iPhone, and the [trials table](docs/research/trials.md) has those results.
+**Done when:** problems seen by two or more people are fixed, it has run on a low-cost Android phone, and the [trials table](docs/research/trials.md) has those results.
 
 ### 2. Have the Amharic and Afaan Oromo read
 One native reader for each. The sheets to send them are ready: [amharic.xlsx](content/readers/amharic.xlsx) and [afaan-oromo.xlsx](content/readers/afaan-oromo.xlsx). They hold every text of the app, and the meanings of all words and sentences. [How to bring them back](docs/07-content-pipeline.md#amharic-and-afaan-oromo).
@@ -71,7 +72,7 @@ Unit 1 first, all the way into the app, before the other units. It will show wha
 **Done when:** a tester looks up and hears a Unit 1 word without internet, and the app no longer says "Sample letters".
 
 ### 6. Release
-Store accounts, the owner's signing keys, privacy page, support address. With an address, reports can go there instead of the public page on GitHub. On Apple's site, the app and its widget both need the App Group `group.com.obssah.harariDictionary`. See the [roadmap](docs/08-roadmap.md#launch).
+Store accounts, the owner's signing keys, privacy page, support address. With an address, reports can go there instead of the public page on GitHub. For iPhone, later: on Apple's site, the app and its widget both need the App Group `group.com.obssah.harariDictionary`. See the [roadmap](docs/08-roadmap.md#launch).
 
 ## Open questions for the project owner
 

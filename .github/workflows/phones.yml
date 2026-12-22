@@ -1,6 +1,8 @@
-# Tries the app on an Android emulator and an iPhone simulator, with made-up content that has recordings.
+# Tries the app on an Android emulator, with made-up content that has recordings.
+# The iPhone simulator only runs when somebody presses "Run workflow": iPhone comes later, see decision 0012.
 name: Phones
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -71,6 +73,7 @@ jobs:
           retention-days: 14
 
   iphone:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     timeout-minutes: 45
     defaults:

@@ -167,7 +167,7 @@ sequenceDiagram
 | Picture | Three scripts at 100% and 200% text, to catch broken Ethiopic |
 | Every screen | Small phone at 200% text, phone, tablet; both themes; three languages; names for screen readers; contrast |
 | Browser | First run, lesson, search, sound, close and open again, no internet requests |
-| Phones | On GitHub's Android emulator and iPhone simulator: sound, microphone, reminders, icons. On Android also the widget on the home screen and a saved picture |
+| Phones | On GitHub's Android emulator, and on an iPhone simulator [when somebody starts it](decisions/0012-android-first.md): sound, microphone, reminders, icons. On Android also the widget on the home screen and a saved picture |
 | Last import | A filled workbook, and one with only a few words, become working apps |
 | Content | `validate.py` on every import, and tests for the pack builder |
 | By hand | Low-cost Android phone, old iPhone, screen reader, no internet |

@@ -15,3 +15,4 @@ Short notes on choices that are hard to change later. Add a new record instead o
 | [0009](0009-provisional-answers.md) | Answers to the open questions | Accepted |
 | [0010](0010-data-public-for-now.md) | The data repository is public for now | Accepted |
 | [0011](0011-app-first-harari-last.md) | Build the app first, add the Harari last | Accepted |
+| [0012](0012-android-first.md) | Android first, iPhone later | Accepted |
