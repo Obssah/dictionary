@@ -9,7 +9,7 @@ The Harari in it is not real yet. You see letters of the alphabet in order, with
 1. On the phone, open the link to the file `harari-dictionary-test.apk` that you were sent.
 2. Open the downloaded file.
 3. The phone asks whether to allow apps from this source. Allow it for your browser, then go back and install.
-4. If the phone says that the app cannot be installed, remove the older version first. This also deletes your progress in it.
+4. If the phone says that the app cannot be installed, remove the older version first. This also deletes your progress in it. To keep it, open **Settings** in the older version, choose **Save a copy of my progress** and send the file to yourself. In the new version, choose **Open a saved copy**. This works from Test version 3.
 
 The app has no ads, asks for no account and cannot use the internet. It asks for the microphone only when you record yourself, and for notifications only when you turn on the reminder.
 
