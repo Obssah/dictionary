@@ -4,7 +4,11 @@ import 'phone.dart';
 /// What the phone shows while the app is closed: reminders and the widget.
 /// Both are planned ahead, so nothing runs in the background.
 
-const reminderDays = 14, widgetDays = 30, firstHour = 6, lastHour = 21;
+const reminderDays = 14, widgetDays = 30;
+
+/// From six in the morning to eight in the evening. Android may bring a reminder up to an hour late,
+/// and none may come after nine.
+bool mayRemindAt(int hour, int minute) => hour >= 6 && (hour < 20 || hour == 20 && minute == 0);
 
 DateTime _dayAfter(DateTime from, int days, [int hour = 0, int minute = 0]) => DateTime(from.year, from.month, from.day + days, hour, minute);
 

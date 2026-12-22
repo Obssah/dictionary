@@ -866,7 +866,7 @@ class TextsEn extends Texts {
   }
 
   @override
-  String get reminderLimit => 'Choose a time between 6:00 and 21:00.';
+  String get reminderLimit => 'Choose a time between 6:00 and 20:00.';
 
   @override
   String get reminderDenied =>

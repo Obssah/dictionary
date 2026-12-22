@@ -1425,7 +1425,7 @@ abstract class Texts {
   /// No description provided for @reminderLimit.
   ///
   /// In en, this message translates to:
-  /// **'Choose a time between 6:00 and 21:00.'**
+  /// **'Choose a time between 6:00 and 20:00.'**
   String get reminderLimit;
 
   /// No description provided for @reminderDenied.

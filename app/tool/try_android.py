@@ -119,11 +119,15 @@ planned = shell("dumpsys alarm").count(f"{APP}/com.dexterous.flutterlocalnotific
 if planned < 13: raise SystemExit(f"Only {planned} reminders are planned.")
 shell("input keyevent HOME")
 shell("settings put global auto_time 0")
-year, month, day = shell("date +%Y,%m,%d").strip().split(",")
-shell(f"date {month}{day}2359{year}")
+# Half past eight tomorrow evening. Android may take up to an hour, which has then passed.
+tomorrow = int(shell("date +%s")) + 86400
+shell(f"date {shell(f'date -d @{tomorrow} +%m%d').strip()}2030{shell(f'date -d @{tomorrow} +%Y').strip()}")
 shell("am broadcast -a android.intent.action.TIME_SET")
-time.sleep(15)
-if "Time for a little Harari" not in shell("dumpsys notification --noredact"): raise SystemExit(f"No reminder came. It is {shell('date')}{shell('dumpsys alarm | grep -A4 harari | head -30')}")
+for _ in range(40):
+    if "Time for a little Harari" in shell("dumpsys notification --noredact"): break
+    time.sleep(3)
+else:
+    raise SystemExit(f"No reminder came. It is {shell('date')}{shell('dumpsys alarm | grep -A4 harari | head -30')}")
 shell("cmd statusbar expand-notifications")
 time.sleep(2)
 picture("reminder")

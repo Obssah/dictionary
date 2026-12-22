@@ -221,7 +221,7 @@
  "reminder": "ማስታወሻ",
  "reminderOff": "ጠፍቷል",
  "reminderAt": "በየቀኑ {time}",
- "reminderLimit": "ከ6:00 እስከ 21:00 ባለው ጊዜ ምረጥ።",
+ "reminderLimit": "ከ6:00 እስከ 20:00 ባለው ጊዜ ምረጥ።",
  "reminderDenied": "መጀመሪያ በስልክህ ቅንብሮች ማሳወቂያዎችን ፍቀድ።",
  "reminderTitle": "ለትንሽ ሐረሪ ጊዜው ነው",
  "reminderNew": "አዲስ ትምህርት ተዘጋጅቷል።",

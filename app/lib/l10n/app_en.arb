@@ -429,7 +429,7 @@
    }
   }
  },
- "reminderLimit": "Choose a time between 6:00 and 21:00.",
+ "reminderLimit": "Choose a time between 6:00 and 20:00.",
  "reminderDenied": "Allow notifications in your phone’s settings first.",
  "reminderTitle": "Time for a little Harari",
  "reminderNew": "A new lesson is ready.",

@@ -192,6 +192,10 @@ void main() {
     expect(remindersFor(LearnerState(settings: const {'reminder': ''}), day, english), isEmpty);
   });
 
+  test('no reminder can come after nine in the evening, even an hour late', () {
+    expect([for (final (h, m) in [(5, 59), (6, 0), (19, 0), (20, 0), (20, 1), (21, 0), (0, 0)]) mayRemindAt(h, m)], [false, true, true, true, false, false, false]);
+  });
+
   test('the widget has a word for each day of a month, the same one as Learn shows', () {
     final given = widgetContent(content, learnerOfAWeek(content, const {'language': 'om', 'reading': 'hidden'}), day, english);
     final days = given['days']! as List<Map<String, Object?>>;

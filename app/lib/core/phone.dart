@@ -95,7 +95,7 @@ class Phone {
           android: AndroidNotificationDetails('reminder', channelName, importance: Importance.defaultImportance),
           iOS: const DarwinNotificationDetails(),
         ),
-        // A few minutes early or late is fine, and it spares the battery.
+        // Up to an hour late, but it needs no special permission and spares the battery.
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
     }

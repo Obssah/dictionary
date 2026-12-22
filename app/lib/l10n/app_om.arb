@@ -221,7 +221,7 @@
  "reminder": "Yaadachiisa",
  "reminderOff": "Cufaa",
  "reminderAt": "Guyyaa hunda {time}",
- "reminderLimit": "Yeroo 6:00 fi 21:00 gidduu jiru fili.",
+ "reminderLimit": "Yeroo 6:00 fi 20:00 gidduu jiru fili.",
  "reminderDenied": "Dura qindaa'ina bilbilaa keessatti beeksisa hayyami.",
  "reminderTitle": "Yeroo Afaan Hararii xiqqoo",
  "reminderNew": "Barnoonni haaraan qophaa'eera.",

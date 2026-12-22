@@ -867,7 +867,7 @@ class TextsOm extends Texts {
   }
 
   @override
-  String get reminderLimit => 'Yeroo 6:00 fi 21:00 gidduu jiru fili.';
+  String get reminderLimit => 'Yeroo 6:00 fi 20:00 gidduu jiru fili.';
 
   @override
   String get reminderDenied =>

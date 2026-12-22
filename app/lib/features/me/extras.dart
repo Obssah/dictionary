@@ -161,7 +161,7 @@ class ReminderRow extends ConsumerWidget {
     final now = reminderTime(ref.read(learnerProvider));
     final time = await showTimePicker(context: context, initialTime: TimeOfDay(hour: now?.$1 ?? 19, minute: now?.$2 ?? 0));
     if (time == null) return;
-    if (time.hour < firstHour || time.hour > lastHour || (time.hour == lastHour && time.minute > 0)) {
+    if (!mayRemindAt(time.hour, time.minute)) {
       messenger.showSnackBar(SnackBar(content: Text(t.reminderLimit)));
       return;
     }

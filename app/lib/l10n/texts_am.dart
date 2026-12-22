@@ -851,7 +851,7 @@ class TextsAm extends Texts {
   }
 
   @override
-  String get reminderLimit => 'ከ6:00 እስከ 21:00 ባለው ጊዜ ምረጥ።';
+  String get reminderLimit => 'ከ6:00 እስከ 20:00 ባለው ጊዜ ምረጥ።';
 
   @override
   String get reminderDenied => 'መጀመሪያ በስልክህ ቅንብሮች ማሳወቂያዎችን ፍቀድ።';
