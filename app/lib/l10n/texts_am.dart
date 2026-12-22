@@ -721,10 +721,28 @@ class TextsAm extends Texts {
   String get themeDark => 'ጨለማ';
 
   @override
-  String get exportProgress => 'እድገቴን ቅዳ';
+  String get exportProgress => 'የእድገቴን ቅጂ አስቀምጥ';
 
   @override
-  String get exported => 'ተቀድቷል። ደህና ቦታ ላይ ለጥፈው።';
+  String get bringBack => 'የተቀመጠ ቅጂ ክፈት';
+
+  @override
+  String get bringBackAsk => 'ይህን ቅጂ ልጠቀም?';
+
+  @override
+  String bringBackBody(String date, int words, int lessons) {
+    return 'የተሠራበት ቀን፦ $date\nቃላት፦ $words\nየተጠናቀቁ ትምህርቶች፦ $lessons\n\nበዚህ ስልክ ላይ ያለውን እድገት ይተካል።';
+  }
+
+  @override
+  String get bringBackYes => 'ቅጂውን ተጠቀም';
+
+  @override
+  String get broughtBack => 'እድገትህ ተመልሷል።';
+
+  @override
+  String get notACopy =>
+      'ይህ ፋይል የእድገትህ ሙሉ ቅጂ አይደለም፣ ወይም አዲስ የመተግበሪያ እትም የሠራው ነው። ምንም አልተቀየረም።';
 
   @override
   String get deleteProgress => 'እድገቴን ሰርዝ';
@@ -745,6 +763,69 @@ class TextsAm extends Texts {
   @override
   String contentVersion(String version) {
     return 'ይዘት፦ $version';
+  }
+
+  @override
+  String get help => 'እገዛ';
+
+  @override
+  String get helpLettersQ => 'የሐረሪ ፊደላትን ማንበብ አልችልም';
+
+  @override
+  String helpLettersA(String reading, String script) {
+    return 'ግድ አይደለም። እያንዳንዱ ቃል የላቲን ንባብም አለው። መቼ እንደሚታይ በቅንብሮች ውስጥ “$reading” የሚለው ላይ ትመርጣለህ። ፊደላቱን ለመማር በመማሪያው ገጽ ላይ “$script” የሚለውን ክፈት።';
+  }
+
+  @override
+  String get helpSilentQ => 'ምንም ድምፅ አልሰማም';
+
+  @override
+  String get helpSilentA =>
+      'የስልክህን ድምፅ ጨምር። የድምፅ ምልክቱ × ካለው ቃሉ ገና አልተቀዳም ማለት ነው።';
+
+  @override
+  String get helpQuietQ => 'አሁን ማዳመጥ ወይም መናገር አልችልም';
+
+  @override
+  String helpQuietA(String button, String listening, String speaking) {
+    return 'በማዳመጥ ልምምድ ውስጥ “$button” የሚለውን ምረጥ። እንዲህ ያሉ ልምምዶችን ለረጅም ጊዜ ለመተው በቅንብሮች ውስጥ “$listening” ወይም “$speaking” የሚለውን አጥፋ።';
+  }
+
+  @override
+  String get helpAgainQ => 'የቆዩ ቃላት ለምን ይመለሳሉ?';
+
+  @override
+  String get helpAgainA =>
+      'እንዳትረሳቸው ነው። መተግበሪያው አንድን ቃል ልትረሳው ስትቃረብ እንደገና ይጠይቅሃል። በደንብ የምታውቃቸው ቃላት እየቆዩ ይመጣሉ።';
+
+  @override
+  String get helpMissedQ => 'አንድ ቀን አመለጠኝ';
+
+  @override
+  String get helpMissedA =>
+      'ቃላትህና ትምህርቶችህ አይጠፉም። ስድስት ተከታታይ ቀናት ከተማርክ በኋላ ያመለጠህ አንድ ቀን እንደ እረፍት ይቆጠራል፤ ተከታታይ ቀናትህም ይቀጥላሉ።';
+
+  @override
+  String get helpPhoneQ => 'አዲስ ስልክ አለኝ';
+
+  @override
+  String helpPhoneA(String save, String open) {
+    return 'በአሮጌው ስልክ ላይ ቅንብሮችን ክፈት፣ “$save” የሚለውን ምረጥና ፋይሉን ለራስህ ላክ። በአዲሱ ስልክ ላይ በቅንብሮች ውስጥ “$open” የሚለውን መርጠህ ያንን ፋይል ምረጥ።';
+  }
+
+  @override
+  String get helpReminderQ => 'ማስታወሻው አይመጣም';
+
+  @override
+  String get helpReminderA =>
+      'በስልክህ ቅንብሮች ውስጥ ለዚህ መተግበሪያ ማሳወቂያዎችን ፍቀድ። ባትሪ ለመቆጠብ ማስታወሻው እስከ አንድ ሰዓት ሊዘገይ ይችላል።';
+
+  @override
+  String get helpWrongQ => 'በመተግበሪያው ውስጥ ስህተት አለ';
+
+  @override
+  String helpWrongA(String report) {
+    return 'እባክህ አሳውቀን። በቃሉ ገጽ ላይ “$report” የሚለውን ምረጥ።';
   }
 
   @override

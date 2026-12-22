@@ -18,7 +18,8 @@ Results of the Phase 1 trials in the [roadmap](../08-roadmap.md#phase-1-in-order
 | Sound, microphone, reminders, widget, icons on Android 14 | **Work** on an emulator (22 December 2026) | Still to try on a real phone |
 | Microphone, reminders, icons on iPhone | **Work** on the same simulator. The icon was checked by eye, because iOS waits for a tap on OK | Still to try on a real iPhone |
 | Widget on iPhone | **Built into the app.** Nobody has seen it on a home screen yet | Look at it on an iPhone. It needs the owner's Apple account |
-| Low-cost Android phone | **Not tested.** Needs the phone | Check scripts, search speed and start-up time |
+| 5,000 words in the real app | **Works** on a computer (22 December 2026): opens in 0.16 s, answers in 9 ms, finds a slip in 11 ms | A cheap phone is perhaps ten times slower, and would still meet the target |
+| Low-cost Android phone | **Not tested.** Needs the phone. A small emulator with Android 7 and little memory stands in for it on GitHub | Check scripts, search speed and start-up time |
 
 ## Afaan Oromo
 

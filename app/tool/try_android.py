@@ -5,7 +5,7 @@ It changes the clock of the phone, so do not run it on your own.
 """
 import re, time
 
-from android import APP, adb, find, first_run, install, picture, screen, shell, start, tap
+from android import APP, adb, find, first_run, install, open_a_copy, picture, screen, shell, start, tap
 
 install()
 start()
@@ -88,3 +88,8 @@ find("^Saved to your photos")
 if "harari-" not in shell("content query --uri content://media/external/images/media --projection _display_name"): raise SystemExit("The picture is not among the photos.")
 picture("share")
 print("The picture is among the photos.")
+
+shell("input keyevent BACK")
+shell("input keyevent BACK")
+tap("^Me\\b")
+open_a_copy()

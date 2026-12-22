@@ -1,6 +1,5 @@
 import '../../core/parts.dart';
 import '../../core/phone.dart';
-import 'share.dart' show placeOf;
 
 /// What a report holds: the entry, the content version and what is wrong. Nothing about the learner.
 /// It is in English, because the people who read reports share it.

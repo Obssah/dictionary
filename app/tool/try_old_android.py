@@ -5,7 +5,7 @@ It has no real sound and its speed says little about a real phone, so the times 
 """
 import re, time
 
-from android import APP, adb, find, first_run, install, picture, shell, start, tap
+from android import APP, adb, find, first_run, install, open_a_copy, picture, shell, start, tap
 
 
 def seconds_to_open(words):
@@ -44,6 +44,11 @@ time.sleep(1)
 tap("^Save to phone")
 find("^Saved to your photos")
 picture("old-share")
+
+shell("input keyevent BACK")
+shell("input keyevent BACK")
+tap("^Me\\b")
+open_a_copy()
 
 taken = seconds_to_open("^Start lesson|^Me\\b")
 print(f"Opens again after {taken:.1f} seconds, looking included. The first run is not asked again.")

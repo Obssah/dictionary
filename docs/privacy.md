@@ -11,7 +11,7 @@ For the Harari Dictionary app by Obssah. Last changed on 22 December 2026.
 | Lessons, reviews, saved words and settings | To show your progress and plan reviews | **Me**, **Settings**, **Delete my progress**, or remove the app |
 | Your voice, while you record yourself | So you can compare it with a native speaker | It is deleted when you leave the page |
 
-On Android the app is not part of phone backups, so progress does not move to a new phone. **Copy my progress** in Settings gives you a copy to keep.
+On Android the app is not part of phone backups, so progress does not move to a new phone by itself. **Save a copy of my progress** in Settings makes a file, and you choose where to send it. **Open a saved copy** reads it on the new phone. The file holds your lessons, reviews, saved words, days of learning and settings, and no name.
 
 ## What the app may ask for
 
@@ -26,6 +26,7 @@ The Android app has no permission to use the internet.
 ## What leaves your phone, and only if you send it
 
 - **Sharing.** You choose the app and the person. What happens then is up to that app.
+- **A copy of your progress**, if you make one. You choose where it goes.
 - **Reports.** "Report a problem" prepares a text with the word, the content version and what you wrote. It opens a page on [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement), where you need an account and everyone can read what you send. You can also send it another way. Nothing goes out by itself.
 
 ## Children

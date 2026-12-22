@@ -1,5 +1,5 @@
 """What the tries on an Android emulator share. Needs APP.apk and maybe a picture folder on the command line."""
-import re, subprocess, sys, time
+import json, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -73,3 +73,29 @@ def install():
 def first_run():
     for words in ("^Start learning", "^Continue", "^To speak with my family", "^Continue", "^A little", "^Create my plan"): tap(words, scroll=True)
     find("^Start lesson", scroll=True)
+
+
+def open_a_copy():
+    """Picks a copy of somebody's progress with the phone's own file window. Starts on the Me page."""
+    card = {"cardId": 1, "state": 2, "step": None, "stability": 4.0, "difficulty": 5.0, "due": "2027-01-01T00:00:00.000Z", "lastReview": "2026-12-20T00:00:00.000Z"}
+    copy = {"format": 1, "exported": "2026-12-20T18:00:00.000", "settings": {"language": "en"}, "finished": ["U01-1"], "saved": ["W0003"], "days": {"2026-12-20": 240},
+            "cards": [{"item": f"W{n:04}", "skill": "read", "state": card} for n in range(1, 8)], "reviews": []}
+    file = Path("try-copy.json")
+    file.write_text(json.dumps(copy))
+    adb("push", str(file), "/sdcard/Download/try-copy.json")
+    file.unlink()
+    shell("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/try-copy.json")
+    tap("^Settings")
+    tap("^Open a saved copy", scroll=True)
+    other = r"^(?!com\.obssah)"
+    time.sleep(3)
+    if not any(re.search(other, p) and "try-copy" in t for p, t, _ in screen()):
+        tap("^Show roots", inside=other)
+        tap("^Downloads?$", inside=other)
+    picture("pick-a-file")
+    tap("try-copy", inside=other)
+    find("Words: 7")
+    picture("use-this-copy")
+    tap("^Use the copy")
+    find("^Your progress is back")
+    print("A copy of the progress was opened from a file.")

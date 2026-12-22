@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../../core/parts.dart';
 import '../../core/phone.dart';
@@ -135,6 +135,30 @@ class SettingsScreen extends ConsumerWidget {
     if (chosen != null) await ref.read(learnerProvider.notifier).set(key, chosen);
   }
 
+  Future<void> _bringBack(BuildContext context, WidgetRef ref) async {
+    final t = context.t, messenger = ScaffoldMessenger.of(context), learner = ref.read(learnerProvider.notifier);
+    final text = await ref.read(phoneProvider).openText();
+    if (text == null || !context.mounted) return;
+    final copy = ProgressCopy.read(text);
+    if (copy == null) {
+      messenger.showSnackBar(SnackBar(content: Text(t.notACopy)));
+      return;
+    }
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(t.bringBackAsk),
+        content: Text(t.bringBackBody(MaterialLocalizations.of(context).formatShortDate(copy.made), copy.words, copy.finished.length)),
+        actions: [TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)), FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(t.bringBackYes))],
+      ),
+    );
+    if (!(yes ?? false)) return;
+    await learner.bringBack(copy);
+    // In the language of the copy, which may be another one.
+    if (context.mounted) messenger.showSnackBar(SnackBar(content: Text(lookupTexts(Locale(ref.read(learnerProvider).language)).broughtBack)));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t, s = ref.watch(learnerProvider), learner = ref.read(learnerProvider.notifier), content = ref.watch(contentProvider);
@@ -174,13 +198,13 @@ class SettingsScreen extends ConsumerWidget {
         LineRow(
           title: t.exportProgress,
           hint: t.savedHere,
-          end: const Icon(LucideIcons.copy),
+          end: const Icon(LucideIcons.share2),
           onTap: () async {
-            final messenger = ScaffoldMessenger.of(context);
-            await Clipboard.setData(ClipboardData(text: await learner.export()));
-            messenger.showSnackBar(SnackBar(content: Text(t.exported)));
+            final from = placeOf(context), phone = ref.read(phoneProvider), day = dayKey(ref.read(clockProvider)());
+            await phone.shareFile(await learner.export(), 'harari-progress-$day.json', from);
           },
         ),
+        LineRow(title: t.bringBack, end: const Icon(LucideIcons.folderOpen), onTap: () => _bringBack(context, ref)),
         LineRow(
           title: t.deleteProgress,
           end: const Icon(LucideIcons.trash2),
@@ -199,12 +223,41 @@ class SettingsScreen extends ConsumerWidget {
             if (yes ?? false) await learner.deleteProgress();
           },
         ),
+        LineRow(title: t.help, onTap: () => context.push('/help')),
         LineRow(title: t.privacy, hint: t.privacyShort, onTap: () => context.push('/privacy')),
         LineRow(title: t.credits, onTap: () => context.push('/credits')),
         LineRow(title: t.licences, last: true, onTap: () => showLicensePage(context: context, applicationName: t.appName)),
         const SizedBox(height: 16),
         Text(t.contentVersion(content.version), style: context.type.bodySmall),
         const SampleTag(),
+      ],
+    );
+  }
+}
+
+/// Answers to what people ask most. The names of buttons come from the buttons themselves.
+class HelpScreen extends StatelessWidget {
+  const HelpScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    return AppPage(
+      area: Area.me,
+      title: t.help,
+      children: [
+        for (final (question, answer) in [
+          (t.helpLettersQ, t.helpLettersA(t.latinReading, t.scriptTitle)),
+          (t.helpSilentQ, t.helpSilentA),
+          (t.helpQuietQ, t.helpQuietA(t.cannotListen, t.listeningSteps, t.speakingSteps)),
+          (t.helpAgainQ, t.helpAgainA),
+          (t.helpMissedQ, t.helpMissedA),
+          (t.helpPhoneQ, t.helpPhoneA(t.exportProgress, t.bringBack)),
+          if (!kIsWeb) (t.helpReminderQ, t.helpReminderA),
+          (t.helpWrongQ, t.helpWrongA(t.reportProblem)),
+        ]) ...[
+          Semantics(header: true, child: Text(question, style: context.type.titleMedium)),
+          Padding(padding: const EdgeInsets.only(top: 4, bottom: 20), child: Text(answer)),
+        ],
       ],
     );
   }

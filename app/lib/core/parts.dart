@@ -17,6 +17,7 @@ export 'package:lucide_icons_flutter/lucide_icons.dart';
 export 'package:material_ui/material_ui.dart';
 
 export '../data/content.dart';
+export '../data/copy.dart';
 export '../data/learner.dart';
 export '../data/search.dart' show Hit;
 export '../l10n/texts.dart';
@@ -183,6 +184,12 @@ class _HarariState extends ConsumerState<Harari> {
 
 Text harariText(String text, {double size = 22, FontWeight weight = FontWeight.w600, bool centre = false, Color? colour}) =>
     Text(text, locale: const Locale('har', 'ET'), textAlign: centre ? TextAlign.center : null, style: TextStyle(fontFamily: 'Noto Sans Ethiopic', fontFamilyFallback: fallbackFonts, fontSize: size, height: 1.5, fontWeight: weight, color: colour));
+
+/// Where a button is on the screen. An iPad opens its sharing menu there.
+Rect placeOf(BuildContext context) {
+  final box = context.findRenderObject()! as RenderBox;
+  return box.localToGlobal(Offset.zero) & box.size;
+}
 
 /// Harari in Latin letters, marked for screen readers.
 Text latinText(String text, {TextStyle? style, bool centre = false}) => Text(text, locale: const Locale('har', 'Latn'), textAlign: centre ? TextAlign.center : null, style: style);

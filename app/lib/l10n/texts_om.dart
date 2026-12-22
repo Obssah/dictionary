@@ -733,10 +733,28 @@ class TextsOm extends Texts {
   String get themeDark => 'Dukkana';
 
   @override
-  String get exportProgress => 'Guddina koo garagalchi';
+  String get exportProgress => 'Garagalcha guddina koo olkaa\'i';
 
   @override
-  String get exported => 'Garagalfameera. Bakka nagaa qabutti maxxansi.';
+  String get bringBack => 'Garagalcha olkaa\'ame bani';
+
+  @override
+  String get bringBackAsk => 'Garagalcha kana fayyadamuu?';
+
+  @override
+  String bringBackBody(String date, int words, int lessons) {
+    return 'Guyyaa hojjetame: $date\nJechoota: $words\nBarnoota xumurame: $lessons\n\nGuddina bilbila kana irra jiru ni bakka bu\'a.';
+  }
+
+  @override
+  String get bringBackYes => 'Garagalcha fayyadami';
+
+  @override
+  String get broughtBack => 'Guddinni kee deebi\'eera.';
+
+  @override
+  String get notACopy =>
+      'Faayiliin kun garagalcha guutuu guddina keetii miti, yookaan appii haaraatu isa hojjete. Wanti jijjiirame hin jiru.';
 
   @override
   String get deleteProgress => 'Guddina koo haqi';
@@ -757,6 +775,69 @@ class TextsOm extends Texts {
   @override
   String contentVersion(String version) {
     return 'Qabiyyee: $version';
+  }
+
+  @override
+  String get help => 'Gargaarsa';
+
+  @override
+  String get helpLettersQ => 'Qubee Hararii dubbisuu hin danda\'u';
+
+  @override
+  String helpLettersA(String reading, String script) {
+    return 'Dirqama miti. Jechi hundi dubbisa Laatiniis qaba. Yoom akka mul\'atu Qindaa\'ina keessatti “$reading” irratti filatta. Qubee barachuuf fuula barnootaa irratti “$script” bani.';
+  }
+
+  @override
+  String get helpSilentQ => 'Sagalee hin dhaga\'u';
+
+  @override
+  String get helpSilentA =>
+      'Sagalee bilbila keetii ol kaasi. Mallattoon sagalee × yoo qabaate, jechi sun ammaaf hin waraabamne jechuudha.';
+
+  @override
+  String get helpQuietQ => 'Amma dhaggeeffachuu yookaan dubbachuu hin danda\'u';
+
+  @override
+  String helpQuietA(String button, String listening, String speaking) {
+    return 'Shaakala dhaggeeffachuu keessatti “$button” filadhu. Yeroo dheeraaf dhiisuuf, Qindaa\'ina keessatti “$listening” yookaan “$speaking” cufi.';
+  }
+
+  @override
+  String get helpAgainQ => 'Jechoonni durii maaliif deebi\'u?';
+
+  @override
+  String get helpAgainA =>
+      'Akka isaan hin dagannef. Appiin kun yeroo ati jecha tokko dagachuu geessu deebisee si gaafata. Jechoonni ati gaarii beektu turanii turanii dhufu.';
+
+  @override
+  String get helpMissedQ => 'Guyyaa tokko na darbe';
+
+  @override
+  String get helpMissedA =>
+      'Jechoonni fi barnoonni kee ni turu. Guyyoota jaha walitti aansitee erga barattee booda, guyyaan tokko si darbe akka boqonnaatti lakkaa\'ama; tartiibni guyyoota keetii itti fufa.';
+
+  @override
+  String get helpPhoneQ => 'Bilbila haaraa qaba';
+
+  @override
+  String helpPhoneA(String save, String open) {
+    return 'Bilbila moofaa irratti Qindaa\'ina bani, “$save” filadhuutii faayilicha ofii keetiif ergi. Bilbila haaraa irratti Qindaa\'ina keessatti “$open” filadhuutii faayila sana fili.';
+  }
+
+  @override
+  String get helpReminderQ => 'Yaadachiisni hin dhufu';
+
+  @override
+  String get helpReminderA =>
+      'Qindaa\'ina bilbila keetii keessatti appii kanaaf beeksisa hayyami. Baatirii qusachuuf, yaadachiisni hanga sa\'aatii tokkootti turuu danda\'a.';
+
+  @override
+  String get helpWrongQ => 'Appii keessa dogoggorri jira';
+
+  @override
+  String helpWrongA(String report) {
+    return 'Maaloo nutti himi. Fuula jechaa irratti “$report” filadhu.';
   }
 
   @override

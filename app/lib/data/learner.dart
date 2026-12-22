@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fsrs/fsrs.dart' as fsrs;
 
 import 'content.dart';
+import 'copy.dart';
 import 'user_database.dart';
 
 /// Filled in before the app starts. Tests give their own.
@@ -146,7 +147,8 @@ class Learner extends Notifier<LearnerState> {
     await addTime(spent);
   }
 
-  Future<String> export() async => const JsonEncoder.withIndent(' ').convert({
+  /// Everything, as text for a file. [ProgressCopy] reads it back.
+  Future<String> export() async => jsonEncode({
     'format': 1,
     'exported': _now.toIso8601String(),
     'settings': state.settings,
@@ -157,13 +159,30 @@ class Learner extends Notifier<LearnerState> {
     'reviews': [for (final r in await _db.select(_db.reviewLog).get()) {'item': r.item, 'skill': r.skill, 'rating': r.rating, 'at': r.at.toIso8601String()}],
   });
 
+  /// Puts [copy] in place of the progress on this phone, all of it or nothing.
+  Future<void> bringBack(ProgressCopy copy) async {
+    await _db.transaction(() async {
+      await _deleteAll();
+      await _db.batch((b) => b
+        ..insertAll(_db.cards, [for (final MapEntry(key: (item, skill), value: card) in copy.cards.entries) CardsCompanion.insert(item: item, skill: skill, state: jsonEncode(card.toMap()), due: card.due)])
+        ..insertAll(_db.reviewLog, [for (final r in copy.reviews) ReviewLogCompanion.insert(id: const Value.absent(), item: r.item, skill: r.skill, rating: r.rating, at: r.at)])
+        ..insertAll(_db.lessonProgress, [for (final l in copy.finished) LessonProgressCompanion.insert(lesson: l, finishedAt: copy.made)])
+        ..insertAll(_db.activity, [for (final d in copy.days.entries) ActivityCompanion.insert(day: d.key, seconds: d.value)])
+        ..insertAll(_db.savedWords, [for (final i in copy.saved) SavedWordsCompanion.insert(item: i, at: copy.made)])
+        ..insertAllOnConflictUpdate(_db.settings, [for (final s in copy.settings.entries) SettingsCompanion.insert(key: s.key, value: s.value)]));
+    });
+    state = await LearnerState.load(_db, exists: ref.read(contentProvider).items.containsKey);
+  }
+
   /// Deletes everything except how the app looks and speaks.
   Future<void> deleteProgress() async {
     state = LearnerState(settings: state.settings);
-    await _db.transaction(() async {
-      for (final table in <TableInfo<Table, Object?>>[_db.cards, _db.reviewLog, _db.lessonProgress, _db.activity, _db.savedWords]) {
-        await _db.delete(table).go();
-      }
-    });
+    await _db.transaction(_deleteAll);
+  }
+
+  Future<void> _deleteAll() async {
+    for (final table in <TableInfo<Table, Object?>>[_db.cards, _db.reviewLog, _db.lessonProgress, _db.activity, _db.savedWords]) {
+      await _db.delete(table).go();
+    }
   }
 }

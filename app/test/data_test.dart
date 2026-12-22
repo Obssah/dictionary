@@ -149,6 +149,59 @@ void main() {
       expect(days([0, 2, 4]).streak(day), 2);
     });
 
+    test('a copy brings everything back on another phone', () async {
+      for (final (key, value) in [('language', 'om'), ('goal', '10'), ('icon', 'night'), ('reminder', '19:30')]) {
+        await learner().set(key, value);
+      }
+      await learner().finishLesson('U01-1', {'W0001': true, 'W0002': false}, const Duration(minutes: 3));
+      await learner().finishLesson('letters-ሀ', const {}, const Duration(minutes: 2));
+      await learner().toggleSaved('W0003');
+      final old = state(), text = await learner().export();
+      expect(text, isNot(contains('\n')));
+
+      final other = memory();
+      final phone = ProviderContainer(overrides: [contentProvider.overrideWithValue(content), userDatabaseProvider.overrideWithValue(other), firstStateProvider.overrideWithValue(const LearnerState()), clockProvider.overrideWithValue(() => day)]);
+      addTearDown(phone.dispose);
+      addTearDown(other.close);
+      final there = phone.read(learnerProvider.notifier);
+      await there.set('icon', 'blue');
+      await there.finishLesson('U02-1', {'W0031': true}, const Duration(minutes: 1));
+      final copy = ProgressCopy.read(text)!;
+      expect([copy.words, copy.finished.length, dayKey(copy.made)], [2, 2, dayKey(day)]);
+      await there.bringBack(copy);
+      // On the screen, and after closing the app.
+      for (final now in [phone.read(learnerProvider), await LearnerState.load(other)]) {
+        expect(now.cards.map((k, c) => MapEntry(k, jsonEncode(c.toMap()))), old.cards.map((k, c) => MapEntry(k, jsonEncode(c.toMap()))));
+        expect([now.finished, now.saved, now.days], [old.finished, old.saved, old.days]);
+        // The icon and the reminder belong to the phone.
+        expect([now.language, now.goalMinutes, now.settings['icon'], now.settings['reminder']], ['om', 10, 'blue', null]);
+      }
+      final again = jsonDecode(await there.export()) as Map<String, dynamic>, first = jsonDecode(text) as Map<String, dynamic>;
+      for (final part in ['cards', 'reviews', 'finished', 'saved', 'days']) {
+        expect(again[part], first[part], reason: part);
+      }
+    });
+
+    test('a file that is not a whole copy changes nothing', () async {
+      await learner().finishLesson('U01-1', {'W0001': true}, const Duration(minutes: 3));
+      final text = await learner().export(), good = jsonDecode(text) as Map<String, dynamic>;
+      expect(ProgressCopy.read(text), isNotNull);
+      for (var end = 0; end < text.length; end += 7) {
+        expect(ProgressCopy.read(text.substring(0, end)), isNull, reason: 'cut after $end letters');
+      }
+      for (final (key, value) in <(String, Object?)>[
+        ('format', 2), ('exported', 'yesterday'), ('cards', null), ('cards', [{'item': 'Wx', 'skill': 'read', 'state': <String, Object?>{}}]), //
+        ('finished', [5]), ('saved', ["W1'; DROP TABLE cards"]), ('days', {'today': 5}), ('days', {'2027-01-01': 'long'}), ('reviews', [{'item': 'W0001'}]), ('settings', 'none'),
+      ]) {
+        expect(ProgressCopy.read(jsonEncode({...good, key: value})), isNull, reason: '$key: $value');
+      }
+      for (final other in ['', '[]', '7', '"text"', 'null', 'PK\u0003\u0004']) {
+        expect(ProgressCopy.read(other), isNull);
+      }
+      // A setting that means nothing is left out. The rest is still good.
+      expect(ProgressCopy.read(jsonEncode({...good, 'settings': {'language': 'xx', 'theme': 'dark', 'icon': 'night', 'new': '1'}}))!.settings, {'theme': 'dark'});
+    });
+
     test('export holds everything, and delete leaves only the settings', () async {
       await learner().set('language', 'am');
       await learner().finishLesson('U01-1', {'W0001': true}, Duration.zero);

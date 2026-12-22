@@ -19,6 +19,9 @@ class PretendPhone extends Phone {
   Map<String, Object?>? widget;
   List<Reminder> reminders = [];
 
+  /// The last file that was shared, and the one that is picked next.
+  String? shared, file;
+
   bool _say(String what) {
     asked.add(what);
     return allows;
@@ -36,6 +39,14 @@ class PretendPhone extends Phone {
     _say('share $name');
   }
 
+  @override
+  Future<void> shareFile(String text, String name, Rect from) async {
+    shared = text;
+    _say('share $name');
+  }
+
+  @override
+  Future<String?> openText() async => file;
   @override
   Future<bool> savePicture(Uint8List png, String name) async => _say('save $name');
   @override

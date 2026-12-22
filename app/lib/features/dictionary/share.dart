@@ -7,12 +7,6 @@ import 'package:flutter/rendering.dart';
 import '../../core/parts.dart';
 import '../../core/phone.dart';
 
-/// Where a button is on the screen. An iPad opens its sharing menu there.
-Rect placeOf(BuildContext context) {
-  final box = context.findRenderObject()! as RenderBox;
-  return box.localToGlobal(Offset.zero) & box.size;
-}
-
 class ShareScreen extends ConsumerStatefulWidget {
   const ShareScreen(this.id, {super.key});
   final String id;

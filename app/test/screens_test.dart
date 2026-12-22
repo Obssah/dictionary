@@ -22,7 +22,7 @@ LearnerState learnerOfAWeek(Content content, Map<String, String> settings) {
 /// Every address in the app.
 List<String> places(Content content) => [
   '/welcome', '/learn', '/dictionary', '/practice', '/culture', '/me', '/journey', '/unit/U01', '/unit/U05', '/letters', '/lesson/U01-1', '/lesson/letters-ሀ', '/lesson/U01-dialogue', '/lesson/U05-test', //
-  '/topic/U03', '/word/W0001', for (final w in content.words.where((w) => content.verbs.containsKey(w.meaning('en'))).take(1)) '/word/${w.id}', '/sentence/S0001', '/alphabet', for (final l in content.letters.take(1)) '/letter/${l.id}', '/verbs', '/verb/0', '/grammar', '/review', '/review?from=saved', '/words', for (final n in content.kind('note').take(1)) '/note/${n.id}', '/proverbs', '/baskets', '/settings', '/speak/W0001', '/share/W0001', '/share/S0001', '/report/W0001', '/house', '/icon', '/widget', '/privacy', '/credits', '/word/none', '/nowhere',
+  '/topic/U03', '/word/W0001', for (final w in content.words.where((w) => content.verbs.containsKey(w.meaning('en'))).take(1)) '/word/${w.id}', '/sentence/S0001', '/alphabet', for (final l in content.letters.take(1)) '/letter/${l.id}', '/verbs', '/verb/0', '/grammar', '/review', '/review?from=saved', '/words', for (final n in content.kind('note').take(1)) '/note/${n.id}', '/proverbs', '/baskets', '/settings', '/speak/W0001', '/share/W0001', '/share/S0001', '/report/W0001', '/house', '/icon', '/widget', '/privacy', '/credits', '/help', '/word/none', '/nowhere',
 ];
 
 void main() {
@@ -213,6 +213,33 @@ void main() {
     await app.tap('Haqi');
     expect(app.state.cards, isEmpty);
     expect(app.state.language, 'om');
+  });
+
+  testWidgets('progress goes to another phone as a file', (tester) async {
+    final old = TestApp(tester, content, settings: const {'onboarded': '1', 'language': 'am'});
+    await old.open('/settings');
+    await old.container.read(learnerProvider.notifier).finishLesson('U01-1', {'W0001': true, 'W0002': true}, const Duration(minutes: 2));
+    await old.tap('የእድገቴን ቅጂ አስቀምጥ');
+    expect(old.phone.asked, contains('share harari-progress-2027-03-10.json'));
+
+    final fresh = TestApp(tester, content, size: const Size(320, 568), textScale: 2);
+    await fresh.open('/settings');
+    // None picked, then something else, then a no, then a yes.
+    await fresh.tap('Open a saved copy');
+    expect(find.byType(AlertDialog), findsNothing);
+    fresh.phone.file = 'a shopping list';
+    await fresh.tap('Open a saved copy');
+    expect(find.textContaining('Nothing was changed.'), findsOneWidget);
+    fresh.phone.file = old.phone.shared;
+    await fresh.tap('Open a saved copy');
+    expect(find.textContaining('Words: 2'), findsOneWidget);
+    expect(find.textContaining('Mar 10, 2027'), findsOneWidget);
+    await fresh.tap('Cancel');
+    expect(fresh.state.wordCount, 0);
+    await fresh.tap('Open a saved copy');
+    await fresh.tap('Use the copy');
+    expect([fresh.state.wordCount, fresh.state.finished.length], [2, old.state.finished.length]);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the reading hides when the learner wants it, and a tap shows it', (tester) async {

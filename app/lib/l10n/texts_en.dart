@@ -734,10 +734,28 @@ class TextsEn extends Texts {
   String get themeDark => 'Dark';
 
   @override
-  String get exportProgress => 'Copy my progress';
+  String get exportProgress => 'Save a copy of my progress';
 
   @override
-  String get exported => 'Copied. Paste it somewhere safe.';
+  String get bringBack => 'Open a saved copy';
+
+  @override
+  String get bringBackAsk => 'Use this copy?';
+
+  @override
+  String bringBackBody(String date, int words, int lessons) {
+    return 'Made on: $date\nWords: $words\nFinished lessons: $lessons\n\nIt replaces the progress on this phone.';
+  }
+
+  @override
+  String get bringBackYes => 'Use the copy';
+
+  @override
+  String get broughtBack => 'Your progress is back.';
+
+  @override
+  String get notACopy =>
+      'This file is not a whole copy of your progress, or a newer app made it. Nothing was changed.';
 
   @override
   String get deleteProgress => 'Delete my progress';
@@ -758,6 +776,69 @@ class TextsEn extends Texts {
   @override
   String contentVersion(String version) {
     return 'Content: $version';
+  }
+
+  @override
+  String get help => 'Help';
+
+  @override
+  String get helpLettersQ => 'I cannot read the Harari letters';
+
+  @override
+  String helpLettersA(String reading, String script) {
+    return 'You do not need to. Each word also has a Latin reading. In Settings, “$reading” is where you choose when to see it. To learn the letters, open “$script” on the Learn page.';
+  }
+
+  @override
+  String get helpSilentQ => 'I hear nothing';
+
+  @override
+  String get helpSilentA =>
+      'Turn up the volume of your phone. A loudspeaker with an × means that nobody has recorded this word yet.';
+
+  @override
+  String get helpQuietQ => 'I cannot listen or speak right now';
+
+  @override
+  String helpQuietA(String button, String listening, String speaking) {
+    return 'In a listening exercise, choose “$button”. To leave such exercises out for longer, turn off “$listening” or “$speaking” in Settings.';
+  }
+
+  @override
+  String get helpAgainQ => 'Why do old words come back?';
+
+  @override
+  String get helpAgainA =>
+      'So that you keep them. The app asks a word again just before you might forget it. Words you know well come back less and less often.';
+
+  @override
+  String get helpMissedQ => 'I missed a day';
+
+  @override
+  String get helpMissedA =>
+      'Your words and lessons stay. After six days of learning in a row, one missed day is a rest day, and your row goes on.';
+
+  @override
+  String get helpPhoneQ => 'I have a new phone';
+
+  @override
+  String helpPhoneA(String save, String open) {
+    return 'On the old phone, open Settings, choose “$save” and send the file to yourself. On the new phone, choose “$open” in Settings and pick that file.';
+  }
+
+  @override
+  String get helpReminderQ => 'The reminder does not come';
+
+  @override
+  String get helpReminderA =>
+      'Allow notifications for this app in your phone’s settings. To spare the battery, the reminder may come up to an hour late.';
+
+  @override
+  String get helpWrongQ => 'Something in the app is wrong';
+
+  @override
+  String helpWrongA(String report) {
+    return 'Please tell us. On the page of a word, choose “$report”.';
   }
 
   @override

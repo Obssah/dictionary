@@ -153,7 +153,7 @@ sequenceDiagram
 - Analytics are off until the learner says yes. We count events such as "lesson finished", never typed or spoken words.
 - Children may use the app, so check store rules and the laws of launch countries before release.
 - Packs are signed. Signing keys never enter this repository.
-- The learner can export or delete everything.
+- The learner can delete everything, or save it as a file and open that file on another phone. The file is checked in full before it replaces anything.
 
 **Later, with sync:** Supabase with row-level security. The review log only grows, so two phones can be joined without conflicts.
 
@@ -167,7 +167,9 @@ sequenceDiagram
 | Picture | Three scripts at 100% and 200% text, to catch broken Ethiopic |
 | Every screen | Small phone at 200% text in each language, phone, tablet; both themes; three languages; names for screen readers; contrast |
 | Browser | First run, lesson, search, sound, close and open again, no internet requests |
-| Phones | On GitHub's Android emulator, and on an iPhone simulator [when somebody starts it](decisions/0012-android-first.md): sound, microphone, reminders, icons. On Android also the widget on the home screen and a saved picture |
+| Random use | Four made-up people tap, type and go back without sense, and one learns for a year |
+| Size | 5,000 words open quickly and are found quickly |
+| Phones | On GitHub's Android emulators, one usual and one old and small, and on an iPhone simulator [when somebody starts it](decisions/0012-android-first.md): sound, microphone, reminders, icons. On Android also the widget on the home screen and a saved picture |
 | Damaged files | Half-copied content, a full phone, damaged progress, a withdrawn word: the app opens, and nothing is deleted |
 | Accessibility | Every text is marked with its language, lessons without hearing, without speaking, with a screen reader, and with less motion |
 | Last import | A filled workbook, and one with only a few words, become working apps |

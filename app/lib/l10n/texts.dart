@@ -1197,14 +1197,44 @@ abstract class Texts {
   /// No description provided for @exportProgress.
   ///
   /// In en, this message translates to:
-  /// **'Copy my progress'**
+  /// **'Save a copy of my progress'**
   String get exportProgress;
 
-  /// No description provided for @exported.
+  /// No description provided for @bringBack.
   ///
   /// In en, this message translates to:
-  /// **'Copied. Paste it somewhere safe.'**
-  String get exported;
+  /// **'Open a saved copy'**
+  String get bringBack;
+
+  /// No description provided for @bringBackAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this copy?'**
+  String get bringBackAsk;
+
+  /// No description provided for @bringBackBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Made on: {date}\nWords: {words}\nFinished lessons: {lessons}\n\nIt replaces the progress on this phone.'**
+  String bringBackBody(String date, int words, int lessons);
+
+  /// No description provided for @bringBackYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the copy'**
+  String get bringBackYes;
+
+  /// No description provided for @broughtBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress is back.'**
+  String get broughtBack;
+
+  /// No description provided for @notACopy.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a whole copy of your progress, or a newer app made it. Nothing was changed.'**
+  String get notACopy;
 
   /// No description provided for @deleteProgress.
   ///
@@ -1241,6 +1271,108 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Content: {version}'**
   String contentVersion(String version);
+
+  /// No description provided for @help.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get help;
+
+  /// No description provided for @helpLettersQ.
+  ///
+  /// In en, this message translates to:
+  /// **'I cannot read the Harari letters'**
+  String get helpLettersQ;
+
+  /// No description provided for @helpLettersA.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not need to. Each word also has a Latin reading. In Settings, “{reading}” is where you choose when to see it. To learn the letters, open “{script}” on the Learn page.'**
+  String helpLettersA(String reading, String script);
+
+  /// No description provided for @helpSilentQ.
+  ///
+  /// In en, this message translates to:
+  /// **'I hear nothing'**
+  String get helpSilentQ;
+
+  /// No description provided for @helpSilentA.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn up the volume of your phone. A loudspeaker with an × means that nobody has recorded this word yet.'**
+  String get helpSilentA;
+
+  /// No description provided for @helpQuietQ.
+  ///
+  /// In en, this message translates to:
+  /// **'I cannot listen or speak right now'**
+  String get helpQuietQ;
+
+  /// No description provided for @helpQuietA.
+  ///
+  /// In en, this message translates to:
+  /// **'In a listening exercise, choose “{button}”. To leave such exercises out for longer, turn off “{listening}” or “{speaking}” in Settings.'**
+  String helpQuietA(String button, String listening, String speaking);
+
+  /// No description provided for @helpAgainQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Why do old words come back?'**
+  String get helpAgainQ;
+
+  /// No description provided for @helpAgainA.
+  ///
+  /// In en, this message translates to:
+  /// **'So that you keep them. The app asks a word again just before you might forget it. Words you know well come back less and less often.'**
+  String get helpAgainA;
+
+  /// No description provided for @helpMissedQ.
+  ///
+  /// In en, this message translates to:
+  /// **'I missed a day'**
+  String get helpMissedQ;
+
+  /// No description provided for @helpMissedA.
+  ///
+  /// In en, this message translates to:
+  /// **'Your words and lessons stay. After six days of learning in a row, one missed day is a rest day, and your row goes on.'**
+  String get helpMissedA;
+
+  /// No description provided for @helpPhoneQ.
+  ///
+  /// In en, this message translates to:
+  /// **'I have a new phone'**
+  String get helpPhoneQ;
+
+  /// No description provided for @helpPhoneA.
+  ///
+  /// In en, this message translates to:
+  /// **'On the old phone, open Settings, choose “{save}” and send the file to yourself. On the new phone, choose “{open}” in Settings and pick that file.'**
+  String helpPhoneA(String save, String open);
+
+  /// No description provided for @helpReminderQ.
+  ///
+  /// In en, this message translates to:
+  /// **'The reminder does not come'**
+  String get helpReminderQ;
+
+  /// No description provided for @helpReminderA.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications for this app in your phone’s settings. To spare the battery, the reminder may come up to an hour late.'**
+  String get helpReminderA;
+
+  /// No description provided for @helpWrongQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Something in the app is wrong'**
+  String get helpWrongQ;
+
+  /// No description provided for @helpWrongA.
+  ///
+  /// In en, this message translates to:
+  /// **'Please tell us. On the page of a word, choose “{report}”.'**
+  String helpWrongA(String report);
 
   /// No description provided for @privacy.
   ///

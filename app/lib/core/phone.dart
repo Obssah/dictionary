@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:file_selector/file_selector.dart' show openFile;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -40,6 +41,22 @@ class Phone {
   Future<void> shareText(String text, Rect from) => SharePlus.instance.share(ShareParams(text: text, sharePositionOrigin: from));
   Future<void> sharePicture(Uint8List png, String name, Rect from) =>
       SharePlus.instance.share(ShareParams(files: [XFile.fromData(png, mimeType: 'image/png', name: '$name.png')], fileNameOverrides: ['$name.png'], sharePositionOrigin: from));
+
+  /// The learner chooses where the file goes: their email, a chat with themselves, their cloud.
+  Future<void> shareFile(String text, String name, Rect from) =>
+      SharePlus.instance.share(ShareParams(files: [XFile.fromData(utf8.encode(text), mimeType: 'application/json', name: name)], fileNameOverrides: [name], sharePositionOrigin: from));
+
+  /// The text of a file the learner picks. Null when they pick none, and empty when it cannot be read.
+  /// Any kind can be picked, because many apps forget what kind of file they were given.
+  Future<String?> openText() async {
+    try {
+      final file = await openFile();
+      if (file == null) return null;
+      return await file.length() > 20 << 20 ? '' : utf8.decode(await file.readAsBytes(), allowMalformed: true);
+    } on Exception {
+      return '';
+    }
+  }
 
   Future<bool> savePicture(Uint8List png, String name) async {
     try {
