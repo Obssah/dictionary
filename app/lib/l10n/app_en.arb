@@ -1,0 +1,389 @@
+{
+ "@@locale": "en",
+ "appName": "Harari Dictionary",
+ "continueLabel": "Continue",
+ "skip": "Skip",
+ "back": "Back",
+ "close": "Close",
+ "cancel": "Cancel",
+ "tryAgain": "Try again",
+ "check": "Check",
+ "sampleLetters": "Sample letters, not Harari",
+ "playSound": "Play sound",
+ "playSlowly": "Play slowly",
+ "noSound": "No recording yet",
+ "stepOf": "{n} of {total}",
+ "@stepOf": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "tabLearn": "Learn",
+ "tabDictionary": "Dictionary",
+ "tabPractice": "Practice",
+ "tabCulture": "Culture",
+ "tabMe": "Me",
+ "welcomeTitle": "Hear it, read it, speak it",
+ "welcomeBody": "A Harari dictionary where every word is a small lesson. Free, with no ads, and it works offline.",
+ "startLearning": "Start learning",
+ "lookUpFirst": "Look up a word first",
+ "languageTitle": "Which language should we explain in?",
+ "languageBody": "Meanings and menus use this language. You can change it later.",
+ "whyTitle": "Why are you learning Harari?",
+ "whyBody": "This stays on your phone.",
+ "whyFamily": "To speak with my family",
+ "whyLive": "I live in Harar or nearby",
+ "whyVisit": "I am visiting Harar",
+ "whySchool": "For school, work or research",
+ "whyLove": "I love languages",
+ "readTitle": "Can you read these letters?",
+ "readNotYet": "Not yet",
+ "readNotYetHint": "Always show the Latin reading",
+ "readLittle": "A little",
+ "readLittleHint": "Hide it for letters I have learned",
+ "readYes": "Yes, easily",
+ "readYesHint": "Hide the Latin reading",
+ "dailyGoal": "Daily goal",
+ "minutes": "{n} min",
+ "@minutes": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "createPlan": "Create my plan",
+ "lessonNumber": "Lesson {n}",
+ "@lessonNumber": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "aboutMinutes": "About {n} minutes",
+ "@aboutMinutes": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "startLesson": "Start lesson",
+ "continueLesson": "Continue",
+ "wordsToReview": "{n, plural, =1{1 word to review} other{{n} words to review}}",
+ "@wordsToReview": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "nothingToReview": "Nothing to review today",
+ "nothingToReviewHint": "Learned words come back here",
+ "wordOfDay": "Word of the day",
+ "yourJourney": "Your journey",
+ "unitsDone": "{n} of {total} units finished",
+ "@unitsDone": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "scriptTitle": "Script and sounds",
+ "scriptHint": "Learn the letters, one row at a time",
+ "daysInRow": "{n, plural, =1{1 day} other{{n} days}}",
+ "@daysInRow": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "allFinished": "You finished every lesson",
+ "allFinishedHint": "Keep your words fresh with reviews.",
+ "journeyTitle": "Jugol Journey",
+ "journeyBody": "Enter by a gate, cross the city, leave by the next.",
+ "unitTitle": "{unit, select, U01{Greetings at the gate} U02{The family house} U03{At the market} U04{Over coffee} U05{Around the city} U06{Time and days} U07{Body and feelings} U08{Nature and animals} U09{Daily life} U10{Describing things} other{{unit}}}",
+ "@unitTitle": {
+  "placeholders": {
+   "unit": {
+    "type": "String"
+   }
+  }
+ },
+ "unitAim": "{unit, select, U01{Greet, thank and say your name} U02{Introduce your family and home} U03{Ask a price and buy} U04{Offer, accept and refuse} U05{Ask the way} U06{Say when} U07{Say what is wrong} U08{Describe what you see} U09{Talk about your day} U10{Compare and connect ideas} other{}}",
+ "@unitAim": {
+  "placeholders": {
+   "unit": {
+    "type": "String"
+   }
+  }
+ },
+ "lessonsDone": "{n} of {total} lessons",
+ "@lessonsDone": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "complete": "Complete",
+ "finishBefore": "Finish the unit before this one, or take a short test to skip ahead.",
+ "takeTest": "Take the short test",
+ "testPassed": "You can skip this unit",
+ "testNotPassed": "Start with the first lesson",
+ "testResult": "{n} of {total} right at the first try.",
+ "@testResult": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "dialogueLesson": "Dialogue",
+ "newWords": "New words",
+ "newLetters": "A row of letters",
+ "readDialogue": "Read the conversation",
+ "whatMeans": "What does this mean?",
+ "whichWord": "Which one means this?",
+ "whatHear": "What do you hear?",
+ "whichSound": "How does this letter sound?",
+ "whichLetter": "Which letter sounds like this?",
+ "matchPairs": "Match the pairs",
+ "buildSentence": "Build this sentence",
+ "tapWords": "Tap the words in order",
+ "typeWord": "Write this in Harari",
+ "typeHear": "Type what you hear",
+ "typeHint": "Latin letters or Ethiopic. Both are accepted.",
+ "traceLetter": "Trace the letter",
+ "traceHint": "Follow the grey shape with your finger.",
+ "clear": "Clear",
+ "done": "Done",
+ "yourTurn": "Your turn to answer",
+ "answerRight": "That’s right",
+ "answerClose": "Accepted. The usual spelling is:",
+ "answerNotYet": "Not yet",
+ "theAnswerIs": "The answer is:",
+ "comesBack": "It comes back later in this lesson.",
+ "gotIt": "Got it",
+ "leaveTitle": "Leave this lesson?",
+ "leaveBody": "This lesson starts again next time. Your other progress is safe.",
+ "leave": "Leave",
+ "stay": "Stay",
+ "basketGrew": "{n, plural, =1{Your basket grew by 1 word} other{Your basket grew by {n} words}}",
+ "@basketGrew": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "lessonFinished": "Lesson finished",
+ "firstTry": "right at the first try",
+ "inARow": "in a row",
+ "comeBackTomorrow": "New words come back for review soon.",
+ "searchHint": "Search in any language",
+ "alphabet": "Alphabet",
+ "verbTables": "Verb tables",
+ "grammar": "Grammar",
+ "myWords": "My words",
+ "topics": "Topics",
+ "words": "Words",
+ "sentences": "Sentences",
+ "noMatch": "No match for “{typed}”",
+ "@noMatch": {
+  "placeholders": {
+   "typed": {
+    "type": "String"
+   }
+  }
+ },
+ "didYouMean": "Did you mean:",
+ "noMatchHelp": "You can search in Harari, English, Amharic or Afaan Oromo.",
+ "partOfSpeech": "{value, select, noun{Noun} verb{Verb} adjective{Adjective} adverb{Adverb} number{Number} phrase{Phrase} particle{Particle} conjunction{Conjunction} preposition{Preposition} other{{value}}}",
+ "@partOfSpeech": {
+  "placeholders": {
+   "value": {
+    "type": "String"
+   }
+  }
+ },
+ "tone": "{value, select, neutral{Neutral tone} informal{Informal} respectful{Respectful} religious{Religious} other{{value}}}",
+ "@tone": {
+  "placeholders": {
+   "value": {
+    "type": "String"
+   }
+  }
+ },
+ "gender": "{value, select, masculine{Masculine} feminine{Feminine} both{Masculine or feminine} other{}}",
+ "@gender": {
+  "placeholders": {
+   "value": {
+    "type": "String"
+   }
+  }
+ },
+ "addressedTo": "{value, select, a_man{Said to a man} a_woman{Said to a woman} an_elder{Said to an elder} a_child{Said to a child} a_group{Said to a group} other{Said to anyone}}",
+ "@addressedTo": {
+  "placeholders": {
+   "value": {
+    "type": "String"
+   }
+  }
+ },
+ "plural": "Plural",
+ "otherForms": "Other forms",
+ "examples": "Examples",
+ "wordByWord": "Word by word",
+ "literalMeaning": "Literally",
+ "saveWord": "Save word",
+ "removeWord": "Remove from saved",
+ "showReading": "Show the reading",
+ "notHere": "This is not in the app",
+ "tense": "{value, select, present{Present} past{Past} command{Command} other{{value}}}",
+ "@tense": {
+  "placeholders": {
+   "value": {
+    "type": "String"
+   }
+  }
+ },
+ "person": "{value, select, I{I} youman{you (to a man)} youwoman{you (to a woman)} youelder{you (to an elder)} yougroup{you (to a group)} he{he} she{she} we{we} they{they} other{{value}}}",
+ "@person": {
+  "placeholders": {
+   "value": {
+    "type": "String"
+   }
+  }
+ },
+ "notAdded": "Not added yet",
+ "alphabetBody": "Each row is a consonant. Each column changes its vowel.",
+ "itsForms": "All its forms",
+ "inAWord": "In a word",
+ "practiseRow": "Practise this row",
+ "grammarBody": "Examples from Harari speakers. A rule appears when reviewers agree on it.",
+ "startReview": "Start review",
+ "practiceTitle": "Practice",
+ "allDoneToday": "All done for today",
+ "finishLessonFirst": "Finish one lesson first. Its words come back here.",
+ "practiseSaved": "Practise saved words",
+ "practiseAny": "Practise words I know",
+ "showMeaning": "Show the meaning",
+ "howWell": "How well did you know it?",
+ "rateAgain": "Again",
+ "rateHard": "Hard",
+ "rateGood": "Good",
+ "rateEasy": "Easy",
+ "gapDays": "{n, plural, =1{1 day} other{{n} days}}",
+ "@gapDays": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "gapHours": "{n} h",
+ "@gapHours": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "reviewDone": "Review finished",
+ "wordsCount": "{n, plural, =1{1 word} other{{n} words}}",
+ "@wordsCount": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "filterAll": "All",
+ "filterReview": "To review",
+ "filterSaved": "Saved",
+ "emptyWords": "Words you learn or save appear here.",
+ "cultureTitle": "Harar, inside the walls",
+ "cultureBody": "Places, customs and stories behind the words.",
+ "waitingAdvisers": "Harari advisers will write this story.",
+ "source": "Source: {name}",
+ "@source": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "proverbs": "Proverbs",
+ "progressTitle": "Your progress",
+ "statWords": "words",
+ "statDays": "days in a row",
+ "statMonth": "min this month",
+ "thisWeek": "This week",
+ "goalLine": "Minutes each day. Your goal is {n}.",
+ "@goalLine": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "firstWeek": "Your first week starts today.",
+ "achievements": "Baskets",
+ "achievementsBody": "Every basket you finish stays on your wall.",
+ "badge": "{value, select, words{First ten words} hundred{A hundred words} week{Seven days} letters{The alphabet} unit{First gate} reviews{Fifty reviews remembered} other{}}",
+ "@badge": {
+  "placeholders": {
+   "value": {
+    "type": "String"
+   }
+  }
+ },
+ "settings": "Settings",
+ "savedHere": "Your progress is saved on this phone only.",
+ "explainIn": "Explain in",
+ "latinReading": "Latin reading",
+ "readingAlways": "Always shown",
+ "readingFades": "Fades as I learn",
+ "readingHidden": "Hidden, tap to show",
+ "showArabic": "Show Arabic script",
+ "theme": "Theme",
+ "themeSystem": "Same as phone",
+ "themeLight": "Light",
+ "themeDark": "Dark",
+ "exportProgress": "Copy my progress",
+ "exported": "Copied. Paste it somewhere safe.",
+ "deleteProgress": "Delete my progress",
+ "deleteAsk": "Delete all progress?",
+ "deleteBody": "Your words, reviews and finished lessons are removed from this phone. This cannot be undone.",
+ "delete": "Delete",
+ "about": "About",
+ "contentVersion": "Content: {version}",
+ "@contentVersion": {
+  "placeholders": {
+   "version": {
+    "type": "String"
+   }
+  }
+ },
+ "licences": "Licences",
+ "errorTitle": "The lessons did not open",
+ "errorBody": "Your progress is safe. Close the app and open it again. If this comes back, install the newest version."
+}

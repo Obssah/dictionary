@@ -1,0 +1,107 @@
+import 'dart:io';
+import 'dart:math';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:harari_dictionary/app.dart';
+import 'package:harari_dictionary/core/parts.dart';
+import 'package:harari_dictionary/data/user_database.dart';
+
+final day = DateTime(2027, 3, 10, 9);
+
+Future<Content> loadPack([String path = 'assets/content/content.sqlite']) => Content.load(NativeDatabase(File(path), enableMigrations: false));
+
+Future<void> loadFonts() async {
+  // Each test has a database of its own, on purpose.
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  for (final (family, file) in [('Onest', 'Onest'), ('Noto Sans', 'NotoSans'), ('Noto Sans Ethiopic', 'NotoSansEthiopic'), ('Noto Naskh Arabic', 'NotoNaskhArabic')]) {
+    await (FontLoader(family)..addFont(rootBundle.load('assets/fonts/$file.ttf'))).load();
+  }
+  await (FontLoader('packages/lucide_icons_flutter/Lucide')..addFont(rootBundle.load('packages/lucide_icons_flutter/assets/lucide.ttf'))).load();
+}
+
+/// The whole app on a phone screen, with its own empty database.
+class TestApp {
+  TestApp(this.tester, this.content, {this.settings = const {'onboarded': '1'}, this.size = const Size(390, 844), this.textScale = 1, this.seed});
+  final WidgetTester tester;
+  final Content content;
+  final Map<String, String> settings;
+  final Size size;
+  final double textScale;
+  final LearnerState? seed;
+  final db = UserDatabase(NativeDatabase.memory());
+  DateTime now = day;
+  late ProviderContainer container;
+
+  LearnerState get state => container.read(learnerProvider);
+
+  Future<void> open([String? at]) async {
+    tester.view
+      ..physicalSize = size * 2
+      ..devicePixelRatio = 2;
+    tester.platformDispatcher
+      ..textScaleFactorTestValue = textScale
+      ..accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    addTearDown(db.close);
+    container = ProviderContainer(overrides: [contentProvider.overrideWithValue(content), userDatabaseProvider.overrideWithValue(db), firstStateProvider.overrideWithValue(seed ?? LearnerState(settings: settings)), clockProvider.overrideWithValue(() => now)]);
+    addTearDown(container.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(container: container, child: HarariApp(key: UniqueKey(), at: at)));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tap(Object what) async {
+    final all = what is Finder ? what : find.text(what as String);
+    if (all.hitTestable().evaluate().isEmpty && all.evaluate().isNotEmpty) {
+      await tester.ensureVisible(all.first);
+      await tester.pumpAndSettle();
+    }
+    expect(all.hitTestable(), findsWidgets, reason: 'nothing to touch: $what');
+    await tester.tap(all.hitTestable().first);
+    await tester.pumpAndSettle();
+  }
+}
+
+/// Every text whose colour is too close to what is behind it. Flutter's own check reads the
+/// blurred edges of small letters as their colour, so this one asks the text for its colour.
+Future<List<String>> faintTexts(WidgetTester tester) async {
+  final view = tester.binding.renderViews.first, bounds = view.paintBounds;
+  final pixels = (await tester.runAsync(() async {
+    final image = await (view.debugLayer! as OffsetLayer).toImage(bounds);
+    final data = (await image.toByteData())!;
+    final size = (image.width, image.height);
+    image.dispose();
+    return (data, size);
+  }))!;
+  final (data, (width, height)) = pixels;
+  final faint = <String>[];
+  for (final element in find.byType(RichText).hitTestable().evaluate()) {
+    final text = element.renderObject! as RenderParagraph, colour = text.text.style?.color;
+    if (colour == null || colour.a < 1) continue;
+    final place = MatrixUtils.transformRect(text.getTransformTo(null), Offset.zero & text.size), scale = tester.view.devicePixelRatio;
+    final rect = Rect.fromLTRB(place.left * scale, place.top * scale, place.right * scale, place.bottom * scale);
+    final counts = <int, int>{};
+    for (var y = (rect.top).ceil(); y < min(rect.bottom, height); y += 2) {
+      for (var x = (rect.left).ceil(); x < min(rect.right, width); x += 2) {
+        if (x < 0 || y < 0) continue;
+        final rgba = data.getUint32((y * width + x) * 4);
+        counts[rgba] = (counts[rgba] ?? 0) + 1;
+      }
+    }
+    if (counts.isEmpty) continue;
+    counts.remove((colour.toARGB32() << 8 | 0xFF) & 0xFFFFFFFF);
+    if (counts.isEmpty) continue;
+    final behind = counts.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
+    final a = colour.computeLuminance(), b = Color(0xFF000000 | behind >> 8).computeLuminance(), ratio = (max(a, b) + .05) / (min(a, b) + .05);
+    final isIcon = element.findAncestorWidgetOfExactType<Icon>() != null, off = _isOff(element);
+    if (!off && ratio < (isIcon ? 3 : 4.5)) faint.add('${text.text.toPlainText()} ${ratio.toStringAsFixed(2)}');
+  }
+  return faint;
+}
+
+/// Buttons that cannot be used yet may be faint.
+bool _isOff(Element e) => e.findAncestorWidgetOfExactType<FilledButton>()?.onPressed == null && e.findAncestorWidgetOfExactType<FilledButton>() != null || e.findAncestorWidgetOfExactType<OutlinedButton>()?.onPressed == null && e.findAncestorWidgetOfExactType<OutlinedButton>() != null;

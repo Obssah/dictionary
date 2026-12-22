@@ -1,0 +1,154 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart' show Table, TableInfo, Value;
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fsrs/fsrs.dart' as fsrs;
+
+import 'content.dart';
+import 'user_database.dart';
+
+/// Filled in before the app starts. Tests give their own.
+final contentProvider = Provider<Content>((_) => throw UnimplementedError());
+final userDatabaseProvider = Provider<UserDatabase>((_) => throw UnimplementedError());
+final firstStateProvider = Provider<LearnerState>((_) => throw UnimplementedError());
+final clockProvider = Provider<DateTime Function()>((_) => DateTime.now);
+final learnerProvider = NotifierProvider<Learner, LearnerState>(Learner.new);
+
+enum Reading { always, fades, hidden }
+
+typedef CardKey = (String item, String skill);
+
+String dayKey(DateTime t) => '${t.year}-${'${t.month}'.padLeft(2, '0')}-${'${t.day}'.padLeft(2, '0')}';
+
+@immutable
+class LearnerState {
+  const LearnerState({this.cards = const {}, this.finished = const {}, this.days = const {}, this.saved = const {}, this.settings = const {}});
+  final Map<CardKey, fsrs.Card> cards;
+  final Set<String> finished, saved;
+  final Map<String, int> days;
+  final Map<String, String> settings;
+
+  bool get onboarded => settings['onboarded'] == '1';
+  String get language => settings['language'] ?? 'en';
+  String get theme => settings['theme'] ?? 'system';
+  Reading get reading => Reading.values.asNameMap()[settings['reading']] ?? Reading.always;
+  bool get arabic => settings['arabic'] == '1';
+  int get goalMinutes => int.tryParse(settings['goal'] ?? '') ?? 5;
+
+  /// A word is learned once it has been reviewed or met in a lesson.
+  int get wordCount => cards.keys.where((k) => k.$1.startsWith('W')).length;
+  List<CardKey> due(DateTime now) => [for (final e in cards.entries) if (!e.value.due.isAfter(now.toUtc())) e.key]..sort((a, b) => cards[a]!.due.compareTo(cards[b]!.due));
+
+  /// 0 for a new word, 1 for one that is remembered for three weeks or more. A forgotten word drops again.
+  double strength(String item) {
+    final stable = [for (final e in cards.entries) if (e.key.$1 == item) e.value.stability ?? 0];
+    return stable.isEmpty ? 0 : (stable.reduce((a, b) => a < b ? a : b) / 21).clamp(0, 1);
+  }
+
+  bool knowsLetter(int rune) => finished.contains('letters-${String.fromCharCode(rune & ~7)}');
+
+  /// Days in a row. One missed day in every seven is a free rest day.
+  int streak(DateTime today) {
+    var count = 0, sinceRest = 7;
+    var day = DateTime(today.year, today.month, today.day);
+    if (!days.containsKey(dayKey(day))) day = DateTime(day.year, day.month, day.day - 1);
+    while (true) {
+      if (days.containsKey(dayKey(day))) {
+        count++;
+        sinceRest++;
+      } else if (sinceRest >= 6 && count > 0 && days.containsKey(dayKey(DateTime(day.year, day.month, day.day - 1)))) {
+        sinceRest = 0;
+      } else {
+        return count;
+      }
+      day = DateTime(day.year, day.month, day.day - 1);
+    }
+  }
+
+  LearnerState copyWith({Map<CardKey, fsrs.Card>? cards, Set<String>? finished, Map<String, int>? days, Set<String>? saved, Map<String, String>? settings}) =>
+      LearnerState(cards: cards ?? this.cards, finished: finished ?? this.finished, days: days ?? this.days, saved: saved ?? this.saved, settings: settings ?? this.settings);
+
+  static Future<LearnerState> load(UserDatabase db) async => LearnerState(
+    cards: {for (final r in await db.select(db.cards).get()) (r.item, r.skill): fsrs.Card.fromMap(jsonDecode(r.state) as Map<String, dynamic>)},
+    finished: {for (final r in await db.select(db.lessonProgress).get()) r.lesson},
+    days: {for (final r in await db.select(db.activity).get()) r.day: r.seconds},
+    saved: {for (final r in await db.select(db.savedWords).get()) r.item},
+    settings: {for (final r in await db.select(db.settings).get()) r.key: r.value},
+  );
+}
+
+/// Every change goes to the screen and to the database at once, so nothing is lost if the app closes.
+class Learner extends Notifier<LearnerState> {
+  UserDatabase get _db => ref.read(userDatabaseProvider);
+  DateTime get _now => ref.read(clockProvider)();
+  static final scheduler = fsrs.Scheduler(maximumInterval: 180);
+
+  @override
+  LearnerState build() => ref.read(firstStateProvider);
+
+  Future<void> set(String key, String value) {
+    state = state.copyWith(settings: {...state.settings, key: value});
+    return _db.into(_db.settings).insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
+  }
+
+  Future<void> toggleSaved(String item) {
+    if (state.saved.contains(item)) {
+      state = state.copyWith(saved: {...state.saved}..remove(item));
+      return (_db.delete(_db.savedWords)..where((t) => t.item.equals(item))).go();
+    }
+    state = state.copyWith(saved: {...state.saved, item});
+    return _db.into(_db.savedWords).insertOnConflictUpdate(SavedWordsCompanion.insert(item: item, at: _now));
+  }
+
+  /// What a rating would do, without saving it: the time until the next review.
+  Duration nextGap(CardKey key, fsrs.Rating rating) => fsrs.Scheduler(maximumInterval: 180, enableFuzzing: false).reviewCard(_card(key), rating, reviewDateTime: _now.toUtc()).card.due.difference(_now.toUtc());
+
+  fsrs.Card _card(CardKey key) => state.cards[key] ?? fsrs.Card(cardId: int.parse(key.$1.substring(1)), due: _now.toUtc());
+
+  Future<void> rate(CardKey key, fsrs.Rating rating) async {
+    final now = _now, card = scheduler.reviewCard(_card(key), rating, reviewDateTime: now.toUtc()).card;
+    state = state.copyWith(cards: {...state.cards, key: card});
+    await _db.transaction(() async {
+      await _db.into(_db.cards).insertOnConflictUpdate(CardsCompanion.insert(item: key.$1, skill: key.$2, state: jsonEncode(card.toMap()), due: card.due));
+      await _db.into(_db.reviewLog).insert(ReviewLogCompanion.insert(id: const Value.absent(), item: key.$1, skill: key.$2, rating: rating.value, at: now));
+    });
+  }
+
+  Future<void> addTime(Duration spent) {
+    final day = dayKey(_now), seconds = (state.days[day] ?? 0) + spent.inSeconds.clamp(1, 1800);
+    state = state.copyWith(days: {...state.days, day: seconds});
+    return _db.into(_db.activity).insertOnConflictUpdate(ActivityCompanion.insert(day: day, seconds: seconds));
+  }
+
+  /// Saves a finished lesson. New words enter review with how well they went: true for right at the first try.
+  Future<void> finishLesson(String lesson, Map<String, bool> words, Duration spent) async {
+    state = state.copyWith(finished: {...state.finished, lesson});
+    await _db.into(_db.lessonProgress).insertOnConflictUpdate(LessonProgressCompanion.insert(lesson: lesson, finishedAt: _now));
+    for (final MapEntry(key: item, value: good) in words.entries) {
+      if (!state.cards.containsKey((item, 'read'))) await rate((item, 'read'), good ? fsrs.Rating.good : fsrs.Rating.again);
+    }
+    await addTime(spent);
+  }
+
+  Future<String> export() async => const JsonEncoder.withIndent(' ').convert({
+    'format': 1,
+    'exported': _now.toIso8601String(),
+    'settings': state.settings,
+    'finished': [...state.finished],
+    'saved': [...state.saved],
+    'days': state.days,
+    'cards': [for (final e in state.cards.entries) {'item': e.key.$1, 'skill': e.key.$2, 'state': e.value.toMap()}],
+    'reviews': [for (final r in await _db.select(_db.reviewLog).get()) {'item': r.item, 'skill': r.skill, 'rating': r.rating, 'at': r.at.toIso8601String()}],
+  });
+
+  /// Deletes everything except how the app looks and speaks.
+  Future<void> deleteProgress() async {
+    state = LearnerState(settings: state.settings);
+    await _db.transaction(() async {
+      for (final table in <TableInfo<Table, Object?>>[_db.cards, _db.reviewLog, _db.lessonProgress, _db.activity, _db.savedWords]) {
+        await _db.delete(table).go();
+      }
+    });
+  }
+}

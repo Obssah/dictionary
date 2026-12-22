@@ -1,0 +1,765 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'texts.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Oromo (`om`).
+class TextsOm extends Texts {
+  TextsOm([String locale = 'om']) : super(locale);
+
+  @override
+  String get appName => 'Galmee Jechoota Hararii';
+
+  @override
+  String get continueLabel => 'Itti fufi';
+
+  @override
+  String get skip => 'Irra darbi';
+
+  @override
+  String get back => 'Duubatti';
+
+  @override
+  String get close => 'Cufi';
+
+  @override
+  String get cancel => 'Dhiisi';
+
+  @override
+  String get tryAgain => 'Ammas yaali';
+
+  @override
+  String get check => 'Mirkaneessi';
+
+  @override
+  String get sampleLetters => 'Qubee fakkeenyaa, Afaan Hararii miti';
+
+  @override
+  String get playSound => 'Sagalee taphachiisi';
+
+  @override
+  String get playSlowly => 'Suuta taphachiisi';
+
+  @override
+  String get noSound => 'Ammaaf hin waraabamne';
+
+  @override
+  String stepOf(int n, int total) {
+    return '$total keessaa $n';
+  }
+
+  @override
+  String get tabLearn => 'Baradhu';
+
+  @override
+  String get tabDictionary => 'Galmee';
+
+  @override
+  String get tabPractice => 'Shaakali';
+
+  @override
+  String get tabCulture => 'Aadaa';
+
+  @override
+  String get tabMe => 'Ana';
+
+  @override
+  String get welcomeTitle => 'Dhaggeeffadhu, dubbisi, dubbadhu';
+
+  @override
+  String get welcomeBody =>
+      'Galmee jechoota Hararii kan jechi hundi barnoota xiqqaa itti ta\'e. Bilisa, beeksisa hin qabu, interneetii malees ni hojjeta.';
+
+  @override
+  String get startLearning => 'Barachuu jalqabi';
+
+  @override
+  String get lookUpFirst => 'Dura jecha barbaadi';
+
+  @override
+  String get languageTitle => 'Afaan kamiin haa ibsinu?';
+
+  @override
+  String get languageBody =>
+      'Hiikni fi baafanni afaan kanaan ta\'u. Booda jijjiiruu dandeessa.';
+
+  @override
+  String get whyTitle => 'Afaan Hararii maaliif baratta?';
+
+  @override
+  String get whyBody => 'Kun bilbila kee irra qofa taa\'a.';
+
+  @override
+  String get whyFamily => 'Maatii koo waliin dubbachuuf';
+
+  @override
+  String get whyLive => 'Harar yookaan naannoo ishee jiraadha';
+
+  @override
+  String get whyVisit => 'Harar daawwachuufan jira';
+
+  @override
+  String get whySchool => 'Barnootaaf, hojiif yookaan qorannoof';
+
+  @override
+  String get whyLove => 'Afaanota nan jaalladha';
+
+  @override
+  String get readTitle => 'Qubeewwan kana dubbisuu dandeessaa?';
+
+  @override
+  String get readNotYet => 'Ammaaf miti';
+
+  @override
+  String get readNotYetHint => 'Dubbisa Laatinii yeroo hunda agarsiisi';
+
+  @override
+  String get readLittle => 'Xiqqoo';
+
+  @override
+  String get readLittleHint => 'Qubee ani baradheef dhoksi';
+
+  @override
+  String get readYes => 'Eeyyee, salphaatti';
+
+  @override
+  String get readYesHint => 'Dubbisa Laatinii dhoksi';
+
+  @override
+  String get dailyGoal => 'Galma guyyaa';
+
+  @override
+  String minutes(int n) {
+    return 'Daqiiqaa $n';
+  }
+
+  @override
+  String get createPlan => 'Karoora koo qopheessi';
+
+  @override
+  String lessonNumber(int n) {
+    return 'Barnoota $n';
+  }
+
+  @override
+  String aboutMinutes(int n) {
+    return 'Gara daqiiqaa $n';
+  }
+
+  @override
+  String get startLesson => 'Barnoota jalqabi';
+
+  @override
+  String get continueLesson => 'Itti fufi';
+
+  @override
+  String wordsToReview(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Jechoota $n irra deebi\'amuu qaban',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nothingToReview => 'Har\'a wanti irra deebi\'amu hin jiru';
+
+  @override
+  String get nothingToReviewHint => 'Jechoonni ati baratte as deebi\'u';
+
+  @override
+  String get wordOfDay => 'Jecha guyyaa';
+
+  @override
+  String get yourJourney => 'Imala kee';
+
+  @override
+  String unitsDone(int n, int total) {
+    return 'Kutaa $total keessaa $n xumurameera';
+  }
+
+  @override
+  String get scriptTitle => 'Qubee fi sagalee';
+
+  @override
+  String get scriptHint => 'Qubee tarree tokko tokkoon baradhu';
+
+  @override
+  String daysInRow(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Guyyaa $n',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get allFinished => 'Barnoota hunda xumurteetta';
+
+  @override
+  String get allFinishedHint => 'Irra deebi\'uun jechoota kee yaadadhu.';
+
+  @override
+  String get journeyTitle => 'Imala Jugol';
+
+  @override
+  String get journeyBody =>
+      'Karra tokkoon seeni, magaalaa keessa darbi, isa itti aanuun ba\'i.';
+
+  @override
+  String unitTitle(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'U01': 'Nagaa karra irratti',
+      'U02': 'Mana maatii',
+      'U03': 'Gabaa irratti',
+      'U04': 'Buna irratti',
+      'U05': 'Magaalaa keessa',
+      'U06': 'Yeroo fi guyyoota',
+      'U07': 'Qaama fi miira',
+      'U08': 'Uumama fi bineensota',
+      'U09': 'Jireenya guyyaa guyyaa',
+      'U10': 'Wantoota ibsuu',
+      'other': '$unit',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String unitAim(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'U01': 'Nagaa gaafadhu, galateeffadhu, maqaa kee himi',
+      'U02': 'Maatii fi mana kee beeksisi',
+      'U03': 'Gatii gaafadhuutii biti',
+      'U04': 'Afeeri, fudhadhu, didi',
+      'U05': 'Karaa gaafadhu',
+      'U06': 'Yoom akka ta\'e himi',
+      'U07': 'Maaltu akka sitti dhaga\'ame himi',
+      'U08': 'Waan argite ibsi',
+      'U09': 'Waa\'ee guyyaa keetii dubbadhu',
+      'U10': 'Yaada wal bira qabi, walitti hidhi',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lessonsDone(int n, int total) {
+    return 'Barnoota $total keessaa $n';
+  }
+
+  @override
+  String get complete => 'Xumurameera';
+
+  @override
+  String get finishBefore =>
+      'Kutaa kana dura jiru xumuri, yookaan irra darbuuf qormaata gabaabaa fudhadhu.';
+
+  @override
+  String get takeTest => 'Qormaata gabaabaa fudhadhu';
+
+  @override
+  String get testPassed => 'Kutaa kana irra darbuu dandeessa';
+
+  @override
+  String get testNotPassed => 'Barnoota jalqabaa irraa jalqabi';
+
+  @override
+  String testResult(int n, int total) {
+    return '$total keessaa $n yaalii jalqabaan sirrii.';
+  }
+
+  @override
+  String get dialogueLesson => 'Marii';
+
+  @override
+  String get newWords => 'Jechoota haaraa';
+
+  @override
+  String get newLetters => 'Tarree qubee';
+
+  @override
+  String get readDialogue => 'Marii kana dubbisi';
+
+  @override
+  String get whatMeans => 'Kun maal jechuudha?';
+
+  @override
+  String get whichWord => 'Kana kan jedhu kami?';
+
+  @override
+  String get whatHear => 'Maal dhageessa?';
+
+  @override
+  String get whichSound => 'Qubeen kun akkamitti dubbifama?';
+
+  @override
+  String get whichLetter => 'Qubeen akkas dubbifamu kami?';
+
+  @override
+  String get matchPairs => 'Walitti firoomsi';
+
+  @override
+  String get buildSentence => 'Hima kana ijaari';
+
+  @override
+  String get tapWords => 'Jechoota tartiibaan tuqi';
+
+  @override
+  String get typeWord => 'Kana Afaan Harariitiin barreessi';
+
+  @override
+  String get typeHear => 'Waan dhageessu barreessi';
+
+  @override
+  String get typeHint =>
+      'Qubee Laatinii yookaan Itoophiyaa. Lamaanuu ni fudhatamu.';
+
+  @override
+  String get traceLetter => 'Qubee irra deemii barreessi';
+
+  @override
+  String get traceHint => 'Boca daalachaa quba keetiin hordofi.';
+
+  @override
+  String get clear => 'Haqi';
+
+  @override
+  String get done => 'Xumureera';
+
+  @override
+  String get yourTurn => 'Deebisuun dabaree keeti';
+
+  @override
+  String get answerRight => 'Sirriidha';
+
+  @override
+  String get answerClose => 'Fudhatameera. Barreeffamni barame:';
+
+  @override
+  String get answerNotYet => 'Ammaaf miti';
+
+  @override
+  String get theAnswerIs => 'Deebiin isaa:';
+
+  @override
+  String get comesBack => 'Barnoota kana keessatti ni deebi\'a.';
+
+  @override
+  String get gotIt => 'Naa galeera';
+
+  @override
+  String get leaveTitle => 'Barnoota kana ni dhiistaa?';
+
+  @override
+  String get leaveBody =>
+      'Barnootni kun yeroo itti aanu irra deebi\'ee jalqaba. Guddinni kee kaan ni olkaa\'ama.';
+
+  @override
+  String get leave => 'Ba\'i';
+
+  @override
+  String get stay => 'Turi';
+
+  @override
+  String basketGrew(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Guuboon kee jechoota ${n}n guddate',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lessonFinished => 'Barnootni xumurameera';
+
+  @override
+  String get firstTry => 'yaalii jalqabaan sirrii';
+
+  @override
+  String get inARow => 'walitti aansee';
+
+  @override
+  String get comeBackTomorrow =>
+      'Jechoonni haaraan dhiyootti irra deebi\'amuuf dhufu.';
+
+  @override
+  String get searchHint => 'Afaan kamiinuu barbaadi';
+
+  @override
+  String get alphabet => 'Qubee';
+
+  @override
+  String get verbTables => 'Gabatee gochimaa';
+
+  @override
+  String get grammar => 'Seerluga';
+
+  @override
+  String get myWords => 'Jechoota koo';
+
+  @override
+  String get topics => 'Mata dureewwan';
+
+  @override
+  String get words => 'Jechoota';
+
+  @override
+  String get sentences => 'Himoota';
+
+  @override
+  String noMatch(String typed) {
+    return '“$typed” hin argamne';
+  }
+
+  @override
+  String get didYouMean => 'Kana jechuu keetii?';
+
+  @override
+  String get noMatchHelp =>
+      'Hararii, Ingiliffaa, Amaariffaa yookaan Afaan Oromootiin barbaaduu dandeessa.';
+
+  @override
+  String partOfSpeech(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'noun': 'Maqaa',
+      'verb': 'Gochima',
+      'adjective': 'Maqibsa',
+      'adverb': 'Xumibsa',
+      'number': 'Lakkoofsa',
+      'phrase': 'Gaalee',
+      'particle': 'Maxxantuu',
+      'conjunction': 'Walqabsiistuu',
+      'preposition': 'Durduubee',
+      'other': '$value',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tone(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'neutral': 'Haala idilee',
+      'informal': 'Kan firaa',
+      'respectful': 'Kan kabajaa',
+      'religious': 'Kan amantii',
+      'other': '$value',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String gender(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'masculine': 'Dhiira',
+      'feminine': 'Dubartii',
+      'both': 'Dhiira yookaan dubartii',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String addressedTo(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'a_man': 'Dhiiraan kan jedhamu',
+      'a_woman': 'Dubartiin kan jedhamu',
+      'an_elder': 'Jaarsaan kan jedhamu',
+      'a_child': 'Mucaan kan jedhamu',
+      'a_group': 'Garee namaatiin kan jedhamu',
+      'other': 'Nama hundaan kan jedhamu',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get plural => 'Danuu';
+
+  @override
+  String get otherForms => 'Bifa biroo';
+
+  @override
+  String get examples => 'Fakkeenyota';
+
+  @override
+  String get wordByWord => 'Jecha jechaan';
+
+  @override
+  String get literalMeaning => 'Kallattiin';
+
+  @override
+  String get saveWord => 'Jecha olkaa\'i';
+
+  @override
+  String get removeWord => 'Kan olkaa\'ame keessaa baasi';
+
+  @override
+  String get showReading => 'Dubbisa agarsiisi';
+
+  @override
+  String get notHere => 'Kun appicha keessa hin jiru';
+
+  @override
+  String tense(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'present': 'Ammee',
+      'past': 'Darbee',
+      'command': 'Ajaja',
+      'other': '$value',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String person(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'I': 'ani',
+      'youman': 'ati (dhiira)',
+      'youwoman': 'ati (dubartii)',
+      'youelder': 'isin (kabajaa)',
+      'yougroup': 'isin (garee)',
+      'he': 'inni',
+      'she': 'isheen',
+      'we': 'nuti',
+      'they': 'isaan',
+      'other': '$value',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get notAdded => 'Ammaaf hin dabalamne';
+
+  @override
+  String get alphabetBody =>
+      'Tarreen hundi dubbifamaadha. Utubaan hundi dubbachiiftuu jijjiira.';
+
+  @override
+  String get itsForms => 'Bifa isaa hunda';
+
+  @override
+  String get inAWord => 'Jecha keessatti';
+
+  @override
+  String get practiseRow => 'Tarree kana shaakali';
+
+  @override
+  String get grammarBody =>
+      'Fakkeenyota dubbattoota Hararii irraa. Seerri kan mul\'atu yeroo madaaltonni walii galanidha.';
+
+  @override
+  String get startReview => 'Irra deebii jalqabi';
+
+  @override
+  String get practiceTitle => 'Shaakala';
+
+  @override
+  String get allDoneToday => 'Kan har\'aa xumurteetta';
+
+  @override
+  String get finishLessonFirst =>
+      'Dura barnoota tokko xumuri. Jechoonni isaa as deebi\'u.';
+
+  @override
+  String get practiseSaved => 'Kan olkaa\'aman shaakali';
+
+  @override
+  String get practiseAny => 'Jechoota ani beeku shaakali';
+
+  @override
+  String get showMeaning => 'Hiika agarsiisi';
+
+  @override
+  String get howWell => 'Hammam beekta turte?';
+
+  @override
+  String get rateAgain => 'Irra deebi\'i';
+
+  @override
+  String get rateHard => 'Ulfaataa';
+
+  @override
+  String get rateGood => 'Gaarii';
+
+  @override
+  String get rateEasy => 'Salphaa';
+
+  @override
+  String gapDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Guyyaa $n',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gapHours(int n) {
+    return 'Sa\'aatii $n';
+  }
+
+  @override
+  String get reviewDone => 'Irra deebiin xumurameera';
+
+  @override
+  String wordsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Jechoota $n',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterAll => 'Hunda';
+
+  @override
+  String get filterReview => 'Irra deebi\'amu';
+
+  @override
+  String get filterSaved => 'Olkaa\'aman';
+
+  @override
+  String get emptyWords =>
+      'Jechoonni ati barattu yookaan olkaa\'attu as mul\'atu.';
+
+  @override
+  String get cultureTitle => 'Harar, dallaa keessa';
+
+  @override
+  String get cultureBody => 'Bakkeewwan, aadaa fi seenaa jechoota duuba jiran.';
+
+  @override
+  String get waitingAdvisers => 'Seenaa kana gorsitoota Hararitu barreessa.';
+
+  @override
+  String source(String name) {
+    return 'Madda: $name';
+  }
+
+  @override
+  String get proverbs => 'Mammaaksa';
+
+  @override
+  String get progressTitle => 'Guddina kee';
+
+  @override
+  String get statWords => 'jechoota';
+
+  @override
+  String get statDays => 'guyyaa walitti aansee';
+
+  @override
+  String get statMonth => 'daqiiqaa ji\'a kana';
+
+  @override
+  String get thisWeek => 'Torban kana';
+
+  @override
+  String goalLine(int n) {
+    return 'Daqiiqaa guyyaa guyyaa. Galmi kee $n dha.';
+  }
+
+  @override
+  String get firstWeek => 'Torbeen kee jalqabaa har\'a jalqaba.';
+
+  @override
+  String get achievements => 'Guuboowwan';
+
+  @override
+  String get achievementsBody =>
+      'Guuboon ati xumurte hundi dhaaba kee irra tura.';
+
+  @override
+  String badge(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'words': 'Jechoota kudhan jalqabaa',
+      'hundred': 'Jechoota dhibba',
+      'week': 'Guyyoota torba',
+      'letters': 'Qubee',
+      'unit': 'Karra jalqabaa',
+      'reviews': 'Yaadannoo shantama',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get settings => 'Qindaa\'ina';
+
+  @override
+  String get savedHere => 'Guddinni kee bilbila kana irra qofa olkaa\'ama.';
+
+  @override
+  String get explainIn => 'Afaan ibsaa';
+
+  @override
+  String get latinReading => 'Dubbisa Laatinii';
+
+  @override
+  String get readingAlways => 'Yeroo hunda mul\'ata';
+
+  @override
+  String get readingFades => 'Yeroon baradhu ni bada';
+
+  @override
+  String get readingHidden => 'Dhokataa, arguuf tuqi';
+
+  @override
+  String get showArabic => 'Qubee Arabaa agarsiisi';
+
+  @override
+  String get theme => 'Bifa';
+
+  @override
+  String get themeSystem => 'Akka bilbilaa';
+
+  @override
+  String get themeLight => 'Ifa';
+
+  @override
+  String get themeDark => 'Dukkana';
+
+  @override
+  String get exportProgress => 'Guddina koo garagalchi';
+
+  @override
+  String get exported => 'Garagalfameera. Bakka nagaa qabutti maxxansi.';
+
+  @override
+  String get deleteProgress => 'Guddina koo haqi';
+
+  @override
+  String get deleteAsk => 'Guddinni hundi haa haqamuu?';
+
+  @override
+  String get deleteBody =>
+      'Jechoonni, irra deebiin fi barnoonni xumurte bilbila kana irraa haqamu. Deebisuun hin danda\'amu.';
+
+  @override
+  String get delete => 'Haqi';
+
+  @override
+  String get about => 'Waa\'ee';
+
+  @override
+  String contentVersion(String version) {
+    return 'Qabiyyee: $version';
+  }
+
+  @override
+  String get licences => 'Hayyamoota';
+
+  @override
+  String get errorTitle => 'Barnoonni hin banamne';
+
+  @override
+  String get errorBody =>
+      'Guddinni kee nagaadha. Appicha cufiitii deebisii bani. Yoo itti fufe, isa haaraa fe\'i.';
+}

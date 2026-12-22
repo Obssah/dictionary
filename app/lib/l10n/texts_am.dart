@@ -1,0 +1,753 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'texts.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Amharic (`am`).
+class TextsAm extends Texts {
+  TextsAm([String locale = 'am']) : super(locale);
+
+  @override
+  String get appName => 'የሐረሪ መዝገበ ቃላት';
+
+  @override
+  String get continueLabel => 'ቀጥል';
+
+  @override
+  String get skip => 'እለፍ';
+
+  @override
+  String get back => 'ተመለስ';
+
+  @override
+  String get close => 'ዝጋ';
+
+  @override
+  String get cancel => 'ተው';
+
+  @override
+  String get tryAgain => 'እንደገና ሞክር';
+
+  @override
+  String get check => 'አረጋግጥ';
+
+  @override
+  String get sampleLetters => 'የናሙና ፊደላት እንጂ ሐረሪ አይደሉም';
+
+  @override
+  String get playSound => 'ድምፅ አጫውት';
+
+  @override
+  String get playSlowly => 'በቀስታ አጫውት';
+
+  @override
+  String get noSound => 'ገና አልተቀዳም';
+
+  @override
+  String stepOf(int n, int total) {
+    return 'ከ$total $n';
+  }
+
+  @override
+  String get tabLearn => 'ተማር';
+
+  @override
+  String get tabDictionary => 'መዝገበ ቃላት';
+
+  @override
+  String get tabPractice => 'ተለማመድ';
+
+  @override
+  String get tabCulture => 'ባህል';
+
+  @override
+  String get tabMe => 'እኔ';
+
+  @override
+  String get welcomeTitle => 'ስማው፣ አንብበው፣ ተናገረው';
+
+  @override
+  String get welcomeBody =>
+      'እያንዳንዱ ቃል ትንሽ ትምህርት የሆነበት የሐረሪ መዝገበ ቃላት። ነፃ ነው፣ ማስታወቂያ የለውም፣ ያለ ኢንተርኔትም ይሠራል።';
+
+  @override
+  String get startLearning => 'መማር ጀምር';
+
+  @override
+  String get lookUpFirst => 'መጀመሪያ ቃል ፈልግ';
+
+  @override
+  String get languageTitle => 'በየትኛው ቋንቋ እናስረዳ?';
+
+  @override
+  String get languageBody => 'ትርጉሞችና ምናሌዎች በዚህ ቋንቋ ይሆናሉ። በኋላ መቀየር ይቻላል።';
+
+  @override
+  String get whyTitle => 'ሐረሪን ለምን ትማራለህ?';
+
+  @override
+  String get whyBody => 'ይህ በስልክህ ላይ ብቻ ይቀመጣል።';
+
+  @override
+  String get whyFamily => 'ከቤተሰቤ ጋር ለመነጋገር';
+
+  @override
+  String get whyLive => 'ሐረር ወይም አቅራቢያው እኖራለሁ';
+
+  @override
+  String get whyVisit => 'ሐረርን ልጎበኝ ነው';
+
+  @override
+  String get whySchool => 'ለትምህርት፣ ለሥራ ወይም ለጥናት';
+
+  @override
+  String get whyLove => 'ቋንቋዎችን እወዳለሁ';
+
+  @override
+  String get readTitle => 'እነዚህን ፊደላት ማንበብ ትችላለህ?';
+
+  @override
+  String get readNotYet => 'ገና አልችልም';
+
+  @override
+  String get readNotYetHint => 'የላቲን ንባቡን ሁልጊዜ አሳይ';
+
+  @override
+  String get readLittle => 'ትንሽ';
+
+  @override
+  String get readLittleHint => 'ለተማርኳቸው ፊደላት ደብቀው';
+
+  @override
+  String get readYes => 'አዎ፣ በቀላሉ';
+
+  @override
+  String get readYesHint => 'የላቲን ንባቡን ደብቅ';
+
+  @override
+  String get dailyGoal => 'የዕለት ግብ';
+
+  @override
+  String minutes(int n) {
+    return '$n ደቂቃ';
+  }
+
+  @override
+  String get createPlan => 'ዕቅዴን አዘጋጅ';
+
+  @override
+  String lessonNumber(int n) {
+    return 'ትምህርት $n';
+  }
+
+  @override
+  String aboutMinutes(int n) {
+    return 'ወደ $n ደቂቃ';
+  }
+
+  @override
+  String get startLesson => 'ትምህርት ጀምር';
+
+  @override
+  String get continueLesson => 'ቀጥል';
+
+  @override
+  String wordsToReview(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n የሚከለሱ ቃላት',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nothingToReview => 'ዛሬ የሚከለስ የለም';
+
+  @override
+  String get nothingToReviewHint => 'የተማርካቸው ቃላት እዚህ ይመለሳሉ';
+
+  @override
+  String get wordOfDay => 'የዕለቱ ቃል';
+
+  @override
+  String get yourJourney => 'ጉዞህ';
+
+  @override
+  String unitsDone(int n, int total) {
+    return 'ከ$total ክፍሎች $n ተጠናቀቁ';
+  }
+
+  @override
+  String get scriptTitle => 'ፊደላትና ድምፆች';
+
+  @override
+  String get scriptHint => 'ፊደላትን አንድ ረድፍ በአንድ ጊዜ ተማር';
+
+  @override
+  String daysInRow(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ቀናት',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get allFinished => 'ሁሉንም ትምህርቶች ጨርሰሃል';
+
+  @override
+  String get allFinishedHint => 'ቃላቱን በክለሳ አትርሳቸው።';
+
+  @override
+  String get journeyTitle => 'የጁገል ጉዞ';
+
+  @override
+  String get journeyBody => 'በአንድ በር ግባ፣ ከተማውን አቋርጥ፣ በሚቀጥለው ውጣ።';
+
+  @override
+  String unitTitle(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'U01': 'ሰላምታ በበሩ',
+      'U02': 'የቤተሰብ ቤት',
+      'U03': 'ገበያ ላይ',
+      'U04': 'ቡና ላይ',
+      'U05': 'በከተማው ውስጥ',
+      'U06': 'ሰዓትና ቀናት',
+      'U07': 'አካልና ስሜት',
+      'U08': 'ተፈጥሮና እንስሳት',
+      'U09': 'የዕለት ተዕለት ኑሮ',
+      'U10': 'ነገሮችን መግለጽ',
+      'other': '$unit',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String unitAim(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'U01': 'ሰላምታ ስጥ፣ አመስግን፣ ስምህን ተናገር',
+      'U02': 'ቤተሰብህንና ቤትህን አስተዋውቅ',
+      'U03': 'ዋጋ ጠይቅና ግዛ',
+      'U04': 'ጋብዝ፣ ተቀበል፣ እምቢ በል',
+      'U05': 'መንገድ ጠይቅ',
+      'U06': 'መቼ እንደሆነ ተናገር',
+      'U07': 'ምን እንደተሰማህ ተናገር',
+      'U08': 'ያየኸውን ግለጽ',
+      'U09': 'ስለ ቀንህ ተናገር',
+      'U10': 'ሐሳቦችን አነጻጽርና አገናኝ',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lessonsDone(int n, int total) {
+    return 'ከ$total ትምህርቶች $n';
+  }
+
+  @override
+  String get complete => 'ተጠናቋል';
+
+  @override
+  String get finishBefore => 'ከዚህ በፊት ያለውን ክፍል ጨርስ፣ ወይም ለመዝለል አጭር ፈተና ውሰድ።';
+
+  @override
+  String get takeTest => 'አጭሩን ፈተና ውሰድ';
+
+  @override
+  String get testPassed => 'ይህን ክፍል መዝለል ትችላለህ';
+
+  @override
+  String get testNotPassed => 'ከመጀመሪያው ትምህርት ጀምር';
+
+  @override
+  String testResult(int n, int total) {
+    return 'ከ$total $n በመጀመሪያ ሙከራ ትክክል።';
+  }
+
+  @override
+  String get dialogueLesson => 'ውይይት';
+
+  @override
+  String get newWords => 'አዲስ ቃላት';
+
+  @override
+  String get newLetters => 'የፊደላት ረድፍ';
+
+  @override
+  String get readDialogue => 'ውይይቱን አንብብ';
+
+  @override
+  String get whatMeans => 'ይህ ምን ማለት ነው?';
+
+  @override
+  String get whichWord => 'ይህን የሚለው የትኛው ነው?';
+
+  @override
+  String get whatHear => 'ምን ትሰማለህ?';
+
+  @override
+  String get whichSound => 'ይህ ፊደል እንዴት ይነበባል?';
+
+  @override
+  String get whichLetter => 'እንዲህ የሚነበበው የትኛው ፊደል ነው?';
+
+  @override
+  String get matchPairs => 'ጥንዶችን አዛምድ';
+
+  @override
+  String get buildSentence => 'ይህን ዓረፍተ ነገር ገንባ';
+
+  @override
+  String get tapWords => 'ቃላቱን በቅደም ተከተል ንካ';
+
+  @override
+  String get typeWord => 'ይህን በሐረሪ ጻፍ';
+
+  @override
+  String get typeHear => 'የምትሰማውን ጻፍ';
+
+  @override
+  String get typeHint => 'የላቲን ወይም የኢትዮጵያ ፊደላት። ሁለቱም ይቀበላሉ።';
+
+  @override
+  String get traceLetter => 'ፊደሉን ተከትለህ ጻፍ';
+
+  @override
+  String get traceHint => 'ግራጫውን ቅርጽ በጣትህ ተከተል።';
+
+  @override
+  String get clear => 'አጥፋ';
+
+  @override
+  String get done => 'ጨርሻለሁ';
+
+  @override
+  String get yourTurn => 'መልስ የመስጠት ተራህ ነው';
+
+  @override
+  String get answerRight => 'ትክክል ነው';
+
+  @override
+  String get answerClose => 'ተቀብሏል። የተለመደው አጻጻፍ፦';
+
+  @override
+  String get answerNotYet => 'ገና ነው';
+
+  @override
+  String get theAnswerIs => 'መልሱ፦';
+
+  @override
+  String get comesBack => 'በዚህ ትምህርት ውስጥ ይመለሳል።';
+
+  @override
+  String get gotIt => 'ገባኝ';
+
+  @override
+  String get leaveTitle => 'ከዚህ ትምህርት ትወጣለህ?';
+
+  @override
+  String get leaveBody => 'ይህ ትምህርት በሚቀጥለው ጊዜ እንደገና ይጀምራል። ሌላው እድገትህ ተቀምጧል።';
+
+  @override
+  String get leave => 'ውጣ';
+
+  @override
+  String get stay => 'ቆይ';
+
+  @override
+  String basketGrew(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'መሶብህ በ$n ቃላት አደገ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lessonFinished => 'ትምህርቱ ተጠናቀቀ';
+
+  @override
+  String get firstTry => 'በመጀመሪያ ሙከራ ትክክል';
+
+  @override
+  String get inARow => 'በተከታታይ';
+
+  @override
+  String get comeBackTomorrow => 'አዲስ ቃላት በቅርቡ ለክለሳ ይመለሳሉ።';
+
+  @override
+  String get searchHint => 'በማንኛውም ቋንቋ ፈልግ';
+
+  @override
+  String get alphabet => 'ፊደላት';
+
+  @override
+  String get verbTables => 'የግስ ሠንጠረዦች';
+
+  @override
+  String get grammar => 'ሰዋስው';
+
+  @override
+  String get myWords => 'ቃላቴ';
+
+  @override
+  String get topics => 'ርዕሶች';
+
+  @override
+  String get words => 'ቃላት';
+
+  @override
+  String get sentences => 'ዓረፍተ ነገሮች';
+
+  @override
+  String noMatch(String typed) {
+    return '“$typed” አልተገኘም';
+  }
+
+  @override
+  String get didYouMean => 'ይህን ማለትህ ነው?';
+
+  @override
+  String get noMatchHelp => 'በሐረሪ፣ በእንግሊዝኛ፣ በአማርኛ ወይም በኦሮምኛ መፈለግ ትችላለህ።';
+
+  @override
+  String partOfSpeech(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'noun': 'ስም',
+      'verb': 'ግስ',
+      'adjective': 'ቅጽል',
+      'adverb': 'ተውሳከ ግስ',
+      'number': 'ቁጥር',
+      'phrase': 'ሐረግ',
+      'particle': 'ቃል ክፍል',
+      'conjunction': 'መስተጻምር',
+      'preposition': 'መስተዋድድ',
+      'other': '$value',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tone(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'neutral': 'መደበኛ አነጋገር',
+      'informal': 'የቅርብ አነጋገር',
+      'respectful': 'የአክብሮት',
+      'religious': 'ሃይማኖታዊ',
+      'other': '$value',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String gender(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'masculine': 'ተባዕታይ',
+      'feminine': 'አንስታይ',
+      'both': 'ተባዕታይ ወይም አንስታይ',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String addressedTo(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'a_man': 'ለወንድ የሚባል',
+      'a_woman': 'ለሴት የሚባል',
+      'an_elder': 'ለታላቅ ሰው የሚባል',
+      'a_child': 'ለልጅ የሚባል',
+      'a_group': 'ለብዙ ሰዎች የሚባል',
+      'other': 'ለማንኛውም ሰው የሚባል',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get plural => 'ብዙ ቁጥር';
+
+  @override
+  String get otherForms => 'ሌሎች ቅርጾች';
+
+  @override
+  String get examples => 'ምሳሌዎች';
+
+  @override
+  String get wordByWord => 'ቃል በቃል';
+
+  @override
+  String get literalMeaning => 'በቀጥታ ትርጉሙ';
+
+  @override
+  String get saveWord => 'ቃሉን አስቀምጥ';
+
+  @override
+  String get removeWord => 'ከተቀመጡት አውጣ';
+
+  @override
+  String get showReading => 'ንባቡን አሳይ';
+
+  @override
+  String get notHere => 'ይህ በመተግበሪያው ውስጥ የለም';
+
+  @override
+  String tense(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'present': 'የአሁን',
+      'past': 'ያለፈ',
+      'command': 'ትእዛዝ',
+      'other': '$value',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String person(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'I': 'እኔ',
+      'youman': 'አንተ',
+      'youwoman': 'አንቺ',
+      'youelder': 'እርስዎ',
+      'yougroup': 'እናንተ',
+      'he': 'እሱ',
+      'she': 'እሷ',
+      'we': 'እኛ',
+      'they': 'እነሱ',
+      'other': '$value',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get notAdded => 'ገና አልተጨመረም';
+
+  @override
+  String get alphabetBody => 'እያንዳንዱ ረድፍ ተነባቢ ነው። እያንዳንዱ ዓምድ አናባቢውን ይቀይራል።';
+
+  @override
+  String get itsForms => 'ሁሉም ቅርጾቹ';
+
+  @override
+  String get inAWord => 'በቃል ውስጥ';
+
+  @override
+  String get practiseRow => 'ይህን ረድፍ ተለማመድ';
+
+  @override
+  String get grammarBody => 'ከሐረሪ ተናጋሪዎች የተገኙ ምሳሌዎች። ገምጋሚዎች ሲስማሙ ደንቡ ይታያል።';
+
+  @override
+  String get startReview => 'ክለሳ ጀምር';
+
+  @override
+  String get practiceTitle => 'ልምምድ';
+
+  @override
+  String get allDoneToday => 'ለዛሬ ጨርሰሃል';
+
+  @override
+  String get finishLessonFirst => 'መጀመሪያ አንድ ትምህርት ጨርስ። ቃላቱ እዚህ ይመለሳሉ።';
+
+  @override
+  String get practiseSaved => 'የተቀመጡትን ተለማመድ';
+
+  @override
+  String get practiseAny => 'የማውቃቸውን ተለማመድ';
+
+  @override
+  String get showMeaning => 'ትርጉሙን አሳይ';
+
+  @override
+  String get howWell => 'ምን ያህል አወቅኸው?';
+
+  @override
+  String get rateAgain => 'እንደገና';
+
+  @override
+  String get rateHard => 'ከባድ';
+
+  @override
+  String get rateGood => 'ጥሩ';
+
+  @override
+  String get rateEasy => 'ቀላል';
+
+  @override
+  String gapDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ቀን',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gapHours(int n) {
+    return '$n ሰዓት';
+  }
+
+  @override
+  String get reviewDone => 'ክለሳው ተጠናቀቀ';
+
+  @override
+  String wordsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ቃላት',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterAll => 'ሁሉም';
+
+  @override
+  String get filterReview => 'የሚከለሱ';
+
+  @override
+  String get filterSaved => 'የተቀመጡ';
+
+  @override
+  String get emptyWords => 'የምትማራቸው ወይም የምታስቀምጣቸው ቃላት እዚህ ይታያሉ።';
+
+  @override
+  String get cultureTitle => 'ሐረር፣ ከግንቡ ውስጥ';
+
+  @override
+  String get cultureBody => 'ከቃላቱ ጀርባ ያሉ ቦታዎች፣ ልማዶችና ታሪኮች።';
+
+  @override
+  String get waitingAdvisers => 'ይህን ታሪክ የሐረሪ አማካሪዎች ይጽፉታል።';
+
+  @override
+  String source(String name) {
+    return 'ምንጭ፦ $name';
+  }
+
+  @override
+  String get proverbs => 'ምሳሌያዊ አነጋገሮች';
+
+  @override
+  String get progressTitle => 'እድገትህ';
+
+  @override
+  String get statWords => 'ቃላት';
+
+  @override
+  String get statDays => 'ቀናት በተከታታይ';
+
+  @override
+  String get statMonth => 'ደቂቃ በዚህ ወር';
+
+  @override
+  String get thisWeek => 'በዚህ ሳምንት';
+
+  @override
+  String goalLine(int n) {
+    return 'በቀን ደቂቃዎች። ግብህ $n ነው።';
+  }
+
+  @override
+  String get firstWeek => 'የመጀመሪያ ሳምንትህ ዛሬ ይጀምራል።';
+
+  @override
+  String get achievements => 'መሶቦች';
+
+  @override
+  String get achievementsBody => 'የጨረስከው መሶብ ሁሉ በግድግዳህ ላይ ይቆያል።';
+
+  @override
+  String badge(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'words': 'የመጀመሪያ አሥር ቃላት',
+      'hundred': 'መቶ ቃላት',
+      'week': 'ሰባት ቀናት',
+      'letters': 'ፊደላት',
+      'unit': 'የመጀመሪያው በር',
+      'reviews': 'ሃምሳ ቃላት ታወሱ',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get settings => 'ቅንብሮች';
+
+  @override
+  String get savedHere => 'እድገትህ በዚህ ስልክ ላይ ብቻ ይቀመጣል።';
+
+  @override
+  String get explainIn => 'የማስረጃ ቋንቋ';
+
+  @override
+  String get latinReading => 'የላቲን ንባብ';
+
+  @override
+  String get readingAlways => 'ሁልጊዜ ይታያል';
+
+  @override
+  String get readingFades => 'ስማር እየደበዘዘ ይሄዳል';
+
+  @override
+  String get readingHidden => 'የተደበቀ፣ ለማየት ንካ';
+
+  @override
+  String get showArabic => 'የዓረብኛ ፊደል አሳይ';
+
+  @override
+  String get theme => 'ገጽታ';
+
+  @override
+  String get themeSystem => 'እንደ ስልኩ';
+
+  @override
+  String get themeLight => 'ብሩህ';
+
+  @override
+  String get themeDark => 'ጨለማ';
+
+  @override
+  String get exportProgress => 'እድገቴን ቅዳ';
+
+  @override
+  String get exported => 'ተቀድቷል። ደህና ቦታ ላይ ለጥፈው።';
+
+  @override
+  String get deleteProgress => 'እድገቴን ሰርዝ';
+
+  @override
+  String get deleteAsk => 'ሁሉም እድገት ይሰረዝ?';
+
+  @override
+  String get deleteBody =>
+      'ቃላትህ፣ ክለሳዎችህና የጨረስካቸው ትምህርቶች ከዚህ ስልክ ይወገዳሉ። መመለስ አይቻልም።';
+
+  @override
+  String get delete => 'ሰርዝ';
+
+  @override
+  String get about => 'ስለ መተግበሪያው';
+
+  @override
+  String contentVersion(String version) {
+    return 'ይዘት፦ $version';
+  }
+
+  @override
+  String get licences => 'ፈቃዶች';
+
+  @override
+  String get errorTitle => 'ትምህርቶቹ አልተከፈቱም';
+
+  @override
+  String get errorBody =>
+      'እድገትህ ደህና ነው። መተግበሪያውን ዘግተህ እንደገና ክፈት። ከተደገመ አዲሱን ስሪት ጫን።';
+}

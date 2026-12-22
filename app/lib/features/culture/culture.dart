@@ -1,0 +1,83 @@
+import '../../core/parts.dart';
+
+/// The text of a note: written by an adviser, or a fact with its source. Null while neither exists.
+(String, String)? noteText(Item note) {
+  final written = note.detail('your_note'), source = note.detail('your_source');
+  if (written != null) return (written, source ?? note.detail('reviewer') ?? '');
+  final known = note.detail('what_we_know') ?? '';
+  // Only facts from UNESCO are shown. "Reported" ones wait for an adviser.
+  if (!known.startsWith('UNESCO: ')) return null;
+  final fact = known.substring(8);
+  return ('${fact[0].toUpperCase()}${fact.substring(1)}.', 'UNESCO');
+}
+
+class CultureScreen extends ConsumerWidget {
+  const CultureScreen({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t, content = ref.watch(contentProvider), notes = content.kind('note');
+    final ready = [for (final n in notes) if (noteText(n) != null) n], waiting = [for (final n in notes) if (noteText(n) == null) n];
+    return AppPage(
+      area: Area.culture,
+      back: false,
+      title: t.cultureTitle,
+      wall: Text(t.cultureBody),
+      children: [
+        for (final n in ready) LineRow(icon: LucideIcons.landmark, title: n.detail('title')!, hint: t.source(noteText(n)!.$2), onTap: () => context.push('/note/${n.id}')),
+        for (final n in waiting) LineRow(icon: LucideIcons.hourglass, title: n.detail('title')!, hint: t.waitingAdvisers),
+        LineRow(icon: LucideIcons.quote, title: t.proverbs, hint: content.kind('proverb').isEmpty ? t.waitingAdvisers : null, last: true, onTap: content.kind('proverb').isEmpty ? null : () => context.push('/proverbs')),
+      ],
+    );
+  }
+}
+
+class NoteScreen extends ConsumerWidget {
+  const NoteScreen(this.id, {super.key});
+  final String id;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final note = ref.watch(contentProvider).items[id], text = note == null ? null : noteText(note);
+    if (text == null) return const NotFound(area: Area.culture);
+    final words = note!.detail('harari_words_to_teach');
+    return AppPage(
+      area: Area.culture,
+      title: '',
+      wall: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 16,
+        children: [
+          Builder(
+            builder: (context) {
+              final a = context.lookOf(Area.culture).a;
+              return Row(spacing: 8, children: [for (var i = 0; i < 5; i++) Gate(size: 44, colour: a.on, inside: a.wall)]);
+            },
+          ),
+          Text(note.detail('title')!, style: Type.display),
+        ],
+      ),
+      children: [Text(text.$1, style: context.type.titleMedium), const SizedBox(height: 12), Text(context.t.source(text.$2), style: context.type.bodySmall), if (words != null) Padding(padding: const EdgeInsets.only(top: 20), child: Note(tint: true, child: Text(words)))],
+    );
+  }
+}
+
+class ProverbsScreen extends ConsumerWidget {
+  const ProverbsScreen({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => AppPage(
+    area: Area.culture,
+    title: context.t.proverbs,
+    children: [
+      for (final p in ref.watch(contentProvider).kind('proverb'))
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Note(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 6,
+              children: [Row(children: [Expanded(child: Harari(p, size: 22)), SoundButton(p)]), for (final key in ['literal_meaning', 'what_it_teaches', 'when_to_say_it']) if (p.detail(key) case final text?) Text(text)],
+            ),
+          ),
+        ),
+    ],
+  );
+}
