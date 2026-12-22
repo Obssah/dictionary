@@ -33,10 +33,12 @@ jobs:
           git push -qf "https://x-access-token:$GH_TOKEN@github.com/$REPO.git" gh-pages
       - name: The live page opens
         run: |
-          if ! gh api "repos/$REPO/pages" >/dev/null 2>&1; then
-            echo "::warning::GitHub Pages is off. Settings, Pages, Deploy from a branch, gh-pages, Save."
+          if ! answer=$(gh api "repos/$REPO/pages" --jq '{status, build_type, source, html_url}' 2>&1); then
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://obssah.github.io/dictionary/screens/")
+            echo "::warning::GitHub Pages is off. Settings, Pages, Deploy from a branch, gh-pages, Save. GitHub says: $answer. The address answers $code."
             exit 0
           fi
+          echo "$answer"
           gh api -X POST "repos/$REPO/pages/builds" || true
           for i in 1 2 3 4 5 6 7 8 9; do
             curl -fsS "https://obssah.github.io/dictionary/screens/" | grep "Harari Dictionary prototype" && exit 0
