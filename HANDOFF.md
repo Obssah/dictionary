@@ -56,7 +56,7 @@ Harari for 30 words and 10 sentences, reviewed, approved and recorded in two voi
 **Done when:** all 40 rows are `approved` and a pack builds without problems.
 
 ### 4. Test the prototype
-Use the [test script](docs/04-ux-ui.md#usability-test-script) with five people from each main audience, and write results in the [test sheet](docs/assets/usability-test-sheet.csv). The prototype works in a phone browser, but it has no web address yet.
+Use the [test script](docs/04-ux-ui.md#usability-test-script) with five people from each main audience, and write results in the [test sheet](docs/assets/usability-test-sheet.csv). Testers open the [prototype](https://obssah.github.io/dictionary/) on their phones.
 
 **Done when:** problems seen by two or more people are fixed in the screens.
 

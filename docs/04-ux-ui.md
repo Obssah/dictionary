@@ -249,7 +249,7 @@ Use short sentences, everyday words and “you”. Say what happened, then what 
 
 ## Usability test script
 
-**Who:** five people from each main audience. **How long:** 30 minutes. **What:** the prototype on a phone. Write results in the [test sheet](assets/usability-test-sheet.csv).
+**Who:** five people from each main audience. **How long:** 30 minutes. **What:** the [prototype](https://obssah.github.io/dictionary/) on a phone. Write results in the [test sheet](assets/usability-test-sheet.csv).
 
 Sounds do not play in the prototype. Finding and tapping the button counts as success.
 

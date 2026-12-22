@@ -29,7 +29,7 @@ The app is for the international community, Harari families in the diaspora, and
 1. [HANDOFF.md](HANDOFF.md): what is done, what is next, and what the owner must decide.
 2. [docs/00-master-plan.md](docs/00-master-plan.md): the full blueprint.
 3. [Workbook guide](content/templates/HOW-TO-FILL.md): how to add Harari words.
-4. [Prototype and design files](design/README.md): open `design/screens/index.html` in a browser.
+4. [Try the prototype](https://obssah.github.io/dictionary/) on a phone or computer. The [design files](design/README.md) are in this repository.
 
 | Document | About |
 |---|---|
