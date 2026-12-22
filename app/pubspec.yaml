@@ -1,0 +1,53 @@
+name: harari_dictionary
+description: "Learn the Harari language: a dictionary where every word is a small lesson."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  cupertino_ui: ^1.1.8
+  drift: ^2.36.0
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  fsrs: ^2.0.1
+  go_router: ^18.2.1
+  intl: ^0.20.3
+  just_audio: ^0.10.6
+  lucide_icons_flutter: ^4.0.5
+  material_ui: ^1.14.0
+  path: ^1.9.1
+  path_provider: ^2.1.7
+  sqlite3: ^3.9.3
+  typed_data: ^1.4.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.36.0
+  build_runner: ^2.17.2
+
+flutter:
+  generate: true
+  uses-material-design: true
+  assets:
+    - assets/content/
+    - assets/content/audio/
+    - assets/fonts/OFL-onest.txt
+    - assets/fonts/OFL-notosans.txt
+    - assets/fonts/OFL-notosansethiopic.txt
+    - assets/fonts/OFL-notonaskharabic.txt
+  fonts:
+    - family: Onest
+      fonts: [{asset: assets/fonts/Onest.ttf}]
+    - family: Noto Sans
+      fonts: [{asset: assets/fonts/NotoSans.ttf}]
+    - family: Noto Sans Ethiopic
+      fonts: [{asset: assets/fonts/NotoSansEthiopic.ttf}]
+    - family: Noto Naskh Arabic
+      fonts: [{asset: assets/fonts/NotoNaskhArabic.ttf}]
