@@ -30,6 +30,15 @@ class OromoMaterialLocalizations extends MaterialLocalizationEn {
   String get backButtonTooltip => 'Duubatti';
   @override
   List<String> get narrowWeekdays => const ['D', 'W', 'K', 'R', 'K', 'J', 'S'];
+
+  /// From Sunday to Saturday.
+  static const weekdays = ['Dilbata', 'Wiixata', 'Kibxata', 'Roobii', 'Kamiisa', 'Jimaata', 'Sanbata'];
+
+  // The month as a number, day first. English names of months would stand here otherwise.
+  @override
+  String formatShortDate(DateTime date) => '${date.day}/${date.month}/${date.year}';
+  @override
+  String formatMediumDate(DateTime date) => '${weekdays[date.weekday % 7]}, ${date.day}/${date.month}';
 }
 
 class OromoDelegate extends LocalizationsDelegate<MaterialLocalizations> {

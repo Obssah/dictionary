@@ -224,12 +224,13 @@ class Readers(unittest.TestCase):
         self.assertEqual(sum(map(len, readers.apply(self.root / "content/readers/amharic.xlsx", self.root, self.book)[0].values())), 0)
 
     def test_apostrophes_and_the_calendar_in_afaan_oromo(self):
-        readers.apply(self.fill("afaan-oromo", {"flutter/okButtonLabel": "a'b", "flutter/narrowWeekdays": "a b c d e f g", "phone/widget_name": "x'y"}), self.root, self.book)
+        readers.apply(self.fill("afaan-oromo", {"flutter/okButtonLabel": "a'b", "flutter/narrowWeekdays": "a b c d e f g", "flutter/weekdays": "aa b c d e f g", "phone/widget_name": "x'y"}), self.root, self.book)
         files = self.files()
         self.assertIn(r"okButtonLabel => 'a\'b';", files["app/lib/core/oromo.dart"].decode())
         self.assertIn("const ['a', 'b', 'c', 'd', 'e', 'f', 'g']", files["app/lib/core/oromo.dart"].decode())
         now = {r.id: r.draft for r in readers.current(self.root, self.book, "afaan_oromo")[readers.APP]}
         self.assertEqual((now["flutter/okButtonLabel"], now["phone/widget_name"]), ("a'b", "x'y"))
+        self.assertEqual((now["flutter/narrowWeekdays"], now["flutter/weekdays"]), ("a b c d e f g", "aa b c d e f g"))
         self.assertIn(r">x\'y<", files["app/android/app/src/main/res/values-om/strings.xml"].decode())
 
     def test_meanings_are_approved_when_both_languages_are_read(self):

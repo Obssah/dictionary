@@ -61,6 +61,13 @@ def unphone(text): return html.unescape(text).replace("\\'", "'")
 def undart(text): return re.sub(r"\\(.)", r"\1", text)
 
 
+# The days of the week that Flutter does not have in Afaan Oromo.
+DAYS = [
+    ("narrowWeekdays", "Calendar: first letters, Sunday first", "S M T W T F S"),
+    ("weekdays", "Your progress, for a screen reader: Sunday first", "Sunday Monday Tuesday Wednesday Thursday Friday Saturday"),
+]
+
+
 class App:
     """The texts of the app in one language, wherever they are written."""
 
@@ -95,8 +102,9 @@ class App:
             dart = self.dart.read_text("utf-8")
             for name, english in (("okButtonLabel", "OK"), ("closeButtonLabel", "Close"), ("cancelButtonLabel", "Cancel"), ("backButtonTooltip", "Back")):
                 yield Row(f"flutter/{name}", "In many places", english, undart(re.search(rf"{name} => '(.*?)';", dart)[1]))
-            days = re.search(r"narrowWeekdays => const \[(.*?)\]", dart)[1]
-            yield Row("flutter/narrowWeekdays", "Calendar: first letters, Sunday first", "S M T W T F S", " ".join(re.findall(r"'(.*?)'", days)))
+            for name, where, english in DAYS:
+                days = re.search(rf"{name} (?:=> const|=) \[(.*?)\]", dart)[1]
+                yield Row(f"flutter/{name}", where, english, " ".join(re.findall(r"'(.*?)'", days)))
 
     def put(self, changes):
         dart = self.dart.read_text("utf-8") if self.dart else ""
@@ -111,7 +119,7 @@ class App:
             elif place == "store": (self.store / f"{name}.txt").write_text(text + "\n", "utf-8")
             elif place == "flutter":
                 quote = lambda v: "'" + v.replace("\\", "\\\\").replace("'", "\\'") + "'"
-                if name == "narrowWeekdays": dart = re.sub(r"narrowWeekdays => const \[.*?\]", lambda _: f"narrowWeekdays => const [{', '.join(map(quote, text.split()))}]", dart)
+                if name in [d[0] for d in DAYS]: dart = re.sub(rf"({name} (?:=> const|=) )\[.*?\]", lambda m: f"{m[1]}[{', '.join(map(quote, text.split()))}]", dart)
                 else: dart = re.sub(rf"{name} => '.*?';", lambda _: f"{name} => {quote(text)};", dart)
             elif name:
                 head, found = branches(self.own[place])
@@ -208,7 +216,7 @@ def apply(path, root=ROOT, workbook=TEMPLATE):
             if marks(text) != marks(english): problems.append(f"{at}: must keep {' '.join(marks(english)) or 'out curly brackets'}")
             elif re.sub(r"\{\w+\}", "", text).count("{") or re.sub(r"\{\w+\}", "", text).count("}"): problems.append(f"{at}: has a curly bracket too many")
             elif language == "amharic" and not re.search("[\u1200-\u137f]", text): problems.append(f"{at}: has no Ethiopic letters")
-            elif key == "flutter/narrowWeekdays" and len(text.split()) != 7: problems.append(f"{at}: needs seven letters with spaces between them")
+            elif key in [f"flutter/{d[0]}" for d in DAYS] and len(text.split()) != 7: problems.append(f"{at}: needs seven days with spaces between them")
             elif len(text) > LONGEST.get(key, 9999): problems.append(f"{at}: is {len(text)} characters long. {LONGEST[key]} is the most")
             else: changes[sheet][key] = text
     if problems: raise ValueError("\n".join(problems))

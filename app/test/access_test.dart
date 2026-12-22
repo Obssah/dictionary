@@ -164,6 +164,9 @@ void main() {
 
     String all(List<SemanticsData> page) => page.map((d) => d.label.replaceAll('\n', ' ')).join('; ');
     expect(all(await open('/me')), allOf(contains('4 min this month'), contains(': 4 min;')));
+    // In Afaan Oromo too, which Flutter does not know.
+    await TestApp(tester, content, seed: LearnerState(settings: const {'onboarded': '1', 'language': 'om'}, days: {dayKey(day): 240})).open('/me');
+    expect(all(heard()), allOf(contains('Roobii, 10/3: '), isNot(contains('Mar'))));
     final unit = (await open('/unit/U01')).where((d) => d.label.contains('Lesson ') && !d.label.startsWith('Continue')).toList();
     expect([for (final row in unit) row.label.contains('Complete')], [true, true, false, false, false, false]);
     handle.dispose();
