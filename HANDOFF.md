@@ -45,7 +45,7 @@ Read this first if you are picking up the project. The full blueprint is in [doc
 The owner decided to [finish the app first and add the Harari last](docs/decisions/0011-app-first-harari-last.md). Tasks 1 and 2 need no Harari speaker.
 
 ### 1. Try the app
-Ten people use the app on their own phones. Everything for it is ready: [Try the app](docs/try-the-app.md) says how to get the file, what to ask and where to write results.
+At least 12 people use the app on their own phones. Google later asks for [12 testers](store/README.md#start-early-12-testers-for-14-days-), so ask the same people to stay. Everything for it is ready: [Try the app](docs/try-the-app.md) says how to get the file, what to ask and where to write results.
 
 **Done when:** problems seen by two or more people are fixed, it has run on a low-cost Android phone, and the [trials table](docs/research/trials.md) has those results.
 
@@ -72,7 +72,7 @@ Unit 1 first, all the way into the app, before the other units. It will show wha
 **Done when:** a tester looks up and hears a Unit 1 word without internet, and the app no longer says "Sample letters".
 
 ### 6. Release
-Store accounts, the owner's signing keys, privacy page, support address. With an address, reports can go there instead of the public page on GitHub. For iPhone, later: on Apple's site, the app and its widget both need the App Group `group.com.obssah.harariDictionary`. See the [roadmap](docs/08-roadmap.md#launch).
+Texts, pictures, answers and the steps for the signing key are [ready](store/README.md). The owner still needs a store account, a signing key and a support address. With an address, reports can go there instead of the public page on GitHub. For iPhone, later: on Apple's site, the app and its widget both need the App Group `group.com.obssah.harariDictionary`. See the [roadmap](docs/08-roadmap.md#launch).
 
 ## Open questions for the project owner
 

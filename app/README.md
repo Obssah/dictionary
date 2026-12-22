@@ -43,5 +43,6 @@ Follow [Into the app](../docs/07-content-pipeline.md#into-the-app). No code chan
 | `lib/data/user_database.g.dart` | `dart run build_runner build` |
 | `lib/l10n/texts*.dart` | `flutter gen-l10n`, from the `.arb` files |
 | App icons, and the drawings for Android's widget and reminders | `node app/tool/icons.mjs` |
+| Pictures for the store | `flutter test tool/store_pictures.dart` |
 | `web/sqlite3.wasm` | [sqlite3.dart releases](https://github.com/simolus3/sqlite3.dart/releases), same version as in `pubspec.lock` |
 | `web/drift_worker.js` | `dart compile js -O2` on `web/drift_worker.dart` from the drift package |

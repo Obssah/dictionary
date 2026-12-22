@@ -1,8 +1,13 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// The owner's key for the store. The file is never in the repository; store/README.md says how to make it.
+val storeKey = Properties().apply { rootProject.file("key.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }
 
 android {
     namespace = "com.obssah.harari_dictionary"
@@ -31,11 +36,19 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (!storeKey.isEmpty) create("store") {
+            storeFile = file(storeKey.getProperty("storeFile"))
+            storePassword = storeKey.getProperty("storePassword")
+            keyAlias = storeKey.getProperty("keyAlias")
+            keyPassword = storeKey.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the owner's key, a test key is used. A store refuses that, and test phones accept it.
+            signingConfig = signingConfigs.getByName(if (storeKey.isEmpty) "debug" else "store")
         }
     }
 }

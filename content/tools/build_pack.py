@@ -3,7 +3,7 @@
 Make a signing key once, and keep it out of every repository:
     python3 content/tools/build_pack.py --new-key ~/harari-pack.key
 Build:
-    python3 content/tools/build_pack.py workbook.xlsx --key ~/harari-pack.key --version 2027.03.1 --out packs/ [--audio recordings/]
+    python3 content/tools/build_pack.py workbook.xlsx --key ~/harari-pack.key --version 2027.03.1 --out packs/ [--audio recordings/] [--credits credits.txt]
 Build a pack of stand-in letters, for making the app before the Harari exists. No key is needed:
     python3 content/tools/build_pack.py --sample app/assets/content
 Put a finished pack into the app, in place of the stand-in letters. It is checked first:
@@ -50,14 +50,23 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build(workbook, key, version, out, recordings=None):
+def read_credits(path):
+    """Names to thank, one on each line, as written on the consent forms. Lines that start with # are notes."""
+    lines = [l.strip() for l in Path(path).read_text("utf-8-sig").splitlines()]
+    names = [l for l in lines if l and not l.startswith("#")]
+    # Only names belong here, so a phone number or an address is a mistake.
+    if bad := [n for n in names if "@" in n or len(re.findall(r"\d", n)) > 4]: raise SystemExit("The credits are shown to everyone. Remove contact details from: " + "; ".join(bad))
+    return names
+
+
+def build(workbook, key, version, out, recordings=None, credits=None):
     if not re.fullmatch(r"\d{4}\.\d{2}\.\d+", version): raise SystemExit("The version should look like 2027.03.1")
     problems, _, approved = validate.check(workbook)
     if problems: raise SystemExit("Fix these first:\n" + "\n".join(problems[:50]))
     if not approved: raise SystemExit("No approved rows, so there is nothing to publish.")
     folder = Path(out) / version
     if folder.exists(): raise SystemExit(f"{folder} exists already. Published versions never change; use a new number.")
-    sounds = {}
+    names, sounds = read_credits(credits) if credits else [], {}
     if recordings:
         files, problems = audio.collect(recordings)
         for f in files: sounds.setdefault(f.name[:5], []).append(f)
@@ -66,7 +75,7 @@ def build(workbook, key, version, out, recordings=None):
     work = Path(out) / f".{version}.unfinished"
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
-    count = write_content(work, workbook, version, sounds)
+    count = write_content(work, workbook, version, sounds, credits=names)
     files = [{"path": p.relative_to(work).as_posix(), "size": p.stat().st_size, "sha256": sha(p)} for p in sorted(work.rglob("*")) if p.is_file()]
     manifest = json.dumps({"format": 1, "version": version, "items": count, "files": files}, indent=1).encode()
     (work / "manifest.json").write_bytes(manifest)
@@ -83,10 +92,10 @@ def build_sample(folder):
     return write_content(folder, validate.OUT / "harari-content-template.xlsx", "sample", {}, stand_in.Sample())
 
 
-def write_content(work, workbook, version, sounds, sample=None):
+def write_content(work, workbook, version, sounds, sample=None, credits=()):
     db = sqlite3.connect(work / "content.sqlite")
     db.executescript(SCHEMA)
-    db.executemany("INSERT INTO meta VALUES (?,?)", [("version", version), ("sample", str(int(sample is not None)))])
+    db.executemany("INSERT INTO meta VALUES (?,?)", [("version", version), ("sample", str(int(sample is not None))), ("credits", "\n".join(credits))])
     db.executemany("INSERT INTO unit VALUES (?,?,?)", [(u, i, t) for i, (u, t) in enumerate(drafts.UNITS, 1)])
     wb = load_workbook(workbook, read_only=True)
     count = 0
@@ -159,7 +168,7 @@ def new_key(path):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description="Build or check a content pack.")
     p.add_argument("workbook", nargs="?")
-    for name in ("--key", "--version", "--out", "--audio", "--new-key", "--check", "--public-key", "--sample", "--install", "--app"): p.add_argument(name)
+    for name in ("--key", "--version", "--out", "--audio", "--new-key", "--check", "--public-key", "--sample", "--install", "--app", "--credits"): p.add_argument(name)
     a = p.parse_args()
     if a.new_key:
         print("Public key for the app:", new_key(a.new_key))
@@ -172,6 +181,7 @@ if __name__ == "__main__":
         print("\n".join(bad) or "The pack is complete and signed.")
         sys.exit(bool(bad))
     elif a.workbook and a.key and a.version and a.out:
-        print("Built %s with %d items" % build(a.workbook, a.key, a.version, a.out, a.audio))
+        print("Built %s with %d items" % build(a.workbook, a.key, a.version, a.out, a.audio, a.credits))
+        if not a.credits: print("Nobody is thanked by name. If somebody asked to be, add --credits.")
     else:
         p.error("see the examples at the top of this file")

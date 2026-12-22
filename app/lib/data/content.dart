@@ -46,8 +46,11 @@ class Unit {
 
 /// Everything in the content pack. It is read once when the app opens, and never changed.
 class Content {
-  Content._(this.version, this.isSample, this.items, this.units, this._db);
+  Content._(this.version, this.isSample, this.credits, this.items, this.units, this._db);
   final String version;
+
+  /// The people who made the content and want to be named.
+  final List<String> credits;
 
   /// True when the Harari is stand-in letters. The app says so on every screen that shows them.
   final bool isSample;
@@ -138,7 +141,7 @@ class Content {
         for (final text in {item.ethiopic, item.latin, item.arabic, item.plural, ...item.variants, ...item.meanings.values})
           if (text.isNotEmpty) (item.id, text),
     ]);
-    return Content._(meta['version']!, meta['sample'] == '1', items, units, db);
+    return Content._(meta['version']!, meta['sample'] == '1', [for (final name in (meta['credits'] ?? '').split('\n')) if (name.isNotEmpty) name], items, units, db);
   }
 }
 

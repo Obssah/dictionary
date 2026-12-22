@@ -385,6 +385,15 @@
    }
   }
  },
+ "privacy": "Privacy",
+ "privacyShort": "The app collects nothing about you.",
+ "privacyProgress": "Your progress, saved words and settings stay on this phone. There is no account. In Settings you can copy or delete your progress.",
+ "privacyVoice": "The microphone is used only while you record yourself. The recording is deleted when you leave the page.",
+ "privacyNone": "There are no ads, and nobody follows what you do. The app works without internet.",
+ "privacyShare": "When you share a word or report a problem, you choose where it goes. Reports on GitHub can be read by everyone.",
+ "credits": "Thanks to",
+ "creditsNobody": "The Harari in this app comes from native speakers. Those who want to be named will stand here.",
+ "creditsLicence": "Words and sentences: CC BY-SA 4.0. You may use and share them if you name Harari Dictionary and keep this licence. Voices belong to the speakers.",
  "licences": "Licences",
  "errorTitle": "The lessons did not open",
  "errorBody": "Your progress is safe. Close the app and open it again. If this comes back, install the newest version.",

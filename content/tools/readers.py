@@ -29,6 +29,8 @@ APP, SHEETS = "App texts", ["App texts", "Words", "Sentences"]
 YES = "yes, all of it"
 Row = namedtuple("Row", "id where english draft")
 AREAS = {"first_run": "First start", "learn": "Learn and lessons", "dictionary": "Dictionary", "practice": "Practice", "culture": "Culture", "me": "Me and settings"}
+STORE = {"short": "App store, one line, 80 characters at most", "full": "App store, long text"}
+LONGEST = {"store/short": 80, "store/full": 4000}
 SAY_YOU = {
     "amharic": "The drafts speak to one man (አንተ, ቀጥል). Women will use the app too. Should it say እርስዎ instead, or avoid the question? If you change it, change it everywhere.",
     "afaan_oromo": "Which way of writing is best for most readers? The drafts follow common Qubee spelling.",
@@ -66,6 +68,8 @@ class App:
         self.code, lib = LANGUAGES[language], root / "app/lib"
         self.arb, res = lib / f"l10n/app_{self.code}.arb", root / "app/android/app/src/main/res"
         self.english, self.own = (json.loads(p.read_text("utf-8")) for p in (lib / "l10n/app_en.arb", self.arb))
+        # The texts for the app stores have limits: characters, counted by the store.
+        self.store, self.store_english = root / "store" / self.code, root / "store/en"
         self.strings, self.swift = res / f"values-{self.code}/strings.xml", root / "app/ios/WordWidget/WordWidget.swift"
         self.dart = lib / "core/oromo.dart" if self.code == "om" else None
         self.android_english = dict(re.findall(r'<string name="(\w+)">(.*?)</string>', (res / "values/strings.xml").read_text("utf-8")))
@@ -85,6 +89,8 @@ class App:
                 if name in mine and re.sub(r"\{\w+\}", "", body).strip(): yield Row(f"{key}/{name}", where, body, mine[name])
         for name, text in re.findall(r'<string name="(\w+)">(.*?)</string>', self.strings.read_text("utf-8")):
             yield Row(f"phone/{name}", "Home-screen widget", unphone(self.android_english[name]), unphone(text))
+        for name, where in STORE.items():
+            yield Row(f"store/{name}", where, *((d / f"{name}.txt").read_text("utf-8").strip() for d in (self.store_english, self.store)))
         if self.dart:
             dart = self.dart.read_text("utf-8")
             for name, english in (("okButtonLabel", "OK"), ("closeButtonLabel", "Close"), ("cancelButtonLabel", "Cancel"), ("backButtonTooltip", "Back")):
@@ -102,6 +108,7 @@ class App:
                 safe = text.replace("&", "&amp;").replace("<", "&lt;").replace("'", "\\'")
                 strings = strings.replace(f'<string name="{name}">{old}</string>', f'<string name="{name}">{safe}</string>')
                 if name == "widget_empty": swift = re.sub(rf'(case "{self.code}": return ").*?"', lambda m: m[1] + text.replace('"', '\\"') + '"', swift)
+            elif place == "store": (self.store / f"{name}.txt").write_text(text + "\n", "utf-8")
             elif place == "flutter":
                 quote = lambda v: "'" + v.replace("\\", "\\\\").replace("'", "\\'") + "'"
                 if name == "narrowWeekdays": dart = re.sub(r"narrowWeekdays => const \[.*?\]", lambda _: f"narrowWeekdays => const [{', '.join(map(quote, text.split()))}]", dart)
@@ -202,6 +209,7 @@ def apply(path, root=ROOT, workbook=TEMPLATE):
             elif re.sub(r"\{\w+\}", "", text).count("{") or re.sub(r"\{\w+\}", "", text).count("}"): problems.append(f"{at}: has a curly bracket too many")
             elif language == "amharic" and not re.search("[\u1200-\u137f]", text): problems.append(f"{at}: has no Ethiopic letters")
             elif key == "flutter/narrowWeekdays" and len(text.split()) != 7: problems.append(f"{at}: needs seven letters with spaces between them")
+            elif len(text) > LONGEST.get(key, 9999): problems.append(f"{at}: is {len(text)} characters long. {LONGEST[key]} is the most")
             else: changes[sheet][key] = text
     if problems: raise ValueError("\n".join(problems))
 

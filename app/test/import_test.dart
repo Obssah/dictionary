@@ -31,6 +31,7 @@ void main() {
     expect(content.items['W0001']!.meanings.keys, containsAll(['en', 'am', 'om']));
     expect(content.items['W0002']!.meanings.keys, ['en']);
     expect(content.items['W0002']!.meaning('am'), content.items['W0002']!.meaning('en'));
+    expect(content.credits, ['Rehearsal Reader', 'Rehearsal Voice']);
     // A letter that Harari does not use is not taught.
     expect(content.letterRows.keys, isNot(contains('ሠ')));
     final sound = SoundButton.pick(content.items['W0001']!)!;

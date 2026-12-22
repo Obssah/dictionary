@@ -748,6 +748,39 @@ class TextsAm extends Texts {
   }
 
   @override
+  String get privacy => 'ግላዊነት';
+
+  @override
+  String get privacyShort => 'መተግበሪያው ስለ አንተ ምንም መረጃ አይሰበስብም።';
+
+  @override
+  String get privacyProgress =>
+      'እድገትህ፣ ያስቀመጥካቸው ቃላትና ቅንብሮች በዚህ ስልክ ላይ ብቻ ይቆያሉ። መለያ መክፈት አያስፈልግም። በቅንብሮች ውስጥ እድገትህን መቅዳት ወይም መሰረዝ ትችላለህ።';
+
+  @override
+  String get privacyVoice =>
+      'ማይክሮፎኑ የሚሠራው ድምፅህን ስትቀዳ ብቻ ነው። ከገጹ ስትወጣ ቅጂው ይሰረዛል።';
+
+  @override
+  String get privacyNone =>
+      'ማስታወቂያ የለም፤ የምታደርገውንም ማንም አይከታተልም። መተግበሪያው ያለ ኢንተርኔት ይሠራል።';
+
+  @override
+  String get privacyShare =>
+      'ቃል ስታጋራ ወይም ችግር ስታሳውቅ የት እንደሚሄድ የምትመርጠው አንተ ነህ። በGitHub ላይ የሚላኩ ሪፖርቶችን ሁሉም ሰው ማንበብ ይችላል።';
+
+  @override
+  String get credits => 'ምስጋና';
+
+  @override
+  String get creditsNobody =>
+      'በዚህ መተግበሪያ ውስጥ ያለው ሐረሪ የሚመጣው ከአፍ መፍቻ ተናጋሪዎች ነው። ስማቸው እንዲጠቀስ የሚፈልጉ እዚህ ይጻፋሉ።';
+
+  @override
+  String get creditsLicence =>
+      'ቃላትና ዓረፍተ ነገሮች፦ CC BY-SA 4.0። Harari Dictionaryን ከጠቀስክና ይህንን ፈቃድ ከጠበቅክ መጠቀምና ማጋራት ትችላለህ። ድምፆቹ የተናጋሪዎቹ ናቸው።';
+
+  @override
   String get licences => 'ፈቃዶች';
 
   @override

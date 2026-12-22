@@ -54,8 +54,9 @@ def make(folder, only=None):
     for name in ("C001/W0001_f.wav", "C002/W0002_m.wav"):
         (folder / "recordings" / name).parent.mkdir(parents=True, exist_ok=True)
         record(folder / "recordings" / name)
+    (folder / "credits.txt").write_text("# Only people who ticked “Show my name”\nRehearsal Reader\nRehearsal Voice\n", "utf-8")
     public = build_pack.new_key(folder / "rehearsal.key")
-    return public, build_pack.build(folder / "filled.xlsx", folder / "rehearsal.key", "2027.01.1", folder / "packs", folder / "recordings")[0]
+    return public, build_pack.build(folder / "filled.xlsx", folder / "rehearsal.key", "2027.01.1", folder / "packs", folder / "recordings", folder / "credits.txt")[0]
 
 
 if __name__ == "__main__":

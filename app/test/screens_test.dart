@@ -22,7 +22,7 @@ LearnerState learnerOfAWeek(Content content, Map<String, String> settings) {
 /// Every address in the app.
 List<String> places(Content content) => [
   '/welcome', '/learn', '/dictionary', '/practice', '/culture', '/me', '/journey', '/unit/U01', '/unit/U05', '/letters', '/lesson/U01-1', '/lesson/letters-ሀ', '/lesson/U01-dialogue', '/lesson/U05-test', //
-  '/topic/U03', '/word/W0001', for (final w in content.words.where((w) => content.verbs.containsKey(w.meaning('en'))).take(1)) '/word/${w.id}', '/sentence/S0001', '/alphabet', for (final l in content.letters.take(1)) '/letter/${l.id}', '/verbs', '/verb/0', '/grammar', '/review', '/review?from=saved', '/words', for (final n in content.kind('note').take(1)) '/note/${n.id}', '/proverbs', '/baskets', '/settings', '/speak/W0001', '/share/W0001', '/share/S0001', '/report/W0001', '/house', '/icon', '/widget', '/word/none', '/nowhere',
+  '/topic/U03', '/word/W0001', for (final w in content.words.where((w) => content.verbs.containsKey(w.meaning('en'))).take(1)) '/word/${w.id}', '/sentence/S0001', '/alphabet', for (final l in content.letters.take(1)) '/letter/${l.id}', '/verbs', '/verb/0', '/grammar', '/review', '/review?from=saved', '/words', for (final n in content.kind('note').take(1)) '/note/${n.id}', '/proverbs', '/baskets', '/settings', '/speak/W0001', '/share/W0001', '/share/S0001', '/report/W0001', '/house', '/icon', '/widget', '/privacy', '/credits', '/word/none', '/nowhere',
 ];
 
 void main() {

@@ -199,10 +199,56 @@ class SettingsScreen extends ConsumerWidget {
             if (yes ?? false) await learner.deleteProgress();
           },
         ),
+        LineRow(title: t.privacy, hint: t.privacyShort, onTap: () => context.push('/privacy')),
+        LineRow(title: t.credits, onTap: () => context.push('/credits')),
         LineRow(title: t.licences, last: true, onTap: () => showLicensePage(context: context, applicationName: t.appName)),
         const SizedBox(height: 16),
         Text(t.contentVersion(content.version), style: context.type.bodySmall),
         const SampleTag(),
+      ],
+    );
+  }
+}
+
+/// What the app keeps, and where. The long form for the stores is docs/privacy.md. Both must say the same.
+class PrivacyScreen extends StatelessWidget {
+  const PrivacyScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    return AppPage(
+      area: Area.me,
+      title: t.privacy,
+      wall: Text(t.privacyShort),
+      children: [for (final (icon, text) in [(LucideIcons.smartphone, t.privacyProgress), (LucideIcons.mic, t.privacyVoice), (LucideIcons.eyeOff, t.privacyNone), (LucideIcons.share2, t.privacyShare)]) _Point(icon, text)],
+    );
+  }
+}
+
+class _Point extends StatelessWidget {
+  const _Point(this.icon, this.text);
+  final IconData icon;
+  final String text;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 20),
+    child: Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 16, children: [Swatch(icon), Expanded(child: Text(text))]),
+  );
+}
+
+/// The people behind the content. Names come with the content, and only from people who asked for it.
+class CreditsScreen extends ConsumerWidget {
+  const CreditsScreen({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t, names = ref.watch(contentProvider).credits;
+    return AppPage(
+      area: Area.me,
+      title: t.credits,
+      children: [
+        if (names.isEmpty) Text(t.creditsNobody) else for (final name in names) Padding(padding: const EdgeInsets.only(bottom: 8), child: mixedText(name, style: context.type.titleMedium)),
+        const SizedBox(height: 16),
+        Text(t.creditsLicence, style: context.type.bodySmall),
       ],
     );
   }

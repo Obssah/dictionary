@@ -108,8 +108,17 @@ jobs:
         run: |
           curl -sf "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER}-stable.tar.xz" | tar xJ -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
-      # For trying on a phone. A store build needs real content and the owner's own signing key.
+      # A key that is thrown away, to prove that the owner's key will be used.
+      - name: Signing key
+        run: |
+          password="$(openssl rand -hex 16)"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/try.jks" -alias try -keyalg RSA -validity 2 -dname "CN=Thrown away" -storepass "$password" -keypass "$password"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=try\nkeyPassword=%s\n' "$RUNNER_TEMP/try.jks" "$password" "$password" > android/key.properties
+      # For trying on a phone. A store build needs real content too.
       - run: flutter build apk --release --target-platform android-arm64,android-arm
+      - name: Signed with that key
+        run: |
+          "$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | tee /dev/stderr | grep -q 'CN=Thrown away'
       - name: The app must not ask for the internet
         run: |
           apk="build/app/outputs/flutter-apk/app-release.apk"

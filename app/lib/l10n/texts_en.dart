@@ -761,6 +761,39 @@ class TextsEn extends Texts {
   }
 
   @override
+  String get privacy => 'Privacy';
+
+  @override
+  String get privacyShort => 'The app collects nothing about you.';
+
+  @override
+  String get privacyProgress =>
+      'Your progress, saved words and settings stay on this phone. There is no account. In Settings you can copy or delete your progress.';
+
+  @override
+  String get privacyVoice =>
+      'The microphone is used only while you record yourself. The recording is deleted when you leave the page.';
+
+  @override
+  String get privacyNone =>
+      'There are no ads, and nobody follows what you do. The app works without internet.';
+
+  @override
+  String get privacyShare =>
+      'When you share a word or report a problem, you choose where it goes. Reports on GitHub can be read by everyone.';
+
+  @override
+  String get credits => 'Thanks to';
+
+  @override
+  String get creditsNobody =>
+      'The Harari in this app comes from native speakers. Those who want to be named will stand here.';
+
+  @override
+  String get creditsLicence =>
+      'Words and sentences: CC BY-SA 4.0. You may use and share them if you name Harari Dictionary and keep this licence. Voices belong to the speakers.';
+
+  @override
   String get licences => 'Licences';
 
   @override

@@ -90,8 +90,9 @@ Main buttons are at the bottom. Back and close are at the top left, and swiping 
 - Text up to 200% without losing content.
 - Every icon button has a name that is read aloud.
 - Colour never stands alone: answers also have an icon and words.
-- Reduced motion turns animation off.
-- Listening exercises can be switched off, and so can speaking.
+- Reduced motion turns animation off, and pages appear at once.
+- Listening exercises can be switched off, and so can speaking. “I can’t listen now” does it for one lesson.
+- Someone who uses a screen reader can skip tracing a letter.
 
 ### Words in the app
 

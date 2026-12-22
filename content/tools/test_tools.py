@@ -81,7 +81,7 @@ class Tools(unittest.TestCase):
         count = build_pack.build_sample(self.dir / "sample")
         self.assertGreater(count, 1000)
         db = sqlite3.connect(self.dir / "sample" / "content.sqlite")
-        self.assertEqual(dict(db.execute("SELECT key, value FROM meta")), {"version": "sample", "sample": "1"})
+        self.assertEqual(dict(db.execute("SELECT key, value FROM meta")), {"version": "sample", "sample": "1", "credits": ""})
         words = [r[0] for r in db.execute("SELECT value FROM text JOIN item ON item.id = item_id WHERE kind='word' AND language='har' AND script='Ethi'")]
         self.assertGreaterEqual(len(set(words)), len(words) - 5)
         for (text,) in db.execute("SELECT value FROM text WHERE language='har' AND script='Ethi'"):
@@ -104,7 +104,7 @@ class Tools(unittest.TestCase):
         self.assertEqual(build_pack.install(folder, public, app), 2)
         self.assertEqual(sorted(p.name for p in (app / "assets" / "content" / "audio").iterdir()), ["W0001_f.opus", "W0002_m.opus"])
         db = sqlite3.connect(app / "assets" / "content" / "content.sqlite")
-        self.assertEqual(dict(db.execute("SELECT key, value FROM meta")), {"version": "2027.01.1", "sample": "0"})
+        self.assertEqual(dict(db.execute("SELECT key, value FROM meta")), {"version": "2027.01.1", "sample": "0", "credits": "Rehearsal Reader\nRehearsal Voice"})
         db.close()
 
     def test_word_by_word_must_match(self):
@@ -154,6 +154,14 @@ class Tools(unittest.TestCase):
         folder, _ = build_pack.build(self.filled(), self.dir / "key", "2027.01.2", self.dir / "packs", self.dir / "rec")
         self.assertEqual([p.name for p in (folder / "audio").iterdir()], ["W0001_m_slow.opus"])
 
+    def test_credits_hold_names_and_nothing_else(self):
+        names = self.dir / "credits.txt"
+        names.write_text("# note\n\n Test Reader \nTest Voice, reader 2027\n", "utf-8")
+        self.assertEqual(build_pack.read_credits(names), ["Test Reader", "Test Voice, reader 2027"])
+        for contact in ("Test Voice 0911 000 000", "voice@example.com"):
+            names.write_text(contact, "utf-8")
+            with self.assertRaisesRegex(SystemExit, "contact details"): build_pack.read_credits(names)
+
     def test_recordings_need_consent(self):
         for name in ("W0001_f.wav", "Anna/W0001_m.wav", "C001/W0002_f.wav", "C002/W0002_f.wav", "C001/W0003_f.mp3"):
             (self.dir / "rec" / name).parent.mkdir(parents=True, exist_ok=True)
@@ -172,7 +180,7 @@ class Readers(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root)
-        for part in ("app/lib", "app/android/app/src/main/res", "app/ios/WordWidget"): shutil.copytree(readers.ROOT / part, self.root / part)
+        for part in ("store", "app/lib", "app/android/app/src/main/res", "app/ios/WordWidget"): shutil.copytree(readers.ROOT / part, self.root / part)
         self.book = self.root / "harari-content.xlsx"
         shutil.copy(TEMPLATE, self.book)
         readers.make(self.root, self.book)
@@ -203,7 +211,7 @@ class Readers(unittest.TestCase):
         self.assertEqual(self.meanings()["W0001"]["translation_status"], "draft")
 
     def test_corrections_reach_every_place(self):
-        texts = {"skip": "ሀ “ሁ”", "wordsToReview/other": "{n} ሂ", "unitTitle/U02": "ሃ", "phone/widget_empty": "ሄ & ህ", "W0001": "ሆ", "S0001": "ለ"}
+        texts = {"skip": "ሀ “ሁ”", "wordsToReview/other": "{n} ሂ", "unitTitle/U02": "ሃ", "phone/widget_empty": "ሄ & ህ", "store/full": "ሀ\n\n• ለ", "W0001": "ሆ", "S0001": "ለ"}
         done, _ = readers.apply(self.fill("amharic", dict(texts)), self.root, self.book)
         self.assertEqual({k: v for c in done.values() for k, v in c.items()}, texts)
         now = {r.id: r.draft for rows in readers.current(self.root, self.book, "amharic").values() for r in rows}
@@ -211,7 +219,7 @@ class Readers(unittest.TestCase):
         files = self.files()
         self.assertIn("ሄ &amp; ህ", files["app/android/app/src/main/res/values-am/strings.xml"].decode())
         self.assertIn('case "am": return "ሄ & ህ"', files["app/ios/WordWidget/WordWidget.swift"].decode())
-        self.assertEqual({f for f in files if files[f] != self.before[f]}, {"app/lib/l10n/app_am.arb", "app/android/app/src/main/res/values-am/strings.xml", "app/ios/WordWidget/WordWidget.swift"})
+        self.assertEqual({f for f in files if files[f] != self.before[f]}, {"store/am/full.txt", "app/lib/l10n/app_am.arb", "app/android/app/src/main/res/values-am/strings.xml", "app/ios/WordWidget/WordWidget.swift"})
         # The same file a second time does no harm.
         self.assertEqual(sum(map(len, readers.apply(self.root / "content/readers/amharic.xlsx", self.root, self.book)[0].values())), 0)
 
@@ -233,9 +241,9 @@ class Readers(unittest.TestCase):
         self.assertEqual(validate.check(self.book)[0], [])
 
     def test_one_mistake_stops_everything_and_says_where(self):
-        path = self.fill("amharic", {"skip": "ሀ", "wordsToReview/other": "ሂ", "close": "abc", "stepOf": "ከ{total} {n} {"})
+        path = self.fill("amharic", {"skip": "ሀ", "wordsToReview/other": "ሂ", "close": "abc", "store/short": "ሀ" * 81, "stepOf": "ከ{total} {n} {"})
         with self.assertRaises(ValueError) as e: readers.apply(path, self.root, self.book)
-        for part in ("(wordsToReview/other): must keep {n}", "(close): has no Ethiopic letters", "(stepOf): has a curly bracket too many"): self.assertIn(part, str(e.exception))
+        for part in ("(wordsToReview/other): must keep {n}", "(close): has no Ethiopic letters", "(store/short): is 81 characters long", "(stepOf): has a curly bracket too many"): self.assertIn(part, str(e.exception))
         self.assertEqual(self.files(), self.before)
 
     def test_a_draft_that_changed_meanwhile_is_not_overwritten(self):

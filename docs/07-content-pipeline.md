@@ -111,7 +111,7 @@ python3 content/tools/build_pack.py --new-key ~/harari-pack.key
 Build:
 
 ```bash
-python3 content/tools/build_pack.py workbook.xlsx --key ~/harari-pack.key --version 2027.03.1 --out packs --audio recordings
+python3 content/tools/build_pack.py workbook.xlsx --key ~/harari-pack.key --version 2027.03.1 --out packs --audio recordings --credits credits.txt
 ```
 
 The builder:
@@ -139,6 +139,8 @@ cd app && flutter gen-l10n && flutter test
 ```
 
 If the file has a mistake, such as a lost `{n}`, nothing changes and the tool names the row. When both languages have read all words, or all sentences, those rows become `approved`. After any change to the texts of the app, make new sheets with `python3 content/tools/readers.py make`; a test reminds you. Do not do that while a reader is still working on one.
+
+`credits.txt` is a list of names, one on each line, for the page **Thanks to** in the app. Only people who ticked "Show my name" on the consent form belong there, written as they wrote it.
 
 ## Into the app
 

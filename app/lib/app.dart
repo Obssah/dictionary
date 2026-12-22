@@ -66,6 +66,8 @@ GoRouter makeRouter(WidgetRef ref, {String? at}) {
       page('/house', (_) => const SceneScreen()),
       page('/icon', (_) => const IconScreen()),
       page('/widget', (_) => const WidgetScreen()),
+      page('/privacy', (_) => const PrivacyScreen()),
+      page('/credits', (_) => const CreditsScreen()),
       page('/settings', (_) => const SettingsScreen()),
     ],
   );

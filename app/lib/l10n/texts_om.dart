@@ -760,6 +760,40 @@ class TextsOm extends Texts {
   }
 
   @override
+  String get privacy => 'Iccitii dhuunfaa';
+
+  @override
+  String get privacyShort =>
+      'Appiin kun waa\'ee kee odeeffannoo tokko illee hin sassaabu.';
+
+  @override
+  String get privacyProgress =>
+      'Guddinni kee, jechoonni ati olkaa\'attee fi qindaa\'inni kee bilbila kana irra qofa turu. Herrega banuun hin barbaachisu. Qindaa\'ina keessatti guddina kee garagalchuu yookaan haquu dandeessa.';
+
+  @override
+  String get privacyVoice =>
+      'Maayikiroofooniin kan hojjetu yeroo sagalee kee waraabdu qofa. Yeroo fuula kana keessaa baatu waraabbiin ni haqama.';
+
+  @override
+  String get privacyNone =>
+      'Beeksisni hin jiru; wanta ati gootus namni hordofu hin jiru. Appiin kun intarneetii malee ni hojjeta.';
+
+  @override
+  String get privacyShare =>
+      'Yeroo jecha qooddu yookaan rakkoo gabaastu, eessa akka deemu kan filatu si\'i. Gabaasa GitHub irratti ergamu namni hundi dubbisuu danda\'a.';
+
+  @override
+  String get credits => 'Galata';
+
+  @override
+  String get creditsNobody =>
+      'Afaan Hararii appii kana keessa jiru dubbattoota afaan dhalootaa irraa dhufa. Kanneen maqaan isaanii akka ibsamu barbaadan asitti barreeffamu.';
+
+  @override
+  String get creditsLicence =>
+      'Jechootaa fi himoota: CC BY-SA 4.0. Harari Dictionary yoo maqaa dhoofte fi hayyama kana yoo eegde, itti fayyadamuu fi qooduu dandeessa. Sagaleen kan dubbattootaati.';
+
+  @override
   String get licences => 'Hayyamoota';
 
   @override

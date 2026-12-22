@@ -77,4 +77,14 @@ Publish a short yearly report of what came in and what it paid for.
 2. **Open beta:** anyone, with a clear "beta" label.
 3. **Launch:** choose the date with the community. Shuwalid is a natural moment, if advisers agree.
 
-Before launch: store texts in three languages, a privacy page, a support address, content credits, an accessibility check, and a recovery test for a bad pack.
+Before launch:
+
+| Needed | State |
+|---|---|
+| Store texts, pictures and instructions | [Ready](../store/README.md), except pictures with real Harari. Amharic and Afaan Oromo need a native reader |
+| Privacy policy | [Ready](privacy.md), and in the app |
+| Content credits | A page in the app, waiting for the names |
+| Accessibility check | Done by tests. Someone who uses a screen reader should still try it |
+| Recovery test for a bad pack | Done |
+| Support address | The owner chooses it |
+| 12 testers for 14 days | Google asks this of [new personal accounts](../store/README.md#start-early-12-testers-for-14-days-) |

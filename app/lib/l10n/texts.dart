@@ -1242,6 +1242,60 @@ abstract class Texts {
   /// **'Content: {version}'**
   String contentVersion(String version);
 
+  /// No description provided for @privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacy;
+
+  /// No description provided for @privacyShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The app collects nothing about you.'**
+  String get privacyShort;
+
+  /// No description provided for @privacyProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress, saved words and settings stay on this phone. There is no account. In Settings you can copy or delete your progress.'**
+  String get privacyProgress;
+
+  /// No description provided for @privacyVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is used only while you record yourself. The recording is deleted when you leave the page.'**
+  String get privacyVoice;
+
+  /// No description provided for @privacyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no ads, and nobody follows what you do. The app works without internet.'**
+  String get privacyNone;
+
+  /// No description provided for @privacyShare.
+  ///
+  /// In en, this message translates to:
+  /// **'When you share a word or report a problem, you choose where it goes. Reports on GitHub can be read by everyone.'**
+  String get privacyShare;
+
+  /// No description provided for @credits.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks to'**
+  String get credits;
+
+  /// No description provided for @creditsNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'The Harari in this app comes from native speakers. Those who want to be named will stand here.'**
+  String get creditsNobody;
+
+  /// No description provided for @creditsLicence.
+  ///
+  /// In en, this message translates to:
+  /// **'Words and sentences: CC BY-SA 4.0. You may use and share them if you name Harari Dictionary and keep this licence. Voices belong to the speakers.'**
+  String get creditsLicence;
+
   /// No description provided for @licences.
   ///
   /// In en, this message translates to:
