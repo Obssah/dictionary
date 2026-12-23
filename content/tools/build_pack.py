@@ -59,6 +59,11 @@ def read_credits(path):
     return names
 
 
+def rows_to_publish(workbook):
+    wb = load_workbook(workbook)
+    return [r for sheet in KINDS for _, r, _ in validate.read(wb[sheet], sheet) if r["harari_status"] == "approved"]
+
+
 def build(workbook, key, version, out, recordings=None, credits=None):
     if not re.fullmatch(r"\d{4}\.\d{2}\.\d+", version): raise SystemExit("The version should look like 2027.03.1")
     problems, _, approved = validate.check(workbook)
@@ -71,6 +76,8 @@ def build(workbook, key, version, out, recordings=None, credits=None):
     if recordings:
         files, problems = audio.collect(recordings)
         for f in files: sounds.setdefault(f.name[:5], []).append(f)
+        used = {r["id"] for r in rows_to_publish(workbook)}
+        if extra := sorted(f.name for i, fs in sounds.items() if i not in used for f in fs): print(f"Please look: recordings without an approved row, which the app will not have ({len(extra)}):", validate.few(extra))
     if problems: raise SystemExit("Fix these recordings first:\n" + "\n".join(problems[:50]))
     if sounds and not shutil.which("ffmpeg"): raise SystemExit("ffmpeg is needed to convert recordings.")
     work = Path(out) / f".{version}.unfinished"

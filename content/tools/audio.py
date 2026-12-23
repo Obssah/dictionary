@@ -1,4 +1,5 @@
 """Check recordings against the recording guide in docs/07-content-pipeline.md. Standard library only."""
+import hashlib
 import math
 import re
 import wave
@@ -24,7 +25,7 @@ def decibels(value):
 
 def collect(folder):
     """Return (WAV files, problems). Each speaker has a folder named after their consent form: C001/W0001_f.wav"""
-    folder, seen, problems = Path(folder), {}, []
+    folder, seen, problems, same = Path(folder), {}, [], {}
     for path in sorted(p for p in folder.rglob("*") if p.is_file() and p.name != "README.md" and not p.name.startswith(".")):
         shown = path.relative_to(folder).as_posix()
         if path.suffix.lower() != ".wav": problems.append(f"{shown}: only WAV files belong here")
@@ -32,7 +33,17 @@ def collect(folder):
         else:
             if path.name in seen: problems.append(f"{shown}: {seen[path.name].parent.name} has a file with this name too; keep one")
             seen[path.name] = path
+            # Saved twice under different names, one word would get the sound of another.
+            first = same.setdefault(hashlib.sha256(path.read_bytes()).hexdigest(), path)
+            if first.name != path.name: problems.append(f"{shown}: the same recording as {first.relative_to(folder).as_posix()}")
             problems += check(path)
+    voices = {}
+    for path in seen.values():
+        if NAME.fullmatch(path.name): voices.setdefault(path.parent.name, {}).setdefault(path.name[6], []).append(path.name)
+    for speaker, by in voices.items():
+        if len(by) > 1:
+            few = min(by.values(), key=len)
+            problems.append(f"{speaker}: one speaker has one voice, but {', '.join(few[:5])}{' and more' if len(few) > 5 else ''} is not named like the others")
     return list(seen.values()), problems
 
 

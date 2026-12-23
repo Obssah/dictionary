@@ -2,7 +2,9 @@
 
 The made-up "Harari" here is alphabet letters in order, never real words.
 """
+import contextlib
 import datetime
+import io
 import shutil
 import sqlite3
 import sys
@@ -232,7 +234,8 @@ class Tools(unittest.TestCase):
         for name in ("C001/W0001_f.wav", "C002/W0001_m_slow.wav", "C001/W0003_f.wav"):
             (self.dir / "rec" / name).parent.mkdir(parents=True, exist_ok=True)
             record(self.dir / "rec" / name)
-        folder, _ = build_pack.build(self.filled(), self.dir / "key", "2027.01.1", self.dir / "packs", self.dir / "rec")
+        with contextlib.redirect_stdout(io.StringIO()) as said: folder, _ = build_pack.build(self.filled(), self.dir / "key", "2027.01.1", self.dir / "packs", self.dir / "rec")
+        self.assertIn("recordings without an approved row, which the app will not have (1): W0003_f.wav", said.getvalue())
         self.assertEqual(sorted(p.name for p in (folder / "audio").iterdir()), ["W0001_f.opus", "W0001_m_slow.opus"])
         self.assertEqual(build_pack.check(folder, public), [])
         db = sqlite3.connect(folder / "content.sqlite")
@@ -242,6 +245,14 @@ class Tools(unittest.TestCase):
         shutil.rmtree(self.dir / "rec" / "C001")
         folder, _ = build_pack.build(self.filled(), self.dir / "key", "2027.01.2", self.dir / "packs", self.dir / "rec")
         self.assertEqual([p.name for p in (folder / "audio").iterdir()], ["W0001_m_slow.opus"])
+
+    def test_recordings_under_a_wrong_name_are_found(self):
+        folder = self.dir / "rec"
+        for name in ("C001/W0001_f.wav", "C001/W0002_f.wav", "C001/W0003_m.wav", "C002/W0001_m.wav"):
+            (folder / name).parent.mkdir(parents=True, exist_ok=True)
+            record(folder / name)
+        shutil.copy(folder / "C002/W0001_m.wav", folder / "C002/W0005_m.wav")
+        self.assertEqual(audio.collect(folder)[1], ["C002/W0005_m.wav: the same recording as C002/W0001_m.wav", "C001: one speaker has one voice, but W0003_m.wav is not named like the others"])
 
     def test_credits_hold_names_and_nothing_else(self):
         names = self.dir / "credits.txt"

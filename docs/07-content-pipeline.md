@@ -40,7 +40,7 @@ python3 content/tools/validate.py path/to/workbook.xlsx
 | No column was sorted, moved or copied down by itself | Yes |
 | Reviewed or approved rows have Harari and a reviewer | Yes |
 | Audio file names are valid | Yes |
-| Recordings: format, length, loudness, silence at both ends | Yes, when a pack is built |
+| Recordings: format, length, loudness, silence at both ends, none saved twice under two names, one voice for each speaker | Yes, when a pack is built |
 | Every approved row has a recording | Phase 1 |
 | Latin reading follows the agreed key | Phase 1, after the key is agreed |
 
@@ -140,7 +140,7 @@ The builder:
 
 Each language has one sheet for a native reader, in [content/readers](../content/readers). The reader needs only Excel or LibreOffice, no GitHub. They write where a draft is wrong, and say when a part is read.
 
-Save the file that comes back under the same name, and apply it. Add `--workbook` with the path of `harari-content.xlsx`, so that words and sentences go into the real workbook:
+Apply the file that comes back. Add `--workbook` with the path of `harari-content.xlsx`, so that words and sentences go into the real workbook:
 
 ```bash
 python3 content/tools/readers.py apply content/readers/amharic.xlsx --workbook ../harari-data/harari-content.xlsx
@@ -150,11 +150,11 @@ python3 content/tools/readers.py apply content/readers/amharic.xlsx --workbook .
 cd app && flutter gen-l10n && flutter test
 ```
 
-If the file has a mistake, such as a lost `{n}`, nothing changes and the tool names the row. A draft corrected in its own place counts too, and the file may have any name.
+If the file has a mistake, such as a lost `{n}`, nothing changes and the tool names the row. A draft corrected in its own place counts too.
 
 **Read what the tool prints.** It shows the comments of the reader, their answer to the first question, and rows that nobody has read. Rows that nobody has read are not approved.
 
- When both languages have read all words, or all sentences, those rows become `approved`. After any change to the texts of the app, make new sheets with `python3 content/tools/readers.py make`; a test reminds you. Do not do that while a reader is still working on one.
+When both languages have read all words, or all sentences, those rows become `approved`. After any change to the texts of the app, make new sheets with `python3 content/tools/readers.py make`; a test reminds you. Do not do that while a reader is still working on one.
 
 `credits.txt` is a list of names, one on each line, for the page **Thanks to** in the app. Only people who ticked "Show my name" on the consent form belong there, written as they wrote it.
 

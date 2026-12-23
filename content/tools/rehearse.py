@@ -9,6 +9,7 @@ The "Harari" is alphabet letters in order and the "voices" are a plain tone, so 
 import math
 import sys
 import wave
+import zlib
 from pathlib import Path
 
 from openpyxl import load_workbook
@@ -19,11 +20,11 @@ import sample
 
 
 def record(path, peak=0.35, rate=48000, seconds=1.4, quiet=0.4):
-    """A tone with silence around it, as the recording guide asks."""
-    data = bytearray()
+    """A tone with silence around it, as the recording guide asks. Every name gets its own tone."""
+    data, tone = bytearray(), 200 + zlib.crc32(Path(path).name.encode()) % 200
     for i in range(int(rate * seconds)):
         t = i / rate
-        v = peak * math.sin(2 * math.pi * 220 * t) if quiet < t < seconds - quiet else 0
+        v = peak * math.sin(2 * math.pi * tone * t) if quiet < t < seconds - quiet else 0
         data += int(v * (2**23 - 1)).to_bytes(3, "little", signed=True)
     with wave.open(str(path), "wb") as w:
         w.setnchannels(1), w.setsampwidth(3), w.setframerate(rate), w.writeframes(bytes(data))
