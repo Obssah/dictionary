@@ -150,7 +150,11 @@ python3 content/tools/readers.py apply content/readers/amharic.xlsx --workbook .
 cd app && flutter gen-l10n && flutter test
 ```
 
-If the file has a mistake, such as a lost `{n}`, nothing changes and the tool names the row. When both languages have read all words, or all sentences, those rows become `approved`. After any change to the texts of the app, make new sheets with `python3 content/tools/readers.py make`; a test reminds you. Do not do that while a reader is still working on one.
+If the file has a mistake, such as a lost `{n}`, nothing changes and the tool names the row. A draft corrected in its own place counts too, and the file may have any name.
+
+**Read what the tool prints.** It shows the comments of the reader, their answer to the first question, and rows that nobody has read. Rows that nobody has read are not approved.
+
+ When both languages have read all words, or all sentences, those rows become `approved`. After any change to the texts of the app, make new sheets with `python3 content/tools/readers.py make`; a test reminds you. Do not do that while a reader is still working on one.
 
 `credits.txt` is a list of names, one on each line, for the page **Thanks to** in the app. Only people who ticked "Show my name" on the consent form belong there, written as they wrote it.
 

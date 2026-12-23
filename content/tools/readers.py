@@ -13,12 +13,16 @@ import json
 import re
 import sys
 import unicodedata
-from collections import namedtuple
+import zipfile
+from collections import Counter, namedtuple
 from pathlib import Path
 
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils.exceptions import InvalidFileException
 from openpyxl.worksheet.datavalidation import DataValidation
+
+from validate import clean, few
 
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATE = ROOT / "content/templates/harari-content-template.xlsx"
@@ -27,6 +31,10 @@ HEADS = ["id", "where", "english", "draft", "your_text", "comment"]
 WIDTHS = [30, 24, 46, 46, 46, 34]
 APP, SHEETS = "App texts", ["App texts", "Words", "Sentences"]
 YES = "yes, all of it"
+# A hidden copy of what the reader got. It shows whether a draft was changed by the reader or, meanwhile, by us.
+MADE = "as made"
+# What people write to say that a draft is right. It must not become a text of the app.
+RIGHT = {"ok", "okay", "yes", "good", "fine", "right", "correct", "same", "✓", "✔", "x", "ትክክል", "ትክክል ነው", "ጥሩ", "ጥሩ ነው", "እሺ", "አዎ", "sirrii", "sirriidha", "gaarii", "gaariidha", "eeyyee", "eeyyen", "tole"}
 Row = namedtuple("Row", "id where english draft")
 AREAS = {"first_run": "First start", "learn": "Learn and lessons", "dictionary": "Dictionary", "practice": "Practice", "culture": "Culture", "me": "Me and settings"}
 STORE = {"short": "App store, one line, 80 characters at most", "full": "App store, long text"}
@@ -55,7 +63,7 @@ def branches(text):
 def join(head, found): return head + " ".join(f"{n}{{{b}}}" for n, b in found) + "}"
 
 
-def unphone(text): return html.unescape(text).replace("\\'", "'")
+def unphone(text): return html.unescape(text).replace("\\'", "'").replace('\\"', '"')
 
 
 def undart(text): return re.sub(r"\\(.)", r"\1", text)
@@ -113,7 +121,7 @@ class App:
             place, _, name = key.partition("/")
             if place == "phone":
                 old = re.search(rf'(<string name="{name}">)(.*?)</string>', strings)[2]
-                safe = text.replace("&", "&amp;").replace("<", "&lt;").replace("'", "\\'")
+                safe = text.replace("&", "&amp;").replace("<", "&lt;").replace("'", "\\'").replace('"', '\\"')
                 strings = strings.replace(f'<string name="{name}">{old}</string>', f'<string name="{name}">{safe}</string>')
                 if name == "widget_empty": swift = re.sub(rf'(case "{self.code}": return ").*?"', lambda m: m[1] + text.replace('"', '\\"') + '"', swift)
             elif place == "store": (self.store / f"{name}.txt").write_text(text + "\n", "utf-8")
@@ -179,7 +187,8 @@ def make(root=ROOT, workbook=TEMPLATE, out=None):
         for n, row in enumerate(rows, 1):
             if row[0] in (SAY_YOU[language], *SHEETS): ws.cell(n, 2).fill, ws.cell(n, 2).border = PatternFill("solid", fgColor="FDF0CF"), line
             if row[0] in SHEETS: choice.add(ws.cell(n, 2))
-        for sheet, found in current(root, workbook, language).items():
+        texts = current(root, workbook, language)
+        for sheet, found in texts.items():
             ws = wb.create_sheet(sheet)
             ws.append(HEADS)
             for r in found: ws.append([*r, None, None])
@@ -192,51 +201,104 @@ def make(root=ROOT, workbook=TEMPLATE, out=None):
             # Some people read on paper.
             ws.page_setup.orientation, ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = "landscape", 1, 0
             ws.sheet_properties.pageSetUpPr.fitToPage, ws.print_title_rows = True, "1:1"
+        ws = wb.create_sheet(MADE)
+        ws.sheet_state = "hidden"
+        for sheet, found in texts.items():
+            for r in found: ws.append([sheet, r.id, r.english, r.draft])
         wb.save(out / f"{language.replace('_', '-')}.xlsx")
 
 
+def tidy(value, lines): return clean(value) if lines else re.sub(r"\s*\n\s*", " ", clean(value))
+
+
+def alike(value): return re.sub(r"[\s.!,።፣]+", " ", clean(value).casefold()).strip()
+
+
+def mistake(language, key, english, draft, text, raw):
+    """Why this text cannot go into the app, or None."""
+    marks = lambda t: sorted(re.findall(r"\{\w+\}", t))
+    bare = re.sub(r"\{\w+\}", "", text)
+    if isinstance(raw, (datetime.date, datetime.time)): return "is a date. Write it as text"
+    if text.startswith("="): return "is a formula. Write the text itself"
+    if alike(text) in RIGHT and alike(english) not in RIGHT: return f"says “{text}”. If the draft is right, leave “your_text” empty"
+    if marks(text) != marks(english): return f"must keep {' '.join(marks(english)) or 'out curly brackets'}"
+    if "{" in bare or "}" in bare: return "has a curly bracket too many"
+    if language == "amharic" and not re.search("[\u1200-\u137f]", text): return "has no Ethiopic letters"
+    scripts = ("LATIN", "MODIFIER") + (("ETHIOPIC",) if language == "amharic" else ())
+    if odd := "".join(sorted({c for c in text if c.isalpha() and c not in draft and not unicodedata.name(c, "").startswith(scripts)})): return f"has letters of another language: “{odd}”"
+    if key in [f"flutter/{d[0]}" for d in DAYS] and len(text.split()) != 7: return "needs seven days with spaces between them"
+    if len(text) > LONGEST.get(key, 9999): return f"is {len(text)} characters long. {LONGEST[key]} is the most"
+
+
 def apply(path, root=ROOT, workbook=TEMPLATE):
-    """Returns (changed texts, finished sheets). Raises ValueError with every mistake, and then changes nothing."""
-    language = path.stem.replace("-", "_")
-    if language not in LANGUAGES: raise ValueError("The file must be called amharic.xlsx or afaan-oromo.xlsx.")
-    book, now, problems, changes = load_workbook(path), current(root, workbook, language), [], {}
-    finished = [r[0] for r in book["Start here"].iter_rows(values_only=True) if r[0] in SHEETS and r[1] == YES]
-    marks = lambda text: sorted(re.findall(r"\{\w+\}", text))
+    """Returns (changed texts, finished sheets, what a person must read). Raises ValueError with every mistake, and then changes nothing."""
+    try: book = load_workbook(path)
+    except (InvalidFileException, zipfile.BadZipFile): raise ValueError("This is not an Excel file. Open it, and save it as .xlsx.")
+    if "Start here" not in book.sheetnames: raise ValueError("The sheet “Start here” is missing.")
+    start = [[clean(v) for v in (*r, None)[:2]] for r in book["Start here"].iter_rows(values_only=True)]
+    # The name of the file changes on its way. The title inside does not.
+    titles = {"Harari Dictionary: Amharic to read": "amharic", "Harari Dictionary: Afaan Oromo to read": "afaan_oromo"}
+    language = next((titles[r[0]] for r in start if r[0] in titles), None)
+    if not language: raise ValueError("The title in “Start here” is gone, so nothing says which language this is.")
+    now, problems, notes, changes, unread, finished = current(root, workbook, language), [], [], {}, {}, []
+    made = {(r[0], r[1]): (r[2] or "", r[3] or "") for r in book[MADE].iter_rows(max_col=4, values_only=True)} if MADE in book.sheetnames else {}
+    for question, answer in start:
+        if question == clean(SAY_YOU[language]) and answer: notes.append(f"The answer to the first question: “{answer}”")
+        if question not in SHEETS or not answer: continue
+        if alike(answer) in {alike(YES), "yes", "አዎ", "eeyyee", "eeyyen"}: finished.append(question)
+        else: notes.append(f"{question}: the reader wrote “{answer}”, not “yes”, so this sheet does not count as read")
     for sheet in SHEETS:
-        ws, known, changes[sheet] = book[sheet], {r.id: r for r in now[sheet]}, {}
-        if [c.value for c in ws[1]][:6] != HEADS: problems.append(f"{sheet}: the headings have changed"); continue
-        for n, values in enumerate(ws.iter_rows(min_row=2, max_col=6, values_only=True), 2):
-            key, _, english, draft, text, _ = ("" if v is None else str(v) for v in values)
-            text, at = unicodedata.normalize("NFC", text.strip()), f"{sheet} row {n} ({key})"
-            if not text: continue
-            if key not in known: problems.append(f"{at}: this text is not in the app any more"); continue
-            row = known[key]
-            if text == row.draft: continue
-            if (row.english, row.draft) != (english, draft): problems.append(f"{at}: the draft was changed after this file was made. It is now “{row.draft}”"); continue
-            if marks(text) != marks(english): problems.append(f"{at}: must keep {' '.join(marks(english)) or 'out curly brackets'}")
-            elif re.sub(r"\{\w+\}", "", text).count("{") or re.sub(r"\{\w+\}", "", text).count("}"): problems.append(f"{at}: has a curly bracket too many")
-            elif language == "amharic" and not re.search("[\u1200-\u137f]", text): problems.append(f"{at}: has no Ethiopic letters")
-            elif key in [f"flutter/{d[0]}" for d in DAYS] and len(text.split()) != 7: problems.append(f"{at}: needs seven days with spaces between them")
-            elif len(text) > LONGEST.get(key, 9999): problems.append(f"{at}: is {len(text)} characters long. {LONGEST[key]} is the most")
+        known, seen, changes[sheet] = {r.id: r for r in now[sheet]}, set(), {}
+        if sheet not in book.sheetnames: problems.append(f"The sheet “{sheet}” is missing, or has another name"); continue
+        rows = book[sheet].iter_rows(values_only=True)
+        heads = [clean(h).casefold().replace(" ", "_") for h in next(rows, ())]
+        if missing := [h for h in HEADS if h not in heads]: problems.append(f"{sheet}: the column {', '.join(f'“{h}”' for h in missing)} is missing, or has another name"); continue
+        for n, values in enumerate(rows, 2):
+            raw = dict(zip(heads, values))
+            key = clean(raw["id"])
+            at, row = f"{sheet} row {n} ({key})", known.get(key)
+            if comment := clean(raw["comment"]): notes.append(f"{at}, comment: {comment}")
+            if not row:
+                if clean(raw["your_text"]): problems.append(f"{at}: {'this text is not in the app any more' if key else 'the id is gone, so nobody knows which text this is'}")
+                continue
+            lines = "\n" in row.draft
+            was = made.get((sheet, key), (str(raw["english"] or ""), str(raw["draft"] or "")))
+            text, cell, draft = tidy(raw["your_text"], lines), raw["your_text"], tidy(raw["draft"], lines)
+            # Many people correct the draft itself. That counts as well.
+            if not text and draft and draft != tidy(was[1], lines): text, cell = draft, raw["draft"]
+            if (row.english, row.draft) == was or text: seen.add(key)
+            elif not made: notes.append(f"{at}: the file says “{draft}” and the app “{row.draft}”. Did the reader correct it, or did we?")
+            if not text or text == tidy(row.draft, lines): continue
+            if (row.english, row.draft) != was: problems.append(f"{at}: the draft was changed after this file was made. It is now “{row.draft}”")
+            elif why := mistake(language, key, row.english, row.draft, text, cell): problems.append(f"{at}: {why}")
             else: changes[sheet][key] = text
+        drafts = {}
+        for r in now[sheet]: drafts.setdefault(r.draft, []).append(r.id)
+        moved = [k for k, t in changes[sheet].items() if t in drafts]
+        # Several buttons may get one wording. Many different ones do not come from other rows by chance.
+        if len({changes[sheet][k] for k in moved}) > 2 and len(moved) * 2 > len(changes[sheet]): problems.append(f"{sheet}: {len(moved)} corrections are the draft of another row: {few(moved)}. Did the column move up or down?")
+        for text, times in Counter(changes[sheet].values()).items():
+            if times > 2: notes.append(f"{sheet}: {times} rows now say “{text}”: {few([k for k, t in changes[sheet].items() if t == text])}. Is that right?")
+        unread[sheet] = [k for k in known if k not in seen]
+        if sheet in finished and unread[sheet]: notes.append(f"{sheet}: not read yet, because this file did not have them or they changed after it was made: {few(unread[sheet])}")
     if problems: raise ValueError("\n".join(problems))
 
     if changes[APP]: App(root, language).put(changes[APP])
     log = workbook.with_name("translations-read.json") if workbook != TEMPLATE else root / "content/readers/translations-read.json"
     read = json.loads(log.read_text("utf-8")) if log.exists() else {}
-    for sheet in finished: read.setdefault(sheet, {})[language] = datetime.date.today().isoformat()
+    for sheet in finished: read.setdefault(sheet, {})[language] = {"date": datetime.date.today().isoformat(), "unread": unread[sheet]}
     if finished: log.write_text(json.dumps(read, indent=1, sort_keys=True) + "\n", "utf-8")
     wb, touched = load_workbook(workbook), False
     for sheet in SHEETS[1:]:
         ws, both = wb[sheet], len(read.get(sheet, {})) == len(LANGUAGES)
-        heads = {c.value: c.column for c in ws[1]}
+        heads, skip = {c.value: c.column for c in ws[1]}, {i for r in read.get(sheet, {}).values() for i in r["unread"]}
         for n in range(2, ws.max_row + 1):
             text = changes[sheet].get(ws.cell(n, 1).value)
             if text: ws.cell(n, heads[language]).value, touched = text, True
             # The app shows a meaning only when both languages have been read.
-            if both and ws.cell(n, 1).value and ws.cell(n, heads["translation_status"]).value != "approved": ws.cell(n, heads["translation_status"]).value, touched = "approved", True
+            if both and ws.cell(n, 1).value and ws.cell(n, 1).value not in skip and ws.cell(n, heads["translation_status"]).value != "approved": ws.cell(n, heads["translation_status"]).value, touched = "approved", True
     if touched: wb.save(workbook)
-    return changes, finished
+    return changes, finished, notes
 
 
 def stale(root=ROOT, workbook=TEMPLATE):
@@ -260,6 +322,7 @@ if __name__ == "__main__":
     else:
         if not o.file: a.error("say which file")
         if o.workbook == TEMPLATE: print("Note: words and sentences go into the blank template. For the workbook in harari-data, add --workbook.")
-        try: done, finished = apply(o.file, workbook=o.workbook)
+        try: done, finished, notes = apply(o.file, workbook=o.workbook)
         except ValueError as e: sys.exit(f"Nothing was changed.\n{e}")
         print(", ".join(f"{s}: {len(c)} changed" for s, c in done.items()), "| read to the end:", ", ".join(finished) or "none")
+        if notes: print("\nPlease read. Nobody else will see this:", *notes, sep="\n- ")

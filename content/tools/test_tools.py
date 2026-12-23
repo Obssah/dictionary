@@ -301,7 +301,7 @@ class Readers(unittest.TestCase):
 
     def test_corrections_reach_every_place(self):
         texts = {"skip": "ሀ “ሁ”", "wordsToReview/other": "{n} ሂ", "unitTitle/U02": "ሃ", "phone/widget_empty": "ሄ & ህ", "store/full": "ሀ\n\n• ለ", "W0001": "ሆ", "S0001": "ለ"}
-        done, _ = readers.apply(self.fill("amharic", dict(texts)), self.root, self.book)
+        done, *_ = readers.apply(self.fill("amharic", dict(texts)), self.root, self.book)
         self.assertEqual({k: v for c in done.values() for k, v in c.items()}, texts)
         now = {r.id: r.draft for rows in readers.current(self.root, self.book, "amharic").values() for r in rows}
         for key in ("skip", "wordsToReview/other", "unitTitle/U02", "W0001", "S0001"): self.assertEqual(now[key], texts[key])
@@ -341,6 +341,56 @@ class Readers(unittest.TestCase):
         arb = self.root / "app/lib/l10n/app_am.arb"
         arb.write_text(arb.read_text("utf-8").replace('"skip": "እለፍ"', '"skip": "ሁ"'), "utf-8")
         with self.assertRaisesRegex(ValueError, "the draft was changed"): readers.apply(path, self.root, self.book)
+
+    def returned(self, change, name="amharic"):
+        path = self.root / f"content/readers/{name}.xlsx"
+        wb = load_workbook(path)
+        change(wb)
+        path = path.with_name("copy.xlsx")
+        wb.save(path)
+        return readers.apply(path, self.root, self.book)
+
+    def test_a_file_that_came_back_untidy_is_understood(self):
+        def change(wb):
+            start, words = wb["Start here"], wb["Words"]
+            for row in start.iter_rows():
+                if row[0].value == "Words": row[1].value = "Yes "
+                if row[0].value == "Sentences": row[1].value = "half of it"
+                if row[0].value == readers.SAY_YOU["amharic"]: row[1].value = "ሀሁ"
+            words["E1"].value = "Your text "
+            # Corrected in the draft itself, and in the right place with a line break and a hidden mark.
+            words["D3"].value, words["E4"].value, words["F5"].value = "ሀሁ", " ሂ\nሃ\u200b", "a doubt"
+            words.insert_cols(3)
+            words["C1"].value = "my column"
+        done, finished, notes = self.returned(change)
+        self.assertEqual((done["Words"], finished), ({"W0002": "ሀሁ", "W0003": "ሂ ሃ"}, ["Words"]))
+        for part in ("first question: “ሀሁ”", "Sentences: the reader wrote “half of it”", "(W0004), comment: a doubt"): self.assertIn(part, "\n".join(notes))
+
+    def test_what_nobody_read_is_not_approved(self):
+        def change(wb):
+            wb["Words"].delete_rows(5)
+            for row in wb["Start here"].iter_rows():
+                if row[0].value == "Words": row[1].value = readers.YES
+        self.assertIn("Words: not read yet, because this file did not have them or they changed after it was made: W0004", self.returned(change)[2])
+        readers.apply(self.fill("afaan-oromo", {}, ["Words"]), self.root, self.book)
+        self.assertEqual([i for i, r in self.meanings().items() if r["translation_status"] != "approved"], ["W0004"])
+
+    def test_answers_that_are_no_translation_are_refused(self):
+        def change(wb):
+            ws = wb["Words"]
+            for n, v in enumerate(["OK", "sirrii.", "ሰ", datetime.datetime(2027, 1, 5), "=A2"], 3): ws.cell(n, 5).value = v
+            for n in range(20, 26): ws.cell(n + 1, 5).value = ws.cell(n, 4).value
+        with self.assertRaises(ValueError) as e: self.returned(change, "afaan-oromo")
+        for part in ("row 3 (W0002): says “OK”", "row 4 (W0003): says “sirrii.”", "row 5 (W0004): has letters of another language: “ሰ”", "row 6 (W0005): is a date", "row 7 (W0006): is a formula", "Did the column move up or down?"): self.assertIn(part, str(e.exception))
+        self.assertEqual(self.files(), self.before)
+        for change, message in ((lambda wb: setattr(wb["Words"], "title", "x"), "“Words” is missing"), (lambda wb: wb["Words"].delete_cols(5), "“your_text” is missing"), (lambda wb: wb.remove(wb["Start here"]), "“Start here” is missing")):
+            with self.assertRaisesRegex(ValueError, message): self.returned(change)
+        with self.assertRaisesRegex(ValueError, "save it as .xlsx"): readers.apply(readers.ROOT / "README.md", self.root, self.book)
+
+    def test_quotation_marks_on_the_home_screen(self):
+        done, *_ = readers.apply(self.fill("afaan-oromo", {"phone/widget_empty": 'a "b"'}), self.root, self.book)
+        self.assertIn(r'a \"b\"<', self.files()["app/android/app/src/main/res/values-om/strings.xml"].decode())
+        self.assertEqual(sum(map(len, readers.apply(self.root / "content/readers/afaan-oromo.xlsx", self.root, self.book)[0].values())), 0)
 
     def test_the_sheets_in_the_repository_match_the_app(self):
         self.assertEqual(readers.stale(), [], "run: python3 content/tools/readers.py make")
