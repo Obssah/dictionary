@@ -2,8 +2,10 @@
 
 The made-up "Harari" here is alphabet letters in order, never real words.
 """
+import array
 import contextlib
 import datetime
+import math
 import io
 import shutil
 import sqlite3
@@ -11,6 +13,7 @@ import sys
 import tempfile
 import unicodedata
 import unittest
+import wave
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -19,6 +22,7 @@ from openpyxl import load_workbook
 import audio
 import build_pack
 import build_template
+import cut
 import readers
 import rehearse
 from rehearse import record
@@ -461,6 +465,78 @@ class Speaker(unittest.TestCase):
             with self.subTest(message), self.assertRaisesRegex(ValueError, message): self.back(change)
         with self.assertRaisesRegex(ValueError, "No Harari belongs in this repository"): self.back(lambda wb, rows: None, TEMPLATE)
         self.assertEqual(self.book.read_bytes(), before)
+
+
+@unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg is not installed")
+class Cut(unittest.TestCase):
+    """Every "word" is a tone of its own, so a file with the wrong name is heard at once."""
+    IDS = ["W0001", "W0002", "W0003", "W0004"]
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.dir)
+        cut.write_list([{"id": i, "harari_ethiopic": "ሀሁሂ", "harari_latin": "hahuhi", "english": f"number {n}"} for n, i in enumerate(self.IDS)], self.dir / "list")
+
+    def tone(self, i): return 300 + 150 * self.IDS.index(i)
+
+    def session(self, name="session", change=lambda takes: takes, peak=0.3):
+        """Two times at normal speed and one slow for each word. The slow one has a short silence inside, as in a sentence."""
+        takes = change([(self.tone(i), length) for i in self.IDS for length in (0.5, 0.55, 1.1)])
+        data, rate = array.array("h", bytes(2 * 8000)), 16000
+        for tone, length in takes:
+            hole = (0.45, 0.75) if length > 1 else (9, 9)
+            data.extend(int(32767 * min(1, max(-1, peak * math.sin(2 * math.pi * tone * n / rate)))) if not hole[0] < n / rate < hole[1] else 0 for n in range(int(rate * length)))
+            data.extend(bytes(2 * int(rate * 1.4)))
+        path = self.dir / f"{name}.wav"
+        with wave.open(str(path), "wb") as w: w.setnchannels(1), w.setsampwidth(2), w.setframerate(rate), w.writeframes(data.tobytes())
+        return path
+
+    def cut(self, session, **more): return cut.cut(session, self.dir / "list.tsv", "C001", "f", self.dir / "recordings", **more)
+
+    def heard(self, name):
+        rate, _, _, samples = audio.read(self.dir / "recordings/C001" / name)
+        part = samples[int(0.45 * rate):int(0.65 * rate)]
+        return round(sum(a < 0 <= b for a, b in zip(part, part[1:])) / 0.2 / 50) * 50
+
+    def test_every_word_gets_its_own_sound(self):
+        good, again, notes = self.cut(self.session())
+        self.assertEqual((len(good), again, notes), (8, [], []))
+        for i in self.IDS:
+            for end in ("", "_slow"): self.assertEqual(self.heard(f"{i}_f{end}.wav"), self.tone(i), i + end)
+        self.assertEqual(audio.collect(self.dir / "recordings")[1], [])
+        self.assertGreater(len(audio.read(self.dir / "recordings/C001/W0001_f_slow.wav")[3]) / 48000, 1.8, "the silence inside does not end a sentence")
+        self.assertEqual((self.dir / "session.html").read_text("utf-8").count('src="recordings/C001/'), 8)
+        with self.assertRaisesRegex(ValueError, "Add --replace"): self.cut(self.dir / "session.wav")
+        self.assertEqual(len(self.cut(self.dir / "session.wav", replace=True)[0]), 8)
+
+    def test_a_recording_out_of_step_is_not_cut(self):
+        cough = (999, 0.3)
+        for name, change in (("extra", lambda t: t[:4] + [cough] + t[4:]), ("missing", lambda t: t[:4] + t[5:]), ("both", lambda t: t[:4] + [cough] + t[4:8] + t[9:])):
+            with self.subTest(name), self.assertRaisesRegex(ValueError, "the order is lost"): self.cut(self.session(name, change))
+        self.assertFalse((self.dir / "recordings").exists())
+        # A person corrects the labels in Audacity, and the same recording can be used.
+        labels = self.dir / "extra.labels.txt"
+        names = [f"{i}{end}" for i in self.IDS for end in (" first", "", " slow")]
+        lines = [line.rsplit("\t", 1)[0] for line in labels.read_text("utf-8").splitlines()]
+        labels.write_text("\n".join(f"{line}\t{name}" for line, name in zip(lines, names[:4] + ["cough"] + names[4:], strict=True)) + "\n\\\t100\t200\n", "utf-8")
+        self.assertEqual(len(self.cut(self.dir / "extra.wav", labels=labels)[0]), 8)
+        for i in self.IDS: self.assertEqual(self.heard(f"{i}_f.wav"), self.tone(i))
+        labels.write_text("1\t2\tW0001\n3\t4\tw0001\n5\t6\tW0099\nx\n", "utf-8")
+        with self.assertRaisesRegex(ValueError, "(?s)there twice.*W0099 is not in the list.*Line 4"): self.cut(self.dir / "extra.wav", labels=labels, replace=True)
+
+    def test_a_bad_recording_is_said_to_be_bad(self):
+        _, again, _ = self.cut(self.session("loud", peak=2))
+        self.assertIn("W0001: too loud when it was recorded, so it crackles", again)
+        self.assertEqual(len(again), 8)
+        _, again, _ = self.cut(self.session("low", peak=0.005))
+        self.assertIn("W0001: too quiet", again[0])
+        with self.assertRaisesRegex(ValueError, "number of the consent form"): cut.cut(self.dir / "loud.wav", self.dir / "list.tsv", "Anna", "f", self.dir / "recordings")
+
+    def test_only_approved_rows_are_read_aloud(self):
+        rehearse.fill_in(self.dir / "w.xlsx", only={"W0001", "W0002", "W0031", "S0001", "A0001"})
+        self.assertEqual([[r["id"] for r in cut.chosen(what, self.dir / "w.xlsx")] for what in ("U01", "alphabet", "W0002-W0040", "S0001, W0001")], [["W0001", "W0002", "S0001"], ["A0001"], ["W0002", "W0031"], ["S0001", "W0001"]])
+        for what, message in (("U05", "No approved rows"), ("hello", "is not a unit")):
+            with self.assertRaisesRegex(ValueError, message): cut.chosen(what, self.dir / "w.xlsx")
 
 
 if __name__ == "__main__":

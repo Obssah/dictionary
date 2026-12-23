@@ -109,6 +109,7 @@ Harari that is already there is never replaced; the tool names the rows where tw
 - Say each word twice at normal speed, then once slowly.
 - Speak as you would to a friend, not as in a speech.
 - Leave half a second of silence at both ends.
+- Be quiet for two seconds after every time, so that a whole list can be recorded in one go.
 - Name files `W0001_f.wav`, or `W0001_f_slow.wav`.
 - Put them in a folder named after the speaker's consent form: `recordings/C001/W0001_f.wav`.
 
@@ -117,6 +118,25 @@ Harari that is already there is never replaced; the tool names the rows where tw
 - Listen once with the text in front of you.
 - Trim, set all files to the same loudness (−19 LUFS for mono speech), and keep the original.
 - A second speaker approves each file.
+
+### Cutting a long recording
+
+Nobody needs to cut and name hundreds of files by hand. This makes a page to read from, for the approved rows of a unit:
+
+```bash
+python3 content/tools/cut.py list U01 --workbook ../harari-data/harari-content.xlsx --out ../harari-data/sessions/U01
+```
+
+This cuts the recording, sets the level and names the files:
+
+```bash
+python3 content/tools/cut.py cut session.wav ../harari-data/sessions/U01.tsv --speaker C001 --voice f --recordings ../harari-data/recordings
+```
+
+- **A cough or a word left out does not shift the names.** The slow one must be the longest of each three. If the order is lost, nothing is cut, and a label file waits to be corrected in [Audacity](https://www.audacityteam.org). `python3 content/tools/cut.py -h` says how.
+- **Listen to every file** on the page that it makes. A word that was skipped while another was said six times can only be heard.
+- Files that crackle or are too quiet are not written. The tool lists what to record again.
+- Tried with a computer voice reading English, not yet with a person.
 
 ## Building a pack
 
