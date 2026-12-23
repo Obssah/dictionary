@@ -27,8 +27,17 @@ Open `harari-content-template.xlsx`. The files in `csv/` hold the same rows for 
 | Grey | Optional |
 | Blue | For the reviewer |
 
+## Easy to avoid
+
+- **Sort the whole sheet, never one column.** Otherwise every word gets the meaning of another.
+- **One form in each cell.** Others go into `variants`.
+- **Not sure? Leave the cell empty.** Do not write `?` or `-`.
+- Do not pull a cell down over other rows. That copies it.
+- New rows go at the end, with the next free `id`.
+
 ## Typing Ethiopic
 
+- Put spaces between words, not `፡`.
 - Use an Ethiopic keyboard, such as Amharic on the phone or computer.
 - For a long vowel, reviewers must first agree which dot to use and how to type it. Until then, write the word without the dot and put "long" in `notes`.
 - If the letters look like boxes, install the free font [Noto Sans Ethiopic](https://fonts.google.com/noto/specimen/Noto+Sans+Ethiopic).
@@ -47,7 +56,7 @@ Open `harari-content-template.xlsx`. The files in `csv/` hold the same rows for 
 | `audio_file` | The file name, such as `W0001_f.wav` |
 | `translation_status` | Status of the Amharic and Afaan Oromo |
 | `harari_status` | Status of the Harari |
-| `reviewer` | Name of the person who checked it |
+| `reviewer` | Name of the person who checked it. The app does not show it |
 
 ## Each sheet
 
@@ -60,7 +69,7 @@ Open `harari-content-template.xlsx`. The files in `csv/` hold the same rows for 
 | Grammar | 92 | Translate each example. The app uses them to explain a rule |
 | Alphabet | 258 | Choose yes, no, loanwords only, or not sure. `family` is the first letter of the row, and `form` is the column |
 | Dialogues | 30 | Change the lines if a Harari speaker would say something else |
-| Culture notes | 12 | Answer in English, Amharic or Afaan Oromo. Say who told you in `your_source` |
+| Culture notes | 12 | Answer in English, Amharic or Afaan Oromo. Say who told you in `your_source`. The app shows the name only if that person agreed to be named |
 | Proverbs | 10 | The theme is only an idea. Any proverb is welcome |
 
 ## Status
@@ -79,7 +88,7 @@ The Amharic and Afaan Oromo are drafts and may contain mistakes. Please correct 
 
 ## Check your file
 
-This finds repeated ids, empty cells, wrong list values, and approved rows without a reviewer. It needs Python and `openpyxl`:
+This finds repeated ids, empty cells, letters of the wrong script, columns that slipped, and approved rows without a reviewer. It also lists what a person should look at. It needs Python and `openpyxl`:
 
 ```bash
 python3 content/tools/validate.py harari-content-2027-01.xlsx

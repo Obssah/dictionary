@@ -3,9 +3,10 @@ import '../../core/phone.dart';
 import 'scene.dart';
 
 /// The text of a note: written by an adviser, or a fact with its source. Null while neither exists.
-(String, String)? noteText(Item note) {
+(String, String?)? noteText(Item note) {
   final written = note.detail('your_note'), source = note.detail('your_source');
-  if (written != null) return (written, source ?? note.detail('reviewer') ?? '');
+  // Whoever told it is named only if they agreed to be. Then the pack has the name.
+  if (written != null) return (written, source);
   final known = note.detail('what_we_know') ?? '';
   // Only facts from UNESCO are shown. "Reported" ones wait for an adviser.
   if (!known.startsWith('UNESCO: ')) return null;
@@ -51,7 +52,7 @@ class CultureScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 8),
-        for (final n in ready) LineRow(icon: LucideIcons.landmark, title: n.detail('title')!, hint: t.source(noteText(n)!.$2), onTap: () => context.push('/note/${n.id}')),
+        for (final n in ready) LineRow(icon: LucideIcons.landmark, title: n.detail('title')!, hint: switch (noteText(n)!.$2) { final source? => t.source(source), null => null }, onTap: () => context.push('/note/${n.id}')),
         for (final n in waiting) LineRow(icon: LucideIcons.hourglass, title: n.detail('title')!, hint: t.waitingAdvisers),
         LineRow(icon: LucideIcons.quote, title: t.proverbs, hint: content.kind('proverb').isEmpty ? t.waitingAdvisers : null, last: true, onTap: content.kind('proverb').isEmpty ? null : () => context.push('/proverbs')),
       ],
@@ -76,7 +77,7 @@ class NoteScreen extends ConsumerWidget {
             tooltip: context.t.share,
             onPressed: () {
               final box = context.findRenderObject()! as RenderBox;
-              ref.read(phoneProvider).shareText('${note.detail('title')}\n\n${text.$1}\n\n${context.t.source(text.$2)}', box.localToGlobal(Offset.zero) & box.size);
+              ref.read(phoneProvider).shareText('${note.detail('title')}\n\n${text.$1}${switch (text.$2) { final source? => '\n\n${context.t.source(source)}', null => '' }}', box.localToGlobal(Offset.zero) & box.size);
             },
             icon: Icon(LucideIcons.share2, color: context.look.a.on),
           ),
@@ -95,7 +96,7 @@ class NoteScreen extends ConsumerWidget {
           Text(note.detail('title')!, style: Type.display),
         ],
       ),
-      children: [Text(text.$1, style: context.type.titleMedium), const SizedBox(height: 12), Text(context.t.source(text.$2), style: context.type.bodySmall), if (words != null) Padding(padding: const EdgeInsets.only(top: 20), child: Note(tint: true, child: Text(words)))],
+      children: [Text(text.$1, style: context.type.titleMedium), const SizedBox(height: 12), if (text.$2 case final source?) Text(context.t.source(source), style: context.type.bodySmall), if (words != null) Padding(padding: const EdgeInsets.only(top: 20), child: Note(tint: true, child: Text(words)))],
     );
   }
 }

@@ -34,7 +34,7 @@ import validate
 SCHEMA = """
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE unit (id TEXT PRIMARY KEY, position INTEGER NOT NULL, title_en TEXT NOT NULL);
-CREATE TABLE item (id TEXT PRIMARY KEY, kind TEXT NOT NULL, unit_id TEXT REFERENCES unit(id), part_of_speech TEXT, gender TEXT, tone TEXT, details TEXT NOT NULL, reviewer TEXT NOT NULL);
+CREATE TABLE item (id TEXT PRIMARY KEY, kind TEXT NOT NULL, unit_id TEXT REFERENCES unit(id), part_of_speech TEXT, gender TEXT, tone TEXT, details TEXT NOT NULL);
 CREATE TABLE text (item_id TEXT NOT NULL REFERENCES item(id), language TEXT NOT NULL, script TEXT NOT NULL, role TEXT NOT NULL, value TEXT NOT NULL);
 CREATE INDEX text_item ON text(item_id);
 CREATE TABLE audio (item_id TEXT NOT NULL REFERENCES item(id), voice TEXT NOT NULL, slow INTEGER NOT NULL, file TEXT NOT NULL UNIQUE, consent_id TEXT NOT NULL);
@@ -42,8 +42,8 @@ CREATE TABLE audio (item_id TEXT NOT NULL REFERENCES item(id), voice TEXT NOT NU
 KINDS = {"Latin spelling": "spelling", "Words": "word", "Sentences": "sentence", "Verb forms": "verb_form", "Grammar": "grammar", "Alphabet": "letter", "Dialogues": "dialogue", "Culture notes": "note", "Proverbs": "proverb"}
 TEXTS = {"english": ("en", "Latn", "main"), "amharic": ("am", "Ethi", "main"), "afaan_oromo": ("om", "Latn", "main"),
          "harari_ethiopic": ("har", "Ethi", "main"), "harari_latin": ("har", "Latn", "main"), "harari_arabic": ("har", "Arab", "main"), "plural_ethiopic": ("har", "Ethi", "plural")}
-DIALOGUE = [c[0] for c in validate.SHEETS["Dialogues"]]
-OWN = {"id", "unit", "part_of_speech", "gender", "tone", "reviewer", "harari_status", "translation_status", "audio_file", *TEXTS}
+# Everything else goes into the pack, which anybody can open. A name goes in only from the credits.
+OWN = {"id", "unit", "part_of_speech", "gender", "tone", "reviewer", "harari_status", "translation_status", "audio_file", "notes", "your_source", *TEXTS}
 
 
 def sha(path):
@@ -64,6 +64,7 @@ def build(workbook, key, version, out, recordings=None, credits=None):
     problems, _, approved = validate.check(workbook)
     if problems: raise SystemExit("Fix these first:\n" + "\n".join(problems[:50]))
     if not approved: raise SystemExit("No approved rows, so there is nothing to publish.")
+    for note in validate.look(workbook): print("Please look:", note)
     folder = Path(out) / version
     if folder.exists(): raise SystemExit(f"{folder} exists already. Published versions never change; use a new number.")
     names, sounds = read_credits(credits) if credits else [], {}
@@ -100,19 +101,17 @@ def write_content(work, workbook, version, sounds, sample=None, credits=()):
     wb = load_workbook(workbook, read_only=True)
     count = 0
     # A conversation with a missing line makes no sense, so it waits until every line is approved.
-    lines = [dict(zip(DIALOGUE, r)) for r in wb["Dialogues"].iter_rows(min_row=2, values_only=True)]
-    unfinished = {r["dialogue"] for r in lines if r["harari_status"] != "approved"} if not sample else set()
+    unfinished = {r["dialogue"] for _, r, _ in validate.read(wb["Dialogues"], "Dialogues") if r["harari_status"] != "approved"} if not sample else set()
     for sheet, kind in KINDS.items():
-        rows = wb[sheet].iter_rows(values_only=True)
-        heads = next(rows)
-        for values in rows:
-            row = {h: str(v) for h, v in zip(heads, values) if v not in (None, "")}
+        for _, row, _ in validate.read(wb[sheet], sheet):
+            row = {h: v for h, v in row.items() if v}
             if not (sample.fill(kind, row) if sample else row.get("harari_status") == "approved"): continue
             if row.get("used_in_harari") == "no": continue  # A letter Harari does not use is not taught.
             if row.get("dialogue") in unfinished: continue
             count += 1
-            details = {h: v for h, v in row.items() if h not in OWN and h != "notes"}
-            db.execute("INSERT INTO item VALUES (?,?,?,?,?,?,?,?)", (row["id"], kind, row.get("unit"), row.get("part_of_speech"), row.get("gender"), row.get("tone"), json.dumps(details, ensure_ascii=False), row["reviewer"]))
+            details = {h: v for h, v in row.items() if h not in OWN}
+            if row.get("your_source") in credits: details["your_source"] = row["your_source"]
+            db.execute("INSERT INTO item VALUES (?,?,?,?,?,?,?)", (row["id"], kind, row.get("unit"), row.get("part_of_speech"), row.get("gender"), row.get("tone"), json.dumps(details, ensure_ascii=False)))
             for column, where in TEXTS.items():
                 unread = column in ("amharic", "afaan_oromo") and not sample and row.get("translation_status") != "approved"
                 if column in row and not unread: db.execute("INSERT INTO text VALUES (?,?,?,?,?)", (row["id"], *where, row[column]))

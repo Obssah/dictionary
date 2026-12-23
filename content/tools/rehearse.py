@@ -29,12 +29,12 @@ def record(path, peak=0.35, rate=48000, seconds=1.4, quiet=0.4):
         w.setnchannels(1), w.setsampwidth(3), w.setframerate(rate), w.writeframes(bytes(data))
 
 
-def make(folder, only=None):
-    """Fill in and approve the workbook as the team will, and build the pack. Returns (public key, pack folder).
+def fill_in(path, only=None, draft=None):
+    """Fill in and approve the workbook as the team will.
 
     only: the ids to approve, for a pack where most content is still missing.
     """
-    folder, fill = Path(folder), sample.Sample()
+    fill = sample.Sample()
     wb = load_workbook(build_template.OUT / "harari-content-template.xlsx")
     for name, kind in build_pack.KINDS.items():
         ws = wb[name]
@@ -47,10 +47,16 @@ def make(folder, only=None):
             if kind == "letter": row["used_in_harari"] = "no" if row["family"] == "ሠ" else "yes"
             if kind == "note": row["your_note"] = "Text for the rehearsal."
             # One translation stays a draft, to prove that the app never shows it.
-            if "translation_status" in heads: row["translation_status"] = "draft" if row["id"] == "W0002" else "approved"
+            if "translation_status" in heads: row["translation_status"] = "draft" if row["id"] == draft else "approved"
             for h, c in zip(heads, cells):
                 if h in row and str(c.value) != row[h]: c.value = row[h]
-    wb.save(folder / "filled.xlsx")
+    wb.save(path)
+
+
+def make(folder, only=None):
+    """Fill in the workbook, record two words and build the pack. Returns (public key, pack folder)."""
+    folder = Path(folder)
+    fill_in(folder / "filled.xlsx", only, draft="W0002")
     for name in ("C001/W0001_f.wav", "C002/W0002_m.wav"):
         (folder / "recordings" / name).parent.mkdir(parents=True, exist_ok=True)
         record(folder / "recordings" / name)

@@ -31,16 +31,28 @@ python3 content/tools/validate.py path/to/workbook.xlsx
 
 | Check | Built |
 |---|---|
-| Sheets and headings unchanged, dropdowns present | Yes |
+| Sheets and headings unchanged | Yes |
 | IDs valid and used once | Yes |
 | English, Amharic and Afaan Oromo not empty | Yes |
 | Values are in the lists | Yes |
-| Script matches the column, standard Unicode form, no stray spaces | Yes |
+| Letters belong to the script of the column, so no Russian “а” in Latin | Yes |
+| One form in each cell, and no dates, formulas or lone dashes | Yes |
+| No column was sorted, moved or copied down by itself | Yes |
 | Reviewed or approved rows have Harari and a reviewer | Yes |
 | Audio file names are valid | Yes |
 | Recordings: format, length, loudness, silence at both ends | Yes, when a pack is built |
 | Every approved row has a recording | Phase 1 |
 | Latin reading follows the agreed key | Phase 1, after the key is agreed |
+
+The checker gives three answers:
+
+- **Problems** stop a pack. A person corrects them.
+- **Please look** does not stop anything. It lists what may be right but looks odd: rows that are filled but not approved, a word with the Harari of another word, rows that are gone, Ethiopic and Latin that begin with different sounds.
+- **Nothing at all** about what cannot be seen. Stray spaces, hidden marks and dots typed as separate letters are put right when the workbook is read. Dropdowns lost in another program do not matter either.
+
+### What stays out of the app
+
+Anybody can open a pack, so it holds no names except those in `credits.txt`. These never go in: `reviewer`, `notes`, and columns that people added. `your_source` of a culture note goes in only if exactly the same name is in `credits.txt`.
 
 To rebuild the **blank** template after a planned change:
 

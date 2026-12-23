@@ -25,7 +25,7 @@ void main() {
     for (var i = 1; i <= 5000; i++) {
       final id = 'W${9000 + i}', latin = letters(97, 26, 3 + random.nextInt(7));
       words.add(latin);
-      db.execute("INSERT INTO item VALUES (?, 'word', ?, 'noun', NULL, NULL, ?, 'nobody')", [id, units[i % units.length], jsonEncode({})]);
+      db.execute("INSERT INTO item VALUES (?, 'word', ?, 'noun', NULL, NULL, ?)", [id, units[i % units.length], jsonEncode({})]);
       for (final (language, script, text) in [('har', 'Ethi', letters(0x1200, 0x80, 4)), ('har', 'Latn', latin), ('en', 'Latn', '${letters(97, 26, 5)} ${letters(97, 26, 4)}'), ('am', 'Ethi', letters(0x1200, 0x80, 5)), ('om', 'Latn', letters(97, 26, 8))]) {
         db.execute("INSERT INTO text VALUES (?, ?, ?, 'main', ?)", [id, language, script, text]);
       }

@@ -46,5 +46,4 @@ class Sample:
             pairs = [self.word(p) for p in parts]
             row["harari_ethiopic"], row["harari_latin"] = (" ".join(p[i] for p in pairs) for i in (0, 1))
             if kind == "sentence": row["word_by_word"] = " | ".join(parts)
-        row["reviewer"] = "sample"
         return True

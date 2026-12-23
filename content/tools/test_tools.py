@@ -2,10 +2,12 @@
 
 The made-up "Harari" here is alphabet letters in order, never real words.
 """
+import datetime
 import shutil
 import sqlite3
 import sys
 import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 
@@ -38,7 +40,7 @@ class Tools(unittest.TestCase):
 
     def filled(self):
         good = dict(harari_ethiopic="ሀሁሂ", harari_latin="hahuhi", harari_status="approved", reviewer="Test Reviewer", notes="private remark")
-        return self.workbook(lambda put: (put(2, **good, translation_status="approved"), put(3, **good), put(4, **{**good, "harari_status": "reviewed"})))
+        return self.workbook(lambda put: (put(2, **good, translation_status="approved"), put(3, **good), put(4, **{**good, "harari_ethiopic": "ለሉሊ", "harari_latin": "laluli", "harari_status": "reviewed"})))
 
     def test_template_is_blank_and_valid(self):
         problems, rows, approved = validate.check(TEMPLATE, template=True)
@@ -49,8 +51,94 @@ class Tools(unittest.TestCase):
         path = self.workbook(lambda put: (put(3, id="W0001"), put(4, english=None), put(5, part_of_speech="thing"), put(6, harari_ethiopic="abc"),
                                           put(7, harari_status="approved"), put(8, harari_latin="ሀ"), put(9, audio_file="x.mp3"), put(10, amharic="ሰላም ")))
         text = "\n".join(validate.check(path)[0])
-        for part in ("used twice", "“english” is empty", "“thing”", "no Ethiopic", "no reviewer", "contains Ethiopic", "W0001_f.wav", "space at"):
+        for part in ("used twice", "“english” is empty", "“thing”", "no Ethiopic", "no reviewer", "contains Ethiopic", "W0001_f.wav"):
             self.assertIn(part, text)
+
+    def full(self):
+        """A workbook that is filled in and approved, with stand-in letters. Returns it with a way to reach its cells."""
+        rehearse.fill_in(self.dir / "full.xlsx")
+        wb = load_workbook(self.dir / "full.xlsx")
+        heads = {s: {c.value: c.column for c in wb[s][1]} for s in validate.SHEETS}
+        return wb, lambda sheet, n, column: wb[sheet].cell(n, heads[sheet][column])
+
+    def said(self, wb):
+        wb.save(self.dir / "said.xlsx")
+        return "\n".join(validate.check(self.dir / "said.xlsx")[0]), "\n".join(validate.look(self.dir / "said.xlsx"))
+
+    def test_what_nobody_can_see_is_put_right(self):
+        wb, cell = self.full()
+        # Excel keeps the dropdowns where this library does not find them.
+        for ws in wb: ws.data_validations.dataValidation = []
+        latin, sentence = "ḥaḥuḥi", cell("Sentences", 2, "harari_ethiopic").value
+        cell("Words", 4, "harari_latin").value = f" {unicodedata.normalize('NFD', latin)}\u200b "
+        cell("Sentences", 2, "harari_ethiopic").value = sentence.replace(" ", "\u00a0 ")
+        cell("Words", 5, "harari_status").value = "Approved "
+        wb["Words"].cell(1, 30).value = " "
+        self.assertEqual(self.said(wb), ("", ""))
+        key = self.dir / "k"
+        build_pack.new_key(key)
+        folder, _ = build_pack.build(self.dir / "said.xlsx", key, "2027.01.1", self.dir)
+        db = sqlite3.connect(folder / "content.sqlite")
+        texts = {r[0] for r in db.execute("SELECT value FROM text WHERE language = 'har'")}
+        self.assertLessEqual({latin, sentence}, texts)
+        self.assertTrue(all(t == validate.clean(t) for t in texts))
+        db.close()
+
+    def test_mistakes_of_tired_people_are_found(self):
+        wb, cell = self.full()
+        mistakes = [
+            ("harari_latin", "h\u0430hu", "“а” (Cyrillic)"), ("harari_ethiopic", "ሀሁha", "“h” (Latin)"), ("harari_arabic", "haha", "“h” (Latin)"), ("harari_latin", "-", "has no letters"),
+            ("harari_latin", datetime.datetime(2027, 3, 1), "is a date"), ("harari_latin", "=I3", "is a formula"), ("harari_latin", "#NAME?", "error of the spreadsheet"), ("harari_latin", "ha\nhu", "two lines"),
+            ("harari_latin", "ha / hu", "has “/”"), ("audio_file", "W0001_f.wav", "belongs to another row"), ("reviewer", " ", "no reviewer name")]
+        for n, (column, value, _) in enumerate(mistakes, 10): cell("Words", n, column).value = value
+        cell("Words", 304, "english").value = "lamp"
+        cell("Sentences", 2, "harari_ethiopic").value = "ሀሁ፡ሂሃ"
+        problems, _ = self.said(wb)
+        for n, (_, _, message) in enumerate(mistakes, 10):
+            with self.subTest(message): self.assertIn(message, "\n".join(p for p in problems.splitlines() if p.startswith(f"Words row {n}:")))
+        self.assertIn("Words row 304: has no id", problems)
+        self.assertIn("has ፡ between words", problems)
+
+    def test_columns_that_moved_are_found(self):
+        for column, where, message in (("english", 0, "“english” of"), ("harari_ethiopic", 1, "begin with different sounds"), ("both", 1, "Did the Harari in Words move up or down a row?")):
+            wb, cell = self.full()
+            for c in ("harari_ethiopic", "harari_latin") if column == "both" else (column,):
+                values = [cell("Words", n, c).value for n in range(2, 304)]
+                for n, v in zip(range(2, 304), values[1:] + values[:1]): cell("Words", n, c).value = v
+            with self.subTest(column): self.assertIn(message, self.said(wb)[where])
+        wb, cell = self.full()
+        for n in range(11, 15):
+            for c in ("harari_ethiopic", "harari_latin"): cell("Words", n, c).value = cell("Words", 10, c).value
+        self.assertIn("Was it copied down?", self.said(wb)[0])
+
+    def test_a_person_is_asked_about_what_may_be_right(self):
+        wb, cell = self.full()
+        cell("Words", 2, "english").value = "hi there"
+        cell("Words", 3, "harari_status").value = "reviewed"
+        cell("Words", 4, "translation_status").value = "draft"
+        cell("Words", 6, "harari_latin").value += "?"
+        cell("Words", 1, "reviewer").offset(0, 1).value = "phone of the speaker"
+        wb["Proverbs"].delete_rows(5)
+        problems, asked = self.said(wb)
+        self.assertEqual(problems, "")
+        for part in ("“english” was “hello” and is now “hi there”", "1 filled row is not approved, so the app will not have it: W0002", "of 1 approved row are not approved", "Is somebody not sure? W0005",
+                     "added column “phone of the speaker” will not be in the app", "Proverbs: P0004 from the first workbook is gone"):
+            with self.subTest(part): self.assertIn(part, asked)
+
+    def test_names_stay_out_of_the_app(self):
+        """Anybody can open a pack. Only people in the credits agreed to be named."""
+        wb, cell = self.full()
+        cell("Words", 2, "reviewer").value = "Secret Reviewer"
+        cell("Culture notes", 2, "your_source").value, cell("Culture notes", 3, "your_source").value = "Secret Aunt", "Open Uncle"
+        cell("Words", 1, "reviewer").offset(0, 1).value, cell("Words", 2, "reviewer").offset(0, 1).value = "phone", "Secret Number"
+        cell("Words", 2, "notes").value = "Secret Remark"
+        wb.save(self.dir / "w.xlsx")
+        (self.dir / "credits.txt").write_text("Open Uncle\n", "utf-8")
+        build_pack.new_key(self.dir / "k")
+        folder, _ = build_pack.build(self.dir / "w.xlsx", self.dir / "k", "2027.01.1", self.dir, credits=self.dir / "credits.txt")
+        data = (folder / "content.sqlite").read_bytes()
+        self.assertNotIn(b"Secret", data)
+        self.assertEqual(data.count(b"Open Uncle"), 2)
 
     def test_template_check_refuses_harari(self):
         path = self.workbook(lambda put: put(2, harari_ethiopic="ሀሁሂ"))
