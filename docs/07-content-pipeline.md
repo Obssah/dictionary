@@ -75,6 +75,18 @@ One unit is one batch: 30 words and 10 sentences.
 
 Do U01 completely, audio included, before starting U02. It will show every weak point in the process.
 
+### The simple list
+
+The workbook has many columns. Somebody who only wants to translate gets [harari-words.xlsx](../content/speakers/harari-words.xlsx) instead: English, Amharic, Afaan Oromo, and an empty place for the Harari. They sign the [consent form](https://github.com/Obssah/harari-data/blob/main/consent/README.md) first.
+
+What comes back goes into the workbook in `harari-data`, as drafts:
+
+```bash
+python3 content/tools/speaker.py apply harari-words.xlsx --workbook ../harari-data/harari-content.xlsx
+```
+
+Harari that is already there is never replaced; the tool names the rows where two speakers differ. A reviewer still reads and approves every row. **The filled list never goes into this repository.**
+
 ## Recording guide
 
 **Before**

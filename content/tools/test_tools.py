@@ -22,6 +22,7 @@ import build_template
 import readers
 import rehearse
 from rehearse import record
+import speaker
 import validate
 
 TEMPLATE = build_template.OUT / "harari-content-template.xlsx"
@@ -405,6 +406,61 @@ class Readers(unittest.TestCase):
 
     def test_the_sheets_in_the_repository_match_the_app(self):
         self.assertEqual(readers.stale(), [], "run: python3 content/tools/readers.py make")
+
+
+class Speaker(unittest.TestCase):
+    """The simple list for a Harari speaker. The "Harari" is letters in order."""
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.dir)
+        self.book = self.dir / "harari-content.xlsx"
+        shutil.copy(TEMPLATE, self.book)
+
+    def back(self, change, workbook=None):
+        wb = load_workbook(speaker.OUT)
+        rows = {r[0].value: r for s in ("Words", "Sentences") for r in wb[s].iter_rows() if r[0].value}
+        change(wb, rows)
+        wb.save(self.dir / "back.xlsx")
+        return speaker.apply(self.dir / "back.xlsx", workbook or self.book)
+
+    def row(self, key):
+        return next(r for s in ("Words", "Sentences") for _, r, _ in validate.read(load_workbook(self.book)[s], s) if r["id"] == key)
+
+    def test_the_list_matches_the_workbook(self):
+        speaker.make(self.dir / "new.xlsx")
+        was, now = ([[c.value for c in r] for ws in load_workbook(p) for r in ws] for p in (speaker.OUT, self.dir / "new.xlsx"))
+        self.assertEqual(was, now, "run: python3 content/tools/speaker.py make")
+        self.assertEqual(sum(1 for r in was if r[0] and r[0][0] in "WS" and r[0][1:].isdigit()), 402)
+        self.assertTrue(all(not any(r[4:]) for r in was if r[0] and r[0][1:].isdigit()), "the list must be empty")
+
+    def test_harari_comes_back_as_a_draft(self):
+        def change(wb, rows):
+            rows["W0001"][4].value, rows["W0001"][5].value = " ሀሁሂ ", "hahuhi"
+            rows["W0002"][4].value = "laluli"  # in the other column
+            rows["W0003"][4].value, rows["W0003"][5].value = "ḥaḥu", "ሐሑ"  # the two changed places
+            rows["W0004"][6].value = "nobody says this"
+            rows["S0001"][4].value = "ሀሁሂ ለሉሊ"
+        count, notes = self.back(change)
+        self.assertEqual((count, [n for n in notes if "comment" in n]), (4, ["Words row 6 (W0004), comment: nobody says this"]))
+        self.assertEqual([self.row(i)[c] for i, c in (("W0001", "harari_ethiopic"), ("W0002", "harari_latin"), ("W0003", "harari_ethiopic"), ("W0003", "harari_latin"), ("S0001", "harari_ethiopic"), ("W0004", "notes"))], ["ሀሁሂ", "laluli", "ሐሑ", "ḥaḥu", "ሀሁሂ ለሉሊ", "nobody says this"])
+        self.assertEqual(self.row("W0001")["harari_status"], "draft")
+        self.assertEqual(validate.check(self.book)[0], [])
+        # A second speaker does not replace the words of the first.
+        count, notes = self.back(lambda wb, rows: setattr(rows["W0001"][5], "value", "xaxu"))
+        self.assertEqual((count, self.row("W0001")["harari_latin"]), (0, "hahuhi"))
+        self.assertIn("already has “hahuhi”, and this file says “xaxu”", notes[0])
+
+    def test_a_file_that_would_do_harm_is_refused(self):
+        before = self.book.read_bytes()
+        def sorted_alone(wb, rows): rows["W0005"][1].value, rows["W0005"][5].value = "please", "ha"
+        def ids_gone(wb, rows): rows["W0005"][5].value, rows["W0005"][0].value = "ha", None
+        def a_date(wb, rows): rows["W0005"][5].value = datetime.datetime(2027, 1, 5)
+        def mixed(wb, rows): rows["W0005"][5].value = "h\u0430"
+        for change, message in ((sorted_alone, "the English is “please”, but W0005 is “goodbye”"), (ids_gone, "the id is gone"), (a_date, "is a number or a date"), (mixed, "Cyrillic"), (lambda wb, rows: wb.remove(wb["Words"]), "“Words” is missing"), (lambda wb, rows: wb["Words"].delete_cols(5), "is missing")):
+            with self.subTest(message), self.assertRaisesRegex(ValueError, message): self.back(change)
+        with self.assertRaisesRegex(ValueError, "No Harari belongs in this repository"): self.back(lambda wb, rows: None, TEMPLATE)
+        self.assertEqual(self.book.read_bytes(), before)
 
 
 if __name__ == "__main__":

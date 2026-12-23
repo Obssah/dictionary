@@ -9,3 +9,6 @@ node_modules/
 packs/
 recordings/
 harari-content-2*.xlsx
+harari-words*.xlsx
+!content/speakers/harari-words.xlsx
+sessions/
