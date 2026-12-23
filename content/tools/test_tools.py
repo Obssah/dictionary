@@ -119,10 +119,11 @@ class Tools(unittest.TestCase):
         cell("Words", 6, "harari_latin").value += "?"
         cell("Words", 1, "reviewer").offset(0, 1).value = "phone of the speaker"
         wb["Proverbs"].delete_rows(5)
+        cell("Alphabet", 2, "example_word_ethiopic").value = "ለሉሊ"
         problems, asked = self.said(wb)
         self.assertEqual(problems, "")
         for part in ("“english” was “hello” and is now “hi there”", "1 filled row is not approved, so the app will not have it: W0002", "of 1 approved row are not approved", "Is somebody not sure? W0005",
-                     "added column “phone of the speaker” will not be in the app", "Proverbs: P0004 from the first workbook is gone"):
+                     "added column “phone of the speaker” will not be in the app", "Proverbs: P0004 from the first workbook is gone", "Alphabet: the example word does not have the letter in it: A0001"):
             with self.subTest(part): self.assertIn(part, asked)
 
     def test_names_stay_out_of_the_app(self):

@@ -92,6 +92,14 @@ void main() {
       expect(checkTyped(word, ''), Typed.wrong);
       expect(checkTyped(word, 'zzzzzz'), Typed.wrong);
     });
+
+    test('another form of a word is right, and never a wrong answer to choose', () {
+      final word = Item('W9999', 'word', 'U01', 'noun', null, null, const {'variants': 'hahu (older people; in one village); ሀሁ'})..ethiopic = 'ለሉሊ'..latin = 'laluli'..meanings['en'] = 'example';
+      expect(withoutRemark(' hahu (older people) '), 'hahu');
+      expect([for (final typed in ['hahu', 'ሀሁ', 'older people']) checkTyped(word, typed)], [Typed.right, Typed.right, Typed.wrong]);
+      final other = Item('W9998', 'word', 'U01', 'noun', null, null, const {})..ethiopic = 'ሀሁ'..latin = 'xyz'..meanings['en'] = 'other';
+      expect(choicesFor(word, [word, other], 'en', Random(1)), [word]);
+    });
   });
 
   group('learner', () {

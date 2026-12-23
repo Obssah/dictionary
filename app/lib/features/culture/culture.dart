@@ -67,7 +67,8 @@ class NoteScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final note = ref.watch(contentProvider).items[id], text = note == null ? null : noteText(note);
     if (text == null) return const NotFound(area: Area.culture);
-    final words = note!.detail('harari_words_to_teach');
+    final words = [for (final w in (note!.detail('harari_words_to_teach') ?? '').split(RegExp('[;,፣፤\n]'))) if (w.trim().isNotEmpty) w.trim()];
+    final content = ref.watch(contentProvider);
     return AppPage(
       area: Area.culture,
       title: '',
@@ -96,7 +97,7 @@ class NoteScreen extends ConsumerWidget {
           Text(note.detail('title')!, style: Type.display),
         ],
       ),
-      children: [Text(text.$1, style: context.type.titleMedium), const SizedBox(height: 12), if (text.$2 case final source?) Text(context.t.source(source), style: context.type.bodySmall), if (words != null) Padding(padding: const EdgeInsets.only(top: 20), child: Note(tint: true, child: Text(words)))],
+      children: [Text(text.$1, style: context.type.titleMedium), const SizedBox(height: 12), if (text.$2 case final source?) Text(context.t.source(source), style: context.type.bodySmall), if (words.isNotEmpty) Heading(context.t.harariWords), for (final w in words) if (content.wordFor(withoutRemark(w)) case final word?) ItemRow(word) else Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: mixedText(w, style: context.type.titleMedium))],
     );
   }
 }
@@ -115,7 +116,7 @@ class ProverbsScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 6,
-              children: [Row(children: [Expanded(child: Harari(p, size: 22)), SoundButton(p)]), for (final key in ['literal_meaning', 'what_it_teaches', 'when_to_say_it']) if (p.detail(key) case final text?) Text(text)],
+              children: [Row(children: [Expanded(child: Harari(p, size: 22)), SoundButton(p)]), for (final (label, key) in [(context.t.literalMeaning, 'literal_meaning'), (context.t.whatItTeaches, 'what_it_teaches'), (context.t.whenToSayIt, 'when_to_say_it')]) if (p.detail(key) case final text?) Fact(label, Text(text))],
             ),
           ),
         ),

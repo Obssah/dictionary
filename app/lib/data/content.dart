@@ -13,6 +13,9 @@ class Sound {
   final bool slow;
 }
 
+/// "form (who says it)" without the part in brackets.
+String withoutRemark(String text) => text.replaceAll(RegExp(r'[(（][^)）]*[)）]?'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+
 /// One thing to learn: a word, sentence, letter, verb form, dialogue line, grammar example or note.
 class Item {
   Item(this.id, this.kind, this.unit, this.partOfSpeech, this.gender, this.tone, this.details);
@@ -30,6 +33,9 @@ class Item {
 
   /// Other forms people use, such as "form (who says it); form".
   List<String> get variants => [for (final v in (detail('variants') ?? '').split(';')) if (v.trim().isNotEmpty) v.trim()];
+
+  /// The same forms alone, to compare with what somebody types.
+  List<String> get otherForms => [for (final v in variants) if (withoutRemark(v) case final form when form.isNotEmpty) form];
 
   /// Harari words of a sentence with their meanings, when a reviewer has added them.
   List<(String, String)> get wordByWord {
@@ -142,7 +148,7 @@ class Content {
     ]..removeWhere((u) => u.words.isEmpty); // A unit appears when its first words are approved.
     db.search.of(() => [
       for (final item in items.values.where((i) => i.kind == 'word' || i.kind == 'sentence'))
-        for (final text in {item.ethiopic, item.latin, item.arabic, item.plural, ...item.variants, ...item.meanings.values})
+        for (final text in {item.ethiopic, item.latin, item.arabic, item.plural, ...item.otherForms, ...item.meanings.values})
           if (text.isNotEmpty) (item.id, text),
     ]);
     return Content._(meta['version']!, meta['sample'] == '1', [for (final name in (meta['credits'] ?? '').split('\n')) if (name.isNotEmpty) name], items, units, db);

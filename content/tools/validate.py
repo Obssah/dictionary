@@ -212,6 +212,8 @@ def look(path):
             begins = sounds.get(chr(0x1200 + (ord(letter) - 0x1200) // 8 * 8)) if letter and ord(letter) < 0x1380 else None
             if begins and begins != "a" and skeleton(latin) != begins: unlike.append(i)
         if unlike: notes.append(f"{name}: the Ethiopic and the Latin begin with different sounds in {len(unlike)} of {len(pairs)} rows: {few(unlike)}." + (" Did one of the two columns move up or down?" if len(unlike) > 5 and len(unlike) * 3 > len(pairs) else ""))
+    if wrong := [r["id"] for r in book["Alphabet"].values() if r["example_word_ethiopic"] and r["letter"] not in r["example_word_ethiopic"]]:
+        notes.append(f"Alphabet: the example word does not have the letter in it: {few(wrong)}")
     return notes
 
 

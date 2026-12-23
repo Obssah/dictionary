@@ -492,6 +492,18 @@ class TextsOm extends Texts {
   String get literalMeaning => 'Kallattiin';
 
   @override
+  String get verbRoot => 'Hundee gochimaa';
+
+  @override
+  String get whatItTeaches => 'Waan inni barsiisu';
+
+  @override
+  String get whenToSayIt => 'Yoom akka jedhamu';
+
+  @override
+  String get harariWords => 'Jechoota Hararii';
+
+  @override
   String get saveWord => 'Jecha olkaa\'i';
 
   @override

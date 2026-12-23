@@ -493,6 +493,18 @@ class TextsEn extends Texts {
   String get literalMeaning => 'Literally';
 
   @override
+  String get verbRoot => 'Verb root';
+
+  @override
+  String get whatItTeaches => 'What it teaches';
+
+  @override
+  String get whenToSayIt => 'When to say it';
+
+  @override
+  String get harariWords => 'Harari words';
+
+  @override
   String get saveWord => 'Save word';
 
   @override

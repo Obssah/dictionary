@@ -179,7 +179,7 @@ List<LessonStep> _dialogueSteps(Lesson lesson, Random r) {
 /// The right answer and up to three wrong ones, shuffled.
 /// Wrong ones are of the same kind first, and never another correct answer: no synonym, variant or look-alike.
 List<Item> choicesFor(Item right, List<Item> pool, String language, Random r) {
-  final forms = {simplify(right.ethiopic), simplify(right.plural), for (final v in right.variants) simplify(v)}..remove('');
+  final forms = {simplify(right.ethiopic), simplify(right.plural), for (final v in right.otherForms) simplify(v)}..remove('');
   bool clashes(Item a, Item b) => simplify(a.ethiopic) == simplify(b.ethiopic) || a.latin == b.latin || (a.kind != 'letter' && (a.meaning(language) == b.meaning(language) || a.meaning('en') == b.meaning('en')));
   final wrong = <Item>[];
   final others = [...pool]..shuffle(r);
@@ -202,7 +202,7 @@ enum Typed { right, close, wrong }
 
 Typed checkTyped(Item item, String typed) {
   final text = simplify(typed);
-  final answers = {for (final a in [item.ethiopic, item.latin, item.arabic, ...item.variants]) if (a.isNotEmpty) simplify(a)};
+  final answers = {for (final a in [item.ethiopic, item.latin, item.arabic, ...item.otherForms]) if (a.isNotEmpty) simplify(a)};
   if (text.isEmpty) return Typed.wrong;
   if (answers.contains(text)) return Typed.right;
   return text.length >= 4 && answers.any((a) => oneSlip(text, a)) ? Typed.close : Typed.wrong;

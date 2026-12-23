@@ -47,7 +47,7 @@ python3 content/tools/validate.py path/to/workbook.xlsx
 The checker gives three answers:
 
 - **Problems** stop a pack. A person corrects them.
-- **Please look** does not stop anything. It lists what may be right but looks odd: rows that are filled but not approved, a word with the Harari of another word, rows that are gone, Ethiopic and Latin that begin with different sounds.
+- **Please look** does not stop anything. It lists what may be right but looks odd: rows that are filled but not approved, a word with the Harari of another word, rows that are gone, an example word without its letter, Ethiopic and Latin that begin with different sounds.
 - **Nothing at all** about what cannot be seen. Stray spaces, hidden marks and dots typed as separate letters are put right when the workbook is read. Dropdowns lost in another program do not matter either.
 
 ### What stays out of the app
@@ -172,7 +172,7 @@ cd app && flutter build appbundle --dart-define=STORE=true
 - Open every new item once in the app before release.
 - **Do not commit the real pack here** while the licence for it is not agreed with the speakers. The sample stays in the repository.
 
-The whole step is rehearsed on every change, with letters and a plain tone:
+The whole step is rehearsed on every change, with letters and a plain tone. It makes three packs: a full one, a rich one where the cells that may stay empty are filled too, and an early one with a handful of words:
 
 ```bash
 python3 content/tools/rehearse.py /tmp/rehearsal

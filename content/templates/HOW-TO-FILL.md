@@ -50,7 +50,7 @@ Open `harari-content-template.xlsx`. The files in `csv/` hold the same rows for 
 | `harari_latin` | The same in Latin letters, using the agreed spelling |
 | `harari_arabic` | Optional. The same in Arabic script |
 | `tone` | neutral, informal, respectful or religious |
-| `variants` | Other forms people use. Separate them with a semicolon and say who uses them |
+| `variants` | Other forms people use. Separate them with a semicolon and say who uses them in brackets: `form (who uses it); form`. The app accepts them as right answers |
 | `word_by_word` | The meaning of each Harari word, in Harari order, separated by a line: `I \| water \| drink`. As many parts as Harari words |
 | `literal_meaning` | What it says exactly, if that differs from the English |
 | `audio_file` | The file name, such as `W0001_f.wav` |

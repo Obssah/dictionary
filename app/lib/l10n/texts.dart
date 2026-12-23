@@ -828,6 +828,30 @@ abstract class Texts {
   /// **'Literally'**
   String get literalMeaning;
 
+  /// No description provided for @verbRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Verb root'**
+  String get verbRoot;
+
+  /// No description provided for @whatItTeaches.
+  ///
+  /// In en, this message translates to:
+  /// **'What it teaches'**
+  String get whatItTeaches;
+
+  /// No description provided for @whenToSayIt.
+  ///
+  /// In en, this message translates to:
+  /// **'When to say it'**
+  String get whenToSayIt;
+
+  /// No description provided for @harariWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Harari words'**
+  String get harariWords;
+
   /// No description provided for @saveWord.
   ///
   /// In en, this message translates to:

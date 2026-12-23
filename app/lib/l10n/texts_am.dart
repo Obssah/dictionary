@@ -485,6 +485,18 @@ class TextsAm extends Texts {
   String get literalMeaning => 'በቀጥታ ትርጉሙ';
 
   @override
+  String get verbRoot => 'የግሡ ሥር';
+
+  @override
+  String get whatItTeaches => 'የሚያስተምረው';
+
+  @override
+  String get whenToSayIt => 'መቼ እንደሚባል';
+
+  @override
+  String get harariWords => 'የሐረሪ ቃላት';
+
+  @override
   String get saveWord => 'ቃሉን አስቀምጥ';
 
   @override

@@ -16,7 +16,7 @@ Read this first if you are picking up the project. The full blueprint is in [doc
 - [Technical trials](docs/research/trials.md) on a computer: scripts, search, web, review, Afaan Oromo.
 - [Content tools](docs/07-content-pipeline.md#building-a-pack): recording checks and signed packs, with tests.
 - [The app](app/README.md) for Android, iPhone and web: first run, lessons with eight kinds of exercise, speaking included, letters, dialogues, dictionary with search, verb tables, review, saved words, culture and a Harari house to explore, share cards, reminders, home-screen widget, choice of icon, "Report a problem", help, progress that can move to a new phone as a file, and settings, in English, Amharic and Afaan Oromo.
-- The [last step](docs/07-content-pipeline.md#into-the-app), rehearsed: a filled workbook and recordings replace the stand-ins with one command.
+- The [last step](docs/07-content-pipeline.md#into-the-app), rehearsed: a filled workbook and recordings replace the stand-ins with one command. The checker finds the usual mistakes of people, and lists what a person must look at before every import.
 - Automatic checks on GitHub for documents, content tools, screens, trials and the app. They also build an Android app to try.
 
 **Not done, and why**

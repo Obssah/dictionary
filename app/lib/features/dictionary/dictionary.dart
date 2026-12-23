@@ -210,9 +210,10 @@ class WordScreen extends ConsumerWidget {
           Wrap(spacing: 8, runSpacing: 8, children: [if (word.partOfSpeech != null) Tag(t.partOfSpeech(word.partOfSpeech!)), if (gender.isNotEmpty) Tag(gender), if (word.tone != null) Tag(t.tone(word.tone!))]),
           const SizedBox(height: 12),
           for (final code in order)
-            if (word.meanings[code] != null) _Fact(languageNames.firstWhere((l) => l.$1 == code).$2, Text(word.meanings[code]!, locale: Locale(code), style: code == language ? context.type.titleMedium : null)),
-          if (word.plural.isNotEmpty) _Fact(t.plural, harariText(word.plural, size: 18)),
-          if (word.variants.isNotEmpty) _Fact(t.otherForms, Text(word.variants.join('\n'))),
+            if (word.meanings[code] != null) Fact(languageNames.firstWhere((l) => l.$1 == code).$2, Text(word.meanings[code]!, locale: Locale(code), style: code == language ? context.type.titleMedium : null)),
+          if (word.plural.isNotEmpty) Fact(t.plural, harariText(word.plural, size: 18)),
+          if (word.detail('verb_root') case final root?) Fact(t.verbRoot, mixedText(root)),
+          if (word.variants.isNotEmpty) Fact(t.otherForms, Text(word.variants.join('\n'))),
           if (table != null) LineRow(icon: LucideIcons.table2, title: t.verbTables, onTap: () => context.push('/verb/${content.verbs.keys.toList().indexOf(word.meaning('en'))}')),
           if (content.canSpeak(word)) LineRow(icon: LucideIcons.mic, title: t.sayIt, hint: t.sayItHint, onTap: () => context.push('/speak/${word.id}')),
           if (examples.isNotEmpty) ...[Heading(t.examples), for (final s in examples) ItemRow(s)],
@@ -221,20 +222,6 @@ class WordScreen extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _Fact extends StatelessWidget {
-  const _Fact(this.label, this.value);
-  final String label;
-  final Widget value;
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(vertical: 10),
-    decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.look.c.line))),
-    child: context.bigText
-        ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [mixedText(label, style: context.type.bodySmall), value])
-        : Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [Expanded(flex: 2, child: mixedText(label, style: context.type.bodySmall)), Expanded(flex: 4, child: value)]),
-  );
 }
 
 /// A sentence, with the meaning of each word when a reviewer has added it.
@@ -257,8 +244,8 @@ class SentenceScreen extends ConsumerWidget {
         Wrap(spacing: 8, runSpacing: 8, children: [if (s.detail('addressed_to') case final to?) Tag(t.addressedTo(to.replaceAll(' ', '_'))), if (s.tone != null) Tag(t.tone(s.tone!))]),
         const SizedBox(height: 12),
         for (final code in baseLanguages)
-          if (code != language && s.meanings[code] != null) _Fact(languageNames.firstWhere((l) => l.$1 == code).$2, Text(s.meanings[code]!, locale: Locale(code))),
-        if (literal != null) _Fact(t.literalMeaning, Text(literal)),
+          if (code != language && s.meanings[code] != null) Fact(languageNames.firstWhere((l) => l.$1 == code).$2, Text(s.meanings[code]!, locale: Locale(code))),
+        if (literal != null) Fact(t.literalMeaning, Text(literal)),
         if (s.wordByWord.isNotEmpty) ...[
           Heading(t.wordByWord),
           for (final (word, meaning) in s.wordByWord)
@@ -335,7 +322,9 @@ class LetterScreen extends ConsumerWidget {
     final content = ref.watch(contentProvider), letter = content.items[id];
     if (letter == null) return const NotFound(area: Area.dictionary);
     final t = context.t, row = content.letterRows[letter.detail('family')]!;
-    final words = [for (final w in content.words) if (w.ethiopic.contains(letter.ethiopic)) w].take(3).toList();
+    // The example the team chose comes first. If it is in the dictionary, its row opens it.
+    final example = letter.detail('example_word_ethiopic'), chosen = example == null ? null : content.wordFor(example);
+    final words = [?chosen, for (final w in content.words) if (w != chosen && w.ethiopic.contains(letter.ethiopic)) w].take(3).toList();
     return AppPage(
       area: Area.dictionary,
       plain: true,
@@ -358,7 +347,7 @@ class LetterScreen extends ConsumerWidget {
         ),
         Heading(t.itsForms),
         Wrap(spacing: 8, runSpacing: 8, children: [for (final l in row) Pill('${l.ethiopic}  ${l.latin}', chosen: l == letter, onTap: () => context.pushReplacement('/letter/${l.id}'))]),
-        if (words.isNotEmpty) ...[Heading(t.inAWord), const SampleTag(), for (final w in words) ItemRow(w)],
+        if (words.isNotEmpty || example != null) ...[Heading(t.inAWord), const SampleTag(), if (example != null && chosen == null) Fact(letter.detail('example_meaning') ?? '', harariText(example, size: 22)), for (final w in words) ItemRow(w)],
       ],
     );
   }

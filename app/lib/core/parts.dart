@@ -448,6 +448,21 @@ class Heading extends StatelessWidget {
   Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(top: 24, bottom: 8), child: Semantics(header: true, child: Text(text, style: context.type.titleMedium)));
 }
 
+/// A label with its value beside it, or below it when the text is big.
+class Fact extends StatelessWidget {
+  const Fact(this.label, this.value, {super.key});
+  final String label;
+  final Widget value;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(vertical: 10),
+    decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.look.c.line))),
+    child: context.bigText
+        ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [mixedText(label, style: context.type.bodySmall), value])
+        : Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [Expanded(flex: 2, child: mixedText(label, style: context.type.bodySmall)), Expanded(flex: 4, child: value)]),
+  );
+}
+
 /// A word or sentence in a list: Harari, reading, meaning and sound.
 class ItemRow extends StatelessWidget {
   const ItemRow(this.item, {super.key, this.end});
